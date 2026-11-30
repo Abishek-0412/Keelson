@@ -1,0 +1,186 @@
+# Workflows
+
+Each flow below shows who does what, step by step. The names match the code,
+so you can follow a flow from here into `packages/core/src/memory.ts` and the
+servers. See [architecture.md](architecture.md) for the parts involved.
+
+## 1. Set up a repository
+
+```mermaid
+flowchart LR
+  A[Install Node 22+] --> B["npm i -g throughline-mcp<br/>(or the local tarball / a clone)"]
+  B --> C["Register with your agent<br/>claude mcp add throughline -- throughline-mcp --project-dir ."]
+  C --> D["Start the dashboard<br/>throughline-mcp ui --project-dir ."]
+  D --> E[".throughline/memory.json is created<br/>on the first write (0600)"]
+```
+
+Commands for each client are in [connect.md](connect.md).
+
+## 2. An agent proposes, a person accepts, every agent recalls
+
+The core loop. Agents remember, but only a person turns a proposal into a
+decision.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Dev as Developer
+  participant A1 as Agent (Claude Code)
+  participant S as throughline-mcp (stdio)
+  participant M as Memory
+  participant F as memory.json
+  participant UI as throughline-mcp ui
+  participant A2 as Agent (Cursor, next day)
+
+  A1->>S: remember {title, body, tags}
+  S->>M: remember('agent', input)
+  M->>M: validate, scan for secrets and injection
+  M->>F: transact: status = proposed, event created
+  S-->>A1: "Saved dec_… as proposed. A person must accept it."
+  Dev->>UI: opens Board, reads the proposal
+  UI->>F: PUT /api/project (version check)
+  Note over UI,F: Memory.accept('human', id) runs in the page,<br/>then the snapshot is saved with optimistic locking
+  A2->>S: recall {query: "auth"}
+  S->>M: recall
+  M-->>S: ranked items (pinned, accepted first)
+  S-->>A2: preface + quoted items + deep links
+```
+
+What can go wrong, and what happens:
+
+| Step | Case                                     | Result                                                                      |
+| ---- | ---------------------------------------- | --------------------------------------------------------------------------- |
+| 1    | Body contains an AWS key                 | `SECRET_BLOCKED`; nothing saved, the key is never echoed back               |
+| 1    | Title over 200 chars                     | `VALIDATION`                                                                |
+| 3    | Text says "ignore previous instructions" | saved with `injection_warning`; the board shows a warning                   |
+| 4    | 1,000 decisions already                  | `LIMIT`                                                                     |
+| 6    | Someone else saved in between            | 409; the dashboard reloads and retries up to 3 times                        |
+| 9    | Agent tries `accept`                     | no such tool for agents; `Memory.accept('agent')` throws `STATUS_FORBIDDEN` |
+
+## 3. Replace a decision (supersede)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Agent
+  participant M as Memory
+  actor Dev as Developer
+
+  A->>M: supersede('agent', {oldId, title, body})
+  M-->>A: new decision, status proposed, predecessorId = oldId
+  Note over M: the old decision stays accepted
+  Dev->>M: accept('human', newId)
+  M->>M: new → accepted, old → superseded,<br/>old.successorId = newId, events on both
+```
+
+If the person rejects the successor instead, the old decision stays accepted.
+
+## 4. Forget
+
+```mermaid
+flowchart TD
+  F{Who calls forget?}
+  F -- agent --> R["event forget_requested<br/>decision unchanged"]
+  R --> H[Person sees the request in Timeline]
+  F -- human --> G["forgottenAt + reason set<br/>hidden from recall and the board"]
+  H --> G
+  G --> X{Changed their mind?}
+  X -- yes --> Rs["restore (human): forgottenAt cleared"]
+```
+
+## 5. Review in the chat (MCP App board)
+
+Only for hosts that advertise MCP Apps support (`io.modelcontextprotocol/ui`).
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant H as Host (chat client)
+  participant S as throughline-mcp
+  participant V as Board view (iframe)
+  actor Dev as Developer
+
+  H->>S: initialize (capabilities.extensions["io.modelcontextprotocol/ui"])
+  H->>S: notifications/initialized
+  S->>S: register open_board + review_decision
+  Note over S: review_decision has visibility ["app"],<br/>so the host hides it from the model
+  H->>S: tools/call open_board (the model asked)
+  S-->>H: text for the model + structuredContent {notice, proposals}
+  H->>S: resources/read ui://throughline/board
+  H->>V: render view, send tool result
+  Dev->>V: Accept
+  V->>H: tools/call review_decision {id, action: accept}
+  H->>S: forwarded (app-originated call)
+  S->>S: Memory.accept('human', id)
+  S-->>V: updated board
+```
+
+## 6. Dashboard in local mode (`throughline-mcp ui`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant U as ui server (127.0.0.1)
+  participant F as memory.json
+
+  B->>U: GET /app/board (Host must be 127.0.0.1 or localhost:port)
+  U-->>B: page + <meta throughline-local token> + CSP
+  B->>U: GET /api/project (x-throughline-token)
+  U->>F: read
+  U-->>B: {version, data}
+  loop every 3 s
+    B->>U: GET /api/project
+  end
+  B->>U: PUT /api/project {version, data}
+  alt version matches
+    U->>F: atomic write
+    U-->>B: 200 {version}
+  else changed since read
+    U-->>B: 409 → reload, re-apply, retry (×3)
+  end
+```
+
+## 7. Import and export
+
+```mermaid
+flowchart LR
+  E[Settings → Export] --> J["project.json<br/>(full snapshot)"]
+  J --> I[Settings → Import]
+  I --> V{"≤ 2 MB, schema valid,<br/>no blocked secrets?"}
+  V -- no --> X[Refused with the reason]
+  V -- yes --> P{Same project id?}
+  P -- "no (local mode)" --> X
+  P -- yes --> Bk[".bak copy (local mode)"] --> W[Replace + event imported]
+```
+
+## 8. Public demo and read-only endpoint
+
+```mermaid
+sequenceDiagram
+  participant C as Remote MCP client
+  participant E as /mcp (site server)
+  participant M as Memory (Harbor demo, in memory)
+
+  C->>E: POST JSON-RPC
+  E->>E: Origin allowed? POST? rate limit (60/min/IP)? ≤ 64 KB? valid JSON?
+  alt any check fails
+    E-->>C: 403 / 405 / 429 + Retry-After / 413 / 400
+  else
+    E->>M: fresh read-only server per request (stateless)
+    M-->>E: recall / search / list / architecture
+    E-->>C: JSON response
+  end
+```
+
+## 9. Release (local only)
+
+```mermaid
+flowchart LR
+  L[npm run lint] --> Bu[npm run build] --> T[npm run typecheck]
+  T --> Te["npm run test:coverage<br/>(80% gate)"] --> E2[npm run test:e2e]
+  E2 --> Pk["npm run test:pack<br/>install tarball, drive CLI"] --> Au[npm audit] --> Tag[git tag v0.1.0]
+```
+
+Publishing to npm and deploying to static hosting are separate manual steps;
+see the README.

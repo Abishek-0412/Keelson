@@ -8,3 +8,6 @@ coverage/
 .DS_Store
 # Local memory files are private by default; commit only if your team agrees.
 .throughline/
+packages/mcp/web/
+packages/mcp/demo/
+*.tgz
