@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Throughline board</title>
+    <style>
+      :root { color-scheme: light dark; --fg: #1c1c1e; --muted: #6b6b70; --line: #d9d9de; --bg: #fff; --accent: #2f6f4f; --danger: #a33; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #ececf0; --muted: #a0a0a8; --line: #3a3a40; --bg: #1c1c1f; --accent: #6fc49a; --danger: #f08080; } }
+      body { margin: 0; padding: 12px; font: 14px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+      h1 { font-size: 15px; margin: 0 0 8px; }
+      p.status { color: var(--muted); margin: 0 0 8px; min-height: 1.45em; }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      li { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+      li h2 { font-size: 14px; margin: 0 0 4px; overflow-wrap: anywhere; }
+      li .meta { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+      li .body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; max-height: 8em; overflow: auto; }
+      .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      button { font: inherit; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+      button.accept { border-color: var(--accent); color: var(--accent); }
+      button.reject { border-color: var(--danger); color: var(--danger); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <h1>Proposals waiting for review</h1>
+    <p class="status" role="status" id="status">Loading…</p>
+    <ul id="list" aria-label="Proposals"></ul>
+    <script type="module" src="./board.ts"></script>
+  </body>
+</html>

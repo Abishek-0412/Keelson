@@ -12,6 +12,7 @@ import {
   oneLine,
 } from '@throughline/core';
 import { z } from 'zod';
+import { clientSupportsApps, registerBoardResource, registerBoardTools } from './board-app.js';
 import { logError } from './log.js';
 
 export const VERSION = '0.1.0';
@@ -68,16 +69,30 @@ function savedMessage(d: Decision, verb: string): string {
 export interface ServerOptions {
   /** Register only the read tools (the public demo endpoint). */
   readOnly?: boolean;
+  /** Loads the review board view; replaced in tests. */
+  boardHtml?: () => Promise<string>;
 }
 
 /** Builds the MCP server. Agent calls always act as `agent`, so the approval gate holds. */
-export function createServer(memory: Memory, { readOnly = false }: ServerOptions = {}): McpServer {
+export function createServer(memory: Memory, { readOnly = false, boardHtml }: ServerOptions = {}): McpServer {
   const server = new McpServer(
     { name: 'throughline', version: VERSION },
     { instructions: readOnly ? READ_ONLY_INSTRUCTIONS : INSTRUCTIONS },
   );
   registerReadTools(server, memory);
-  if (!readOnly) registerWriteTools(server, memory);
+  if (readOnly) return server;
+  registerWriteTools(server, memory);
+  // The review board (MCP App). Capabilities are fixed at connect, so the view resource is always
+  // listed; its tools are added only for clients that can render it, on their `initialized`
+  // notification, before any request they send afterwards.
+  registerBoardResource(server, boardHtml);
+  server.server.oninitialized = () => {
+    try {
+      if (clientSupportsApps(server.server.getClientCapabilities())) registerBoardTools(server, memory);
+    } catch (e) {
+      logError('board', e);
+    }
+  };
   return server;
 }
 
