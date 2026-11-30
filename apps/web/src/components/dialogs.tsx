@@ -59,7 +59,13 @@ function ReasonForm({
       <p className="mb-3 text-sm text-muted">{description}</p>
       <ErrorText>{error}</ErrorText>
       <Field label="Reason">
-        <textarea className={`${inputClass} min-h-24`} value={reason} maxLength={LIMITS.reasonMax} onChange={(e) => setReason(e.target.value)} autoFocus />
+        <textarea
+          className={`${inputClass} min-h-24`}
+          value={reason}
+          maxLength={LIMITS.reasonMax}
+          onChange={(e) => setReason(e.target.value)}
+          autoFocus
+        />
       </Field>
       <div className="flex justify-end gap-2">
         <Button onClick={onClose}>Cancel</Button>

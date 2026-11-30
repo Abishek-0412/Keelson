@@ -15,7 +15,7 @@ proto.close = function (this: HTMLDialogElement) {
   this.removeAttribute('open');
   this.dispatchEvent(new Event('close'));
 };
-HTMLElement.prototype.hidePopover ??= function () {};
+HTMLElement.prototype.hidePopover ??= () => {};
 
 let prefersDark = false;
 export function setSystemDark(v: boolean) {
@@ -24,7 +24,7 @@ export function setSystemDark(v: boolean) {
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
-    matches: query.includes('prefers-color-scheme: dark') ? prefersDark : query.includes('min-width') ? true : false,
+    matches: query.includes('prefers-color-scheme: dark') ? prefersDark : query.includes('min-width'),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

@@ -17,6 +17,7 @@ export function Search() {
   const allTags = useMemo(() => [...new Set(data.decisions.filter((d) => !d.forgottenAt).flatMap((d) => d.tags))].sort(), [data]);
   const terms = tokenize(query);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `data` changes after every write; re-running keeps results current.
   useEffect(() => {
     let cancelled = false;
     read((m) =>
@@ -28,12 +29,17 @@ export function Search() {
         ...(statuses.length ? { statuses } : !query && !tags.length ? { statuses: ['accepted' as const] } : {}),
       }),
     )
-      .then((r) => !cancelled && (setResults(r), setError('')))
-      .catch((e: unknown) => !cancelled && setError(errorMessage(e)));
+      .then((r) => {
+        if (cancelled) return;
+        setResults(r);
+        setError('');
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(errorMessage(e));
+      });
     return () => {
       cancelled = true;
     };
-    // `data` changes after every write, so results stay current.
   }, [query, tags, statuses, data, read]);
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -41,20 +47,23 @@ export function Search() {
   return (
     <>
       <PageHeader title="Search" />
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-4">
-        <label className="block text-sm">
-          <span className="sr-only">Search decisions and notes</span>
-          <input
-            type="search"
-            className={inputClass}
-            placeholder="Search decisions and notes, e.g. auth"
-            value={query}
-            onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
-            autoFocus
-          />
-        </label>
-      </form>
-      <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Filter by tag">
+      <search className="mb-4 block">
+        <form onSubmit={(e) => e.preventDefault()}>
+          <label className="block text-sm">
+            <span className="sr-only">Search decisions and notes</span>
+            <input
+              type="search"
+              className={inputClass}
+              placeholder="Search decisions and notes, e.g. auth"
+              value={query}
+              onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+              autoFocus
+            />
+          </label>
+        </form>
+      </search>
+      <fieldset className="mb-3 flex flex-wrap gap-1">
+        <legend className="sr-only">Filter by tag</legend>
         {allTags.map((t) => (
           <button
             key={t}
@@ -66,7 +75,7 @@ export function Search() {
             #{t}
           </button>
         ))}
-      </div>
+      </fieldset>
       <fieldset className="mb-5 flex flex-wrap gap-3 text-sm">
         <legend className="sr-only">Filter by status</legend>
         {STATUSES.map((s) => (
@@ -77,7 +86,11 @@ export function Search() {
         ))}
       </fieldset>
 
-      {error && <p role="alert" className="text-sm text-rejected">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-rejected">
+          {error}
+        </p>
+      )}
       {!query && !tags.length && !statuses.length && <p className="mb-2 text-sm text-muted">Pinned and recent accepted items:</p>}
       <p className="sr-only" role="status">
         {results.length} results

@@ -17,7 +17,8 @@ describe('tool surface', () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
-    for (const n of ['recall', 'search_memory', 'list_decisions', 'get_architecture']) expect(byName[n]?.annotations?.readOnlyHint).toBe(true);
+    for (const n of ['recall', 'search_memory', 'list_decisions', 'get_architecture'])
+      expect(byName[n]?.annotations?.readOnlyHint).toBe(true);
     for (const n of ['remember', 'supersede', 'forget']) expect(byName[n]?.annotations?.readOnlyHint).toBe(false);
     for (const t of tools) expect(t.annotations?.destructiveHint).toBe(false);
   });
@@ -194,7 +195,11 @@ describe('exit path: remember, approve, recall across two sessions', () => {
   it('a proposal saved in one session is recalled as accepted in the next, from the same file', async () => {
     const dir = await tempDir();
     const first = await connect(openProject(dir).adapter);
-    const saved = await first.call('remember', { title: 'Use Fastify for the HTTP layer', body: 'Lower overhead than Express.', tags: ['http'] });
+    const saved = await first.call('remember', {
+      title: 'Use Fastify for the HTTP layer',
+      body: 'Lower overhead than Express.',
+      tags: ['http'],
+    });
     const id = /dec_\w+/.exec(saved.text)?.[0] as string;
 
     // The person approves in the dashboard (same file, human actor).
@@ -214,4 +219,3 @@ describe('exit path: remember, approve, recall across two sessions', () => {
     expect(p.file).toBe(`${dir}/.throughline/memory.json`);
   });
 });
-

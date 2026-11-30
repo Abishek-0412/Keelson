@@ -1,15 +1,19 @@
 import { CopyButton, PageHeader } from '../components/bits';
 import { GITHUB_URL } from './Landing';
 
+/** Cursor and VS Code expand this to the open folder; it is their variable, not a JS template. */
+// biome-ignore lint/suspicious/noTemplateCurlyInString: literal editor variable
+const WORKSPACE = '${workspaceFolder}';
+
 export const SNIPPETS = {
   claude: 'claude mcp add throughline -- npx -y throughline-mcp --project-dir .',
   cursor: JSON.stringify(
-    { mcpServers: { throughline: { command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '${workspaceFolder}'] } } },
+    { mcpServers: { throughline: { command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', WORKSPACE] } } },
     null,
     2,
   ),
   vscode: JSON.stringify(
-    { servers: { throughline: { type: 'stdio', command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '${workspaceFolder}'] } } },
+    { servers: { throughline: { type: 'stdio', command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', WORKSPACE] } } },
     null,
     2,
   ),

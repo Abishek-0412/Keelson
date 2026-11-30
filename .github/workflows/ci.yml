@@ -18,8 +18,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      # Build first: the stdio test runs the built CLI the way an MCP client does.
+      - run: npm run lint
+      # Build first: the stdio and browser tests run the built CLI, and e2e types come from it.
       - run: npm run build
+      - run: npm run typecheck
       - run: npm run test:coverage
+      - run: npm run test:e2e # Chrome is preinstalled on ubuntu-latest
       - run: npm audit --audit-level=high

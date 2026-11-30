@@ -11,14 +11,19 @@
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "dev": "npm run dev -w @throughline/web"
+    "dev": "npm run dev -w @throughline/web",
+    "lint": "biome ci .",
+    "format": "biome format --write .",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.7",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
+    "playwright-core": "1.65.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

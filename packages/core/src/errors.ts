@@ -1,11 +1,4 @@
-export const ERROR_CODES = [
-  'VALIDATION',
-  'NOT_FOUND',
-  'STATUS_FORBIDDEN',
-  'SECRET_BLOCKED',
-  'LIMIT',
-  'STORAGE',
-] as const;
+export const ERROR_CODES = ['VALIDATION', 'NOT_FOUND', 'STATUS_FORBIDDEN', 'SECRET_BLOCKED', 'LIMIT', 'STORAGE'] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

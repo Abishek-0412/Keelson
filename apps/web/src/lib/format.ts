@@ -8,7 +8,14 @@ export const formatDateTime = (iso: string) => dateTimeFmt.format(new Date(iso))
 
 /** "auth, API  jwt" → ["auth", "api", "jwt"]. Validation of the result happens in the core schema. */
 export function parseTags(input: string): string[] {
-  return [...new Set(input.split(/[\s,]+/).map((t) => t.trim().toLowerCase()).filter(Boolean))];
+  return [
+    ...new Set(
+      input
+        .split(/[\s,]+/)
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 export function decisionAsMarkdown(d: Decision): string {

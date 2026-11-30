@@ -65,7 +65,9 @@ dialog::backdrop {
 .app-nav-popover:popover-open {
   position: fixed;
   inset: auto;
+  /* Fallback first, then anchor(): browsers without anchor positioning keep the first value. */
   inset-block-start: 3.5rem;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: deliberate fallback */
   inset-block-start: anchor(--menu-button bottom);
   inset-inline-start: 1rem;
   margin-block-start: 0.5rem;
@@ -84,18 +86,55 @@ dialog::backdrop {
 .md {
   font-size: 0.925rem;
   line-height: 1.6;
-  & > * + * { margin-top: 0.75em; }
-  & h1, & h2, & h3 { font-weight: 600; }
-  & ul { list-style: disc; padding-left: 1.25rem; }
-  & ol { list-style: decimal; padding-left: 1.25rem; }
-  & code { background: var(--color-surface-2); padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.9em; }
-  & pre { background: var(--color-surface-2); padding: 0.75rem; border-radius: 6px; overflow-x: auto; }
-  & pre code { background: none; padding: 0; }
-  & blockquote { border-left: 3px solid var(--color-border); padding-left: 0.75rem; color: var(--color-muted); }
-  & table { border-collapse: collapse; }
-  & th, & td { border: 1px solid var(--color-border); padding: 0.25rem 0.5rem; }
+  & > * + * {
+    margin-top: 0.75em;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 600;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  & code {
+    background: var(--color-surface-2);
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  & pre {
+    background: var(--color-surface-2);
+    padding: 0.75rem;
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  & pre code {
+    background: none;
+    padding: 0;
+  }
+  & blockquote {
+    border-left: 3px solid var(--color-border);
+    padding-left: 0.75rem;
+    color: var(--color-muted);
+  }
+  & table {
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--color-border);
+    padding: 0.25rem 0.5rem;
+  }
 }
 
 @media (forced-colors: active) {
-  [aria-current="page"] { outline: 2px solid CanvasText; }
+  [aria-current="page"] {
+    outline: 2px solid CanvasText;
+  }
 }

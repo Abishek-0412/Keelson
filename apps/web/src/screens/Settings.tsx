@@ -63,18 +63,18 @@ export function Settings() {
         <h2 className="mb-2 font-semibold">Storage</h2>
         {mode === 'local' ? (
           <p className="mb-2 text-sm">
-            Mode: <strong>Local file</strong>. This page edits <code>{data.project.repoPath ?? 'your repo'}/.throughline/memory.json</code>, the
-            same file your agents use through the MCP server. Nothing leaves this computer.
+            Mode: <strong>Local file</strong>. This page edits <code>{data.project.repoPath ?? 'your repo'}/.throughline/memory.json</code>,
+            the same file your agents use through the MCP server. Nothing leaves this computer.
           </p>
         ) : (
           <>
             <p className="mb-2 text-sm">
-              Mode: <strong>Browser (IndexedDB)</strong>. Data stays in this browser and is not shared with anyone. The local MCP server uses{' '}
-              <code>.throughline/memory.json</code> instead.
+              Mode: <strong>Browser (IndexedDB)</strong>. Data stays in this browser and is not shared with anyone. The local MCP server
+              uses <code>.throughline/memory.json</code> instead.
             </p>
             <p className="rounded-md border border-warn/50 bg-warn/10 p-3 text-sm">
-              IndexedDB is plain text on this device. Anyone using this browser profile, or opening DevTools, can read it. Do not use a shared
-              computer for private projects, and never store secrets here.
+              IndexedDB is plain text on this device. Anyone using this browser profile, or opening DevTools, can read it. Do not use a
+              shared computer for private projects, and never store secrets here.
             </p>
           </>
         )}
@@ -85,7 +85,15 @@ export function Settings() {
         <div className="flex flex-wrap gap-2">
           <ExportButton />
           <Button onClick={() => fileRef.current?.click()}>Import JSON…</Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={chooseFile} aria-label="Import file" data-testid="import-input" />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={chooseFile}
+            aria-label="Import file"
+            data-testid="import-input"
+          />
           {mode === 'browser' && <Button onClick={() => setConfirm('reload')}>Reload demo data</Button>}
         </div>
         <p className="mt-2 text-xs text-muted">
@@ -99,7 +107,9 @@ export function Settings() {
 
       <section className="max-w-xl rounded-xl border border-rejected/50 p-4">
         <h2 className="mb-2 font-semibold text-rejected">Danger zone</h2>
-        <p className="mb-3 text-sm">Delete every decision, note and history entry in {data.project.name}. Other projects are not touched.</p>
+        <p className="mb-3 text-sm">
+          Delete every decision, note and history entry in {data.project.name}. Other projects are not touched.
+        </p>
         <Button variant="danger" onClick={() => setConfirm('wipe')}>
           Wipe this project's memory
         </Button>

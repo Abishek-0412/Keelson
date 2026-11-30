@@ -1,70 +1,10 @@
-import { LIMITS, Memory, type ProjectData, type StorageAdapter, ThroughlineError, emptyProject, slugify } from '@throughline/core';
+import { LIMITS, Memory, type ProjectData, ThroughlineError, emptyProject, slugify } from '@throughline/core';
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  type DB,
-  IndexedDbAdapter,
-  type ProjectSummary,
-  deleteProject,
-  ensureSeeded,
-  harborSeed,
-  listProjects,
-  openThroughlineDB,
-  putProject,
-  setActiveProjectId,
-} from './db';
+import { type Backend, LOCAL_POLL_MS, browserBackend, localBackend } from './backends';
+import { type DB, type ProjectSummary, harborSeed, openThroughlineDB } from './db';
 import { HttpAdapter } from './local';
 
-/** Where projects live: IndexedDB in the browser, or one memory file behind `throughline ui`. */
-interface Backend {
-  mode: 'browser' | 'local';
-  start(): Promise<string>;
-  list(): Promise<ProjectSummary[]>;
-  adapter(id: string): StorageAdapter;
-  setActive(id: string): Promise<void>;
-  put(data: ProjectData): Promise<void>;
-  remove(id: string): Promise<void>;
-}
-
-function browserBackend(db: DB): Backend {
-  return {
-    mode: 'browser',
-    start: () => ensureSeeded(db),
-    list: () => listProjects(db),
-    adapter: (id) => new IndexedDbAdapter(db, id),
-    setActive: (id) => setActiveProjectId(db, id),
-    put: (data) => putProject(db, data),
-    remove: (id) => deleteProject(db, id),
-  };
-}
-
-const LOCAL_ONLY = 'The local dashboard works on one memory file; open another repo with its own `throughline ui`.';
-
-function localBackend(http: HttpAdapter): Backend {
-  let current: ProjectSummary | null = null;
-  const summary = async () => {
-    const { project } = await http.read();
-    current = { id: project.id, name: project.name, slug: project.slug };
-    return current;
-  };
-  return {
-    mode: 'local',
-    start: async () => (await summary()).id,
-    list: async () => (current ? [current] : [await summary()]),
-    adapter: () => http,
-    setActive: async (id) => {
-      if (id !== current?.id) throw new ThroughlineError('NOT_FOUND', LOCAL_ONLY);
-    },
-    put: async () => {
-      throw new ThroughlineError('STATUS_FORBIDDEN', LOCAL_ONLY);
-    },
-    remove: async () => {
-      throw new ThroughlineError('STATUS_FORBIDDEN', LOCAL_ONLY);
-    },
-  };
-}
-
-/** How often the local dashboard looks for changes an agent made to the file. */
-export const LOCAL_POLL_MS = 3000;
+export { LOCAL_POLL_MS } from './backends';
 
 export interface Notice {
   id: number;
@@ -127,20 +67,20 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
   const [notice, setNotice] = useState<Notice | null>(null);
   const noticeId = useRef(0);
 
-  const backend = () => backendRef.current as Backend;
+  const backend = useCallback(() => backendRef.current as Backend, []);
 
-  const memoryFor = useCallback(
-    (id: string) => new Memory(backend().adapter(id), now ? { now } : {}),
-    [now],
+  const memoryFor = useCallback((id: string) => new Memory(backend().adapter(id), now ? { now } : {}), [now, backend]);
+
+  const refresh = useCallback(
+    async (id: string) => {
+      const b = backend();
+      const snapshot = await b.adapter(id).read();
+      setProjects(await b.list());
+      setData(snapshot);
+      setActiveId(id);
+    },
+    [backend],
   );
-
-  const refresh = useCallback(async (id: string) => {
-    const b = backend();
-    const snapshot = await b.adapter(id).read();
-    setProjects(await b.list());
-    setData(snapshot);
-    setActiveId(id);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,7 +115,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
         .catch(() => {});
     }, LOCAL_POLL_MS);
     return () => clearInterval(timer);
-  }, [mode, activeId]);
+  }, [mode, activeId, backend]);
 
   const notify = useCallback((text: string, kind: Notice['kind'] = 'info') => {
     noticeId.current += 1;
@@ -209,7 +149,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
       await backend().setActive(id);
       await refresh(id);
     },
-    [refresh],
+    [refresh, backend],
   );
 
   const switchProjectBySlug = useCallback(
@@ -219,7 +159,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
       await switchProject(match.id);
       return true;
     },
-    [switchProject],
+    [switchProject, backend],
   );
 
   const createProject = useCallback(
@@ -237,7 +177,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
       await backend().put(data);
       await switchProject(data.project.id);
     },
-    [switchProject],
+    [switchProject, backend],
   );
 
   const renameProject = useCallback(
@@ -245,31 +185,35 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
       const id = requireActive();
       const trimmed = name.trim();
       if (!trimmed || trimmed.length > 100) throw new ThroughlineError('VALIDATION', 'Names are 1 to 100 characters');
-      await backend().adapter(id).transact((d) => {
-        d.project.name = trimmed;
-        d.project.updatedAt = new Date().toISOString();
-      });
+      await backend()
+        .adapter(id)
+        .transact((d) => {
+          d.project.name = trimmed;
+          d.project.updatedAt = new Date().toISOString();
+        });
       await refresh(id);
     },
-    [refresh, requireActive],
+    [refresh, requireActive, backend],
   );
 
   const reloadDemo = useCallback(async () => {
     const seed = harborSeed();
     await backend().put(seed);
     await switchProject(seed.project.id);
-  }, [switchProject]);
+  }, [switchProject, backend]);
 
   const wipeProject = useCallback(async () => {
     const id = requireActive();
-    await backend().adapter(id).transact((d) => {
-      d.decisions = [];
-      d.revisions = [];
-      d.events = [];
-      d.architecture_notes = [];
-    });
+    await backend()
+      .adapter(id)
+      .transact((d) => {
+        d.decisions = [];
+        d.revisions = [];
+        d.events = [];
+        d.architecture_notes = [];
+      });
     await refresh(id);
-  }, [refresh, requireActive]);
+  }, [refresh, requireActive, backend]);
 
   const importFile = useCallback(
     async (text: string): Promise<ProjectData> => {
@@ -310,7 +254,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
         throw e;
       }
     },
-    [memoryFor, refresh, requireActive, switchProject],
+    [memoryFor, refresh, requireActive, switchProject, backend],
   );
 
   const value = useMemo<StoreValue>(
@@ -332,7 +276,23 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
       notice,
       notify,
     }),
-    [mode, data, loadError, projects, run, query, switchProject, switchProjectBySlug, createProject, renameProject, reloadDemo, wipeProject, importFile, notice, notify],
+    [
+      mode,
+      data,
+      loadError,
+      projects,
+      run,
+      query,
+      switchProject,
+      switchProjectBySlug,
+      createProject,
+      renameProject,
+      reloadDemo,
+      wipeProject,
+      importFile,
+      notice,
+      notify,
+    ],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

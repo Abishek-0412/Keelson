@@ -66,7 +66,12 @@ function sameToken(given: string | undefined, token: string): boolean {
 
 /** Adds the token for the page and a CSP that allows only the page's own inline theme script. */
 function preparePage(html: string, token: string): { html: string; csp: string } {
-  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1] ?? '').digest('base64')}'`);
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    (m) =>
+      `'sha256-${createHash('sha256')
+        .update(m[1] ?? '')
+        .digest('base64')}'`,
+  );
   const csp = [
     "default-src 'self'",
     `script-src 'self' ${inline.join(' ')}`.trim(),
@@ -101,7 +106,8 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
   };
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
-    if (!sameToken(req.headers['x-throughline-token'] as string | undefined, token)) return send(res, 403, { code: 'FORBIDDEN', message: 'Missing or wrong token' });
+    if (!sameToken(req.headers['x-throughline-token'] as string | undefined, token))
+      return send(res, 403, { code: 'FORBIDDEN', message: 'Missing or wrong token' });
     if (path === '/api/project' && req.method === 'GET') {
       const data = await opts.adapter.read();
       return send(res, 200, { version: versionOf(data), data });
@@ -118,12 +124,14 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
         throw new ThroughlineError('VALIDATION', 'Body is not valid JSON');
       }
       const parsed = ProjectDataSchema.safeParse(body?.data);
-      if (!parsed.success || typeof body.version !== 'string') throw new ThroughlineError('VALIDATION', 'Body must be { version, data } with valid project data');
+      if (!parsed.success || typeof body.version !== 'string')
+        throw new ThroughlineError('VALIDATION', 'Body must be { version, data } with valid project data');
       const incoming = parsed.data;
       try {
         const saved = await opts.adapter.transact((draft) => {
           if (versionOf(draft) !== body.version) throw new Conflict();
-          if (draft.project.id !== incoming.project.id) throw new ThroughlineError('VALIDATION', 'Project id does not match this memory file');
+          if (draft.project.id !== incoming.project.id)
+            throw new ThroughlineError('VALIDATION', 'Project id does not match this memory file');
           Object.assign(draft, incoming);
           return draft;
         });
@@ -152,7 +160,11 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
     if (file.startsWith(root) && file !== join(root, 'index.html')) {
       const info = await stat(file).catch(() => null);
       if (info?.isFile()) {
-        res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache', ...security });
+        res.writeHead(200, {
+          'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+          'cache-control': 'no-cache',
+          ...security,
+        });
         res.end(req.method === 'HEAD' ? undefined : await readFile(file));
         return;
       }
@@ -173,7 +185,8 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
     const handler = path.startsWith('/api/') ? api : asset;
     handler(req, res, path).catch((e: unknown) => {
       if (res.headersSent) return res.destroy();
-      if (e instanceof ThroughlineError) return send(res, e.code === 'NOT_FOUND' ? 404 : e.code === 'LIMIT' ? 413 : 400, { code: e.code, message: e.message });
+      if (e instanceof ThroughlineError)
+        return send(res, e.code === 'NOT_FOUND' ? 404 : e.code === 'LIMIT' ? 413 : 400, { code: e.code, message: e.message });
       logError('ui', e);
       send(res, 500, { code: 'STORAGE', message: 'Unexpected error' });
     });

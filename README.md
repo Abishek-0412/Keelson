@@ -11,7 +11,7 @@ Copilot and ChatGPT never start a session blank.
 
 - **Portable:** one project memory shared across every MCP client
 - **Inspectable:** a plain JSON file and a decision board, not a hidden vendor file
-- **Reviewed:** agent-written decisions stay *proposed* until a human accepts them
+- **Reviewed:** agent-written decisions stay _proposed_ until a human accepts them
 
 ## Development
 
@@ -62,4 +62,3 @@ Memory lives in `.throughline/memory.json` in your project. Agents get seven
 tools: `remember`, `recall`, `search_memory`, `list_decisions`,
 `get_architecture`, `supersede` and `forget`. Anything an agent writes is a
 proposal until you accept it in the dashboard; an agent's `forget` only asks.
-

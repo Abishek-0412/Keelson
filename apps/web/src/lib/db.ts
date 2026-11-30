@@ -1,9 +1,4 @@
-import {
-  type ProjectData,
-  ProjectData as ProjectDataSchema,
-  type StorageAdapter,
-  ThroughlineError,
-} from '@throughline/core';
+import { type ProjectData, ProjectData as ProjectDataSchema, type StorageAdapter, ThroughlineError } from '@throughline/core';
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
 import seed from '@fixtures/harbor-api.json';
 
@@ -84,9 +79,7 @@ export interface ProjectSummary {
 
 export async function listProjects(db: DB): Promise<ProjectSummary[]> {
   const all = await db.getAll('projects');
-  return all
-    .map((d) => ({ id: d.project.id, name: d.project.name, slug: d.project.slug }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return all.map((d) => ({ id: d.project.id, name: d.project.name, slug: d.project.slug })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function putProject(db: DB, data: ProjectData): Promise<void> {

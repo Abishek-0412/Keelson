@@ -4,10 +4,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import type { ProjectData } from '@throughline/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import type { StorageAdapter } from '@throughline/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openProject } from '../src/project.js';
 import { type UiServer, startUiServer, versionOf } from '../src/ui-server.js';
-import { tempDir } from './helpers.js';
+import { FAKE, tempDir } from './helpers.js';
 
 const THEME_SCRIPT = "document.documentElement.dataset.x='1'";
 const INDEX = `<!doctype html><html><head><title>T</title><script>${THEME_SCRIPT}</script></head><body><div id="root"></div></body></html>`;
@@ -29,7 +30,10 @@ async function setup() {
   ui = await startUiServer({ adapter: project.adapter, webDir, port: 0, token: 'test-token' });
   const base = new URL(ui.url).origin;
   const api = (path: string, init: RequestInit = {}) =>
-    fetch(`${base}${path}`, { ...init, headers: { 'x-throughline-token': 'test-token', 'content-type': 'application/json', ...init.headers } });
+    fetch(`${base}${path}`, {
+      ...init,
+      headers: { 'x-throughline-token': 'test-token', 'content-type': 'application/json', ...init.headers },
+    });
   return { project, base, api, projectDir };
 }
 
@@ -140,5 +144,25 @@ describe('throughline ui: API', () => {
   it('answers unknown endpoints with 404', async () => {
     const { api } = await setup();
     expect((await api('/api/nothing')).status).toBe(404);
+  });
+});
+
+describe('throughline ui: failures', () => {
+  it('answers 500 without details and logs only a redacted message', async () => {
+    const webDir = await tempDir();
+    await writeFile(join(webDir, 'index.html'), INDEX);
+    const broken: StorageAdapter = {
+      read: () => Promise.reject(new Error(`disk failed near ${FAKE.awsKey}`)),
+      transact: () => Promise.reject(new Error('x')),
+    };
+    const log = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    ui = await startUiServer({ adapter: broken, webDir, port: 0, token: 't' });
+    const res = await fetch(`${new URL(ui.url).origin}/api/project`, { headers: { 'x-throughline-token': 't' } });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ code: 'STORAGE', message: 'Unexpected error' });
+    const logged = log.mock.calls.map((c) => String(c[0])).join('');
+    log.mockRestore();
+    expect(logged).toContain('[throughline] ui:');
+    expect(logged).not.toContain(FAKE.awsKey);
   });
 });

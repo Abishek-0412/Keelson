@@ -12,7 +12,11 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client", "node"],
-    "paths": { "@throughline/core": ["../../packages/core/src/index.ts"], "@throughline/core/node": ["../../packages/core/src/node/index.ts"], "@fixtures/*": ["../../fixtures/*"] }
+    "paths": {
+      "@throughline/core": ["../../packages/core/src/index.ts"],
+      "@throughline/core/node": ["../../packages/core/src/node/index.ts"],
+      "@fixtures/*": ["../../fixtures/*"]
+    }
   },
   "include": ["src", "test", "vite.config.ts"]
 }
