@@ -9,7 +9,7 @@ const openDialog = () => screen.getByRole('dialog');
 describe('visitor demo path (no install)', () => {
   it('landing → Try the demo opens the Harbor board with proposals waiting', async () => {
     const { user } = renderApp('/');
-    await user.click(screen.getByRole('link', { name: 'Try the demo' }));
+    await user.click(await screen.findByRole('link', { name: 'Try the demo' }));
     const proposed = await column(/Proposed/);
     expect(within(proposed).getByText('Use Redis for rate-limit counters')).toBeInTheDocument();
     expect(screen.getByTestId('active-project')).toHaveTextContent('Harbor API');

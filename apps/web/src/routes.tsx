@@ -2,14 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, type RouteObject, useParams } from 'react-router';
 import { useStore } from './lib/store';
 import { AppShell } from './screens/AppShell';
-import { Architecture } from './screens/Architecture';
-import { Board } from './screens/Board';
-import { Connect } from './screens/Connect';
-import { DecisionDetail } from './screens/DecisionDetail';
-import { Landing } from './screens/Landing';
-import { Search } from './screens/Search';
-import { Settings } from './screens/Settings';
-import { Timeline } from './screens/Timeline';
 
 /** /p/:slug and /p/:slug/d/:id: switch to the project by slug, then open the board or the card. */
 function ProjectLink() {
@@ -53,20 +45,21 @@ function NotFound() {
   );
 }
 
+// Screens load on demand: the landing page and the board do not pay for Markdown or settings code.
 export const routes: RouteObject[] = [
-  { path: '/', element: <Landing /> },
+  { path: '/', lazy: () => import('./screens/Landing').then((m) => ({ Component: m.Landing })) },
   {
     path: '/app',
     element: <AppShell />,
     children: [
       { index: true, element: <Navigate to="board" replace /> },
-      { path: 'timeline', element: <Timeline /> },
-      { path: 'board', element: <Board /> },
-      { path: 'd/:id', element: <DecisionDetail /> },
-      { path: 'architecture', element: <Architecture /> },
-      { path: 'search', element: <Search /> },
-      { path: 'connect', element: <Connect /> },
-      { path: 'settings', element: <Settings /> },
+      { path: 'timeline', lazy: () => import('./screens/Timeline').then((m) => ({ Component: m.Timeline })) },
+      { path: 'board', lazy: () => import('./screens/Board').then((m) => ({ Component: m.Board })) },
+      { path: 'd/:id', lazy: () => import('./screens/DecisionDetail').then((m) => ({ Component: m.DecisionDetail })) },
+      { path: 'architecture', lazy: () => import('./screens/Architecture').then((m) => ({ Component: m.Architecture })) },
+      { path: 'search', lazy: () => import('./screens/Search').then((m) => ({ Component: m.Search })) },
+      { path: 'connect', lazy: () => import('./screens/Connect').then((m) => ({ Component: m.Connect })) },
+      { path: 'settings', lazy: () => import('./screens/Settings').then((m) => ({ Component: m.Settings })) },
     ],
   },
   { path: '/p/:slug', element: <ProjectLink /> },
