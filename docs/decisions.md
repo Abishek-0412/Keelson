@@ -5,7 +5,7 @@ Throughline cards once the MCP server ships (Phase 3).
 
 | #   | Decision                                                                                                                                      |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1  | The product is Throughline. Grok connects to the hosted read-only `/mcp` (verify in Phase 5).                                                 |
+| G1  | The product is Throughline. Grok connects to the read-only `/mcp`; verified locally, Grok itself needs a public deploy.                       |
 | G2  | `throughline ui` serves the dashboard on 127.0.0.1 over the same JSON file; it is the main approval surface. The MCP App is a second surface. |
 | G3  | `accept` and `reject` exist only as app-only tools; the model never sees them.                                                                |
 | G4  | High-confidence secrets are blocked; a human may override with a reason. Agents never can. Weak matches warn.                                 |

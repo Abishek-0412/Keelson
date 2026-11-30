@@ -3,9 +3,29 @@
 A shared, inspectable decision memory for AI coding agents, so Claude, Cursor,
 Copilot and ChatGPT never start a session blank.
 
-> Status: Phase 3 of 7. The core package, the web dashboard and the local
-> MCP server (stdio, seven tools, plus `throughline ui` for approvals) are
-> done and tested. Hardening and free hosting come next.
+> Status: v0.1.0, all seven build phases complete and tested locally:
+> core, dashboard, stdio MCP server, `ui` approvals, local site with a
+> read-only `/mcp`, and the review board MCP App. Not yet published to npm
+> or deployed.
+
+```mermaid
+flowchart LR
+  agents["Claude Code / Cursor / Copilot"] -- "recall, remember (proposes)" --> mcp["throughline-mcp"]
+  mcp <--> file[(".throughline/memory.json")]
+  you([You]) -- "accept / reject" --> ui["throughline-mcp ui<br/>127.0.0.1:4317"]
+  ui <--> file
+```
+
+## Documentation
+
+| Doc                                          | What's in it                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| [docs/connect.md](docs/connect.md)           | Install, register with each client, tools, troubleshooting         |
+| [docs/architecture.md](docs/architecture.md) | System and package diagrams, data model, lifecycle, storage design |
+| [docs/workflows.md](docs/workflows.md)       | Sequence diagrams for every flow, with failure cases               |
+| [docs/scenarios.md](docs/scenarios.md)       | Use cases and Given/When/Then scenarios, each mapped to its test   |
+| [docs/security.md](docs/security.md)         | Threat model, controls, the MCP App trust assumption, known limits |
+| [docs/decisions.md](docs/decisions.md)       | Build decisions that closed the gaps in the original brief         |
 
 ## Why not just Cursor or Claude memories?
 
@@ -22,16 +42,21 @@ npm test              # Vitest
 npm run test:coverage # coverage gate: 80% lines
 npm run typecheck
 npm run build
+npm run test:e2e      # real Chrome: demo, phone layout, ui under CSP, MCP App board
+npm run test:pack     # npm pack, install the tarball in a temp folder, drive the CLI
+npm run ui -- --project-dir .   # local dashboard over this repo's memory file
+npm run site          # public site + read-only /mcp at http://127.0.0.1:8788
 ```
 
 ## Layout
 
 ```
 packages/core   schemas, domain rules, ranking, secret scanner, storage adapters
-packages/mcp    MCP stdio server and the `throughline ui` local dashboard server
+packages/mcp    MCP server (stdio), `ui` and `site` servers, read-only /mcp, review board MCP App (app/)
 apps/web        Vite + React dashboard and landing page (IndexedDB storage)
 fixtures/       harbor-api.json: the fictional demo project
-docs/           decisions.md (build decisions)
+docs/           architecture, workflows, scenarios, security, connect, decisions
+scripts/        pack-check.sh (installs and drives the packed CLI)
 ```
 
 ## Security and data scope
@@ -47,18 +72,10 @@ MIT
 
 ## Use it with your agent
 
-Until the npm release, run it from a clone (Node.js 22+):
-
 ```bash
-git clone <this repo> ~/throughline
-cd ~/throughline && npm ci && npm run build
-
-# in your project folder
-claude mcp add throughline -- node ~/throughline/packages/mcp/dist/cli.js --project-dir .
-node ~/throughline/packages/mcp/dist/cli.js ui --project-dir .   # approve cards at http://127.0.0.1:4317
+npm i -g ./throughline-mcp-0.1.0.tgz            # from `npm pack -w throughline-mcp`, or use a clone
+claude mcp add throughline -- throughline-mcp --project-dir .
+throughline-mcp ui --project-dir .               # approve proposals at http://127.0.0.1:4317
 ```
 
-Memory lives in `.throughline/memory.json` in your project. Agents get seven
-tools: `remember`, `recall`, `search_memory`, `list_decisions`,
-`get_architecture`, `supersede` and `forget`. Anything an agent writes is a
-proposal until you accept it in the dashboard; an agent's `forget` only asks.
+Cursor, VS Code and other clients: see [docs/connect.md](docs/connect.md).

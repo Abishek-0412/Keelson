@@ -19,7 +19,8 @@
     "format": "biome format --write .",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "site": "node packages/mcp/dist/cli.js site",
-    "ui": "node packages/mcp/dist/cli.js ui"
+    "ui": "node packages/mcp/dist/cli.js ui",
+    "test:pack": "bash scripts/pack-check.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
