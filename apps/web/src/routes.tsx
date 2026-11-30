@@ -62,6 +62,7 @@ export const routes: RouteObject[] = [
       { path: 'settings', lazy: () => import('./screens/Settings').then((m) => ({ Component: m.Settings })) },
     ],
   },
+  { path: '/guide', lazy: () => import('./screens/Guide').then((m) => ({ Component: m.Guide })) },
   { path: '/p/:slug', element: <ProjectLink /> },
   { path: '/p/:slug/d/:id', element: <ProjectLink /> },
   { path: '*', element: <NotFound /> },

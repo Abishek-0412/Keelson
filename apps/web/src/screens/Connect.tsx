@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { CopyButton, PageHeader } from '../components/bits';
 import { GITHUB_URL } from './Landing';
 
@@ -55,7 +56,8 @@ export function Connect() {
       </p>
       <p className="mb-5 max-w-2xl text-sm text-muted">
         The npm package is published with the v0.1.0 release. Until then, use the <a href="#from-a-clone">clone setup</a> at the end of this
-        page; it runs the same server.
+        page; it runs the same server. For every client, how it works and troubleshooting, see the{' '}
+        <Link to="/guide">full how-to-run guide</Link>.
       </p>
 
       <Snippet title="Claude Code" where="Run in your project folder" code={SNIPPETS.claude} />

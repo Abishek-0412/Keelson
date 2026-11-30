@@ -138,3 +138,38 @@ dialog::backdrop {
     outline: 2px solid CanvasText;
   }
 }
+
+/* Guide page: wide tables scroll inside their own region instead of the page. */
+.table-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  & th {
+    background: var(--color-surface-2);
+    text-align: left;
+  }
+  & td,
+  & th {
+    vertical-align: top;
+  }
+}
+.table-scroll:focus-visible,
+.guide-section:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Scrollspy: native where supported (scroll-target-group), class fallback from useScrollSpy elsewhere.
+   :is() keeps the rule valid in browsers that do not know :target-current. */
+.toc {
+  scroll-target-group: auto;
+}
+.toc a:is(:target-current, .target-current) {
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+/* Long inline code (paths, commands) wraps instead of widening the page on phones. */
+.md :not(pre) > code {
+  overflow-wrap: anywhere;
+}
