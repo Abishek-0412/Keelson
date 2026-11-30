@@ -32,7 +32,7 @@ function ProjectLink() {
       <main className="mx-auto max-w-lg p-8">
         <h1 className="mb-2 text-xl font-semibold">Project not found</h1>
         <p className="text-muted">
-          There is no project “{slug}” in this browser. <Link to="/app/board">Open the dashboard</Link>
+          There is no project “{slug}” here. <Link to="/app/board">Open the dashboard</Link>
         </p>
       </main>
     );

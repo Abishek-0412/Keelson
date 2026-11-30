@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@throughline/core": ["../core/src/index.ts"],
+      "@throughline/core/node": ["../core/src/node/index.ts"]
+    }
+  },
+  "include": ["src", "test"]
+}
