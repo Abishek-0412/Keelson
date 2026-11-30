@@ -17,6 +17,7 @@ export function Landing() {
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <span className="font-semibold">Throughline</span>
         <nav aria-label="Site" className="flex gap-4 text-sm">
+          <Link to="/guide">How to run</Link>
           <Link to="/app/connect">Connect</Link>
           <a href={GITHUB_URL} rel="noopener noreferrer">
             GitHub
@@ -36,6 +37,9 @@ export function Landing() {
             </Link>
             <Link to="/app/connect" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-surface-2">
               Connect an agent
+            </Link>
+            <Link to="/guide" className="rounded-md border border-border px-4 py-2 font-medium hover:bg-surface-2">
+              How it works
             </Link>
           </div>
           <p className="mt-3 text-sm text-muted">No account. The demo runs in your browser on a fictional project, Harbor API.</p>

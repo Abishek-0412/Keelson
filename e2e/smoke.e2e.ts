@@ -9,6 +9,8 @@ import { type SiteServer, startSiteServer } from '../packages/mcp/dist/site-serv
 import { type UiServer, startUiServer } from '../packages/mcp/dist/ui-server.js';
 
 const WEB_DIST = fileURLToPath(new URL('../apps/web/dist/', import.meta.url));
+/** Screenshots for a human look; written outside the repo. */
+const SHOTS = (name: string) => join(process.env.SHOT_DIR ?? tmpdir(), name);
 let browser: Browser;
 
 beforeAll(async () => {
@@ -37,6 +39,28 @@ describe('hosted demo (browser storage, served like static hosting)', () => {
     origin = site.url.replace(/\/$/, '');
   });
   afterAll(async () => site?.close());
+
+  it('guide page: renders under the CSP, tracks the section in view, and fits a phone', async () => {
+    const { page, errors, close } = await newPage();
+    await page.goto(`${origin}/guide`);
+    await page.getByRole('heading', { level: 1, name: 'How to run Throughline' }).waitFor();
+    const toc = page.getByRole('navigation', { name: 'On this page' });
+    await toc.getByRole('link', { name: 'Troubleshooting' }).click();
+    await expect.poll(() => toc.getByRole('link', { name: 'Troubleshooting' }).getAttribute('aria-current')).toBe('true');
+    expect(await toc.locator('[aria-current="true"]').count()).toBe(1);
+    expect(errors).toEqual([]);
+    await page.screenshot({ path: SHOTS('guide-desktop.png') });
+
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto(`${origin}/guide#connect-your-agents`);
+    await page.getByRole('heading', { level: 2, name: 'Connect your agents' }).waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.locator('summary', { hasText: 'On this page' }).click();
+    await page.getByRole('navigation', { name: 'On this page (compact)' }).getByRole('link', { name: 'Install' }).waitFor();
+    await page.screenshot({ path: SHOTS('guide-phone.png') });
+    expect(errors).toEqual([]);
+    await close();
+  });
 
   it('serves the same CSP that the built _headers file declares', async () => {
     const served = (await fetch(`${origin}/`)).headers.get('content-security-policy');

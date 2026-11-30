@@ -14,6 +14,7 @@ const NAV = [
   { to: '/app/search', label: 'Search' },
   { to: '/app/connect', label: 'Connect' },
   { to: '/app/settings', label: 'Settings' },
+  { to: '/guide', label: 'Guide' },
 ];
 
 const WIDE = '(min-width: 768px)';
