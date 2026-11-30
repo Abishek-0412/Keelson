@@ -18,7 +18,7 @@ export const SNIPPETS = {
     2,
   ),
   ui: 'npx -y throughline-mcp ui --project-dir .',
-  http: 'https://throughline.pages.dev/mcp',
+  http: 'http://127.0.0.1:8788/mcp',
   clone: [
     `git clone ${GITHUB_URL} ~/throughline`,
     'cd ~/throughline && npm ci && npm run build',
@@ -62,7 +62,11 @@ export function Connect() {
       <Snippet title="Cursor" where=".cursor/mcp.json" code={SNIPPETS.cursor} />
       <Snippet title="VS Code (Copilot)" where=".vscode/mcp.json" code={SNIPPETS.vscode} />
       <Snippet title="Approve cards locally" where="Opens this dashboard on 127.0.0.1 over the same memory file" code={SNIPPETS.ui} />
-      <Snippet title="Hosted endpoint (read-only demo)" where="Streamable HTTP, Harbor API seed only, no writes" code={SNIPPETS.http} />
+      <Snippet
+        title="Read-only demo endpoint"
+        where="Streamable HTTP over the Harbor API demo, no writes. Start it with `throughline-mcp site`."
+        code={SNIPPETS.http}
+      />
       <div id="from-a-clone">
         <Snippet title="From a clone (works today)" where="Needs Node.js 22 or newer" code={SNIPPETS.clone} />
       </div>

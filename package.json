@@ -17,7 +17,9 @@
     "dev": "npm run dev -w @throughline/web",
     "lint": "biome ci .",
     "format": "biome format --write .",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "site": "node packages/mcp/dist/cli.js site",
+    "ui": "node packages/mcp/dist/cli.js ui"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",

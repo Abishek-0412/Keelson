@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Browser, type Page, chromium } from 'playwright-core';
-import { type PreviewServer, preview } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openProject } from '../packages/mcp/dist/project.js';
+import { type SiteServer, startSiteServer } from '../packages/mcp/dist/site-server.js';
 import { type UiServer, startUiServer } from '../packages/mcp/dist/ui-server.js';
 
 const WEB_DIST = fileURLToPath(new URL('../apps/web/dist/', import.meta.url));
@@ -28,18 +28,21 @@ async function newPage(viewport = { width: 1280, height: 900 }) {
 
 const column = (page: Page, name: RegExp) => page.getByRole('region', { name });
 
-describe('hosted demo (browser storage)', () => {
-  let server: PreviewServer;
+describe('hosted demo (browser storage, served like static hosting)', () => {
+  let site: SiteServer;
   let origin: string;
   beforeAll(async () => {
-    server = await preview({
-      root: fileURLToPath(new URL('../apps/web/', import.meta.url)),
-      preview: { port: 0, host: '127.0.0.1' },
-      logLevel: 'silent',
-    });
-    origin = (server.resolvedUrls?.local[0] ?? '').replace(/\/$/, '');
+    const seed = JSON.parse(await readFile(fileURLToPath(new URL('../fixtures/harbor-api.json', import.meta.url)), 'utf8'));
+    site = await startSiteServer({ webDir: WEB_DIST, seed, port: 0 });
+    origin = site.url.replace(/\/$/, '');
   });
-  afterAll(async () => server?.close());
+  afterAll(async () => site?.close());
+
+  it('serves the same CSP that the built _headers file declares', async () => {
+    const served = (await fetch(`${origin}/`)).headers.get('content-security-policy');
+    const declared = /Content-Security-Policy: (.*)/.exec(await readFile(join(WEB_DIST, '_headers'), 'utf8'))?.[1];
+    expect(served).toBe(declared);
+  });
 
   it('landing → demo → accept Redis → search "auth" → export, with no console errors', async () => {
     const { page, errors, close } = await newPage();
