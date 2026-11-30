@@ -110,3 +110,81 @@ describe('throughline ui (local memory file)', () => {
     await close();
   });
 });
+
+describe('review board MCP App (in a host iframe)', () => {
+  it('renders proposals as text, and Accept records a human review in memory', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { InMemoryAdapter, Memory } = await import('../packages/core/dist/index.js');
+    const { createServer } = await import('../packages/mcp/dist/server.js');
+    const seed = JSON.parse(await readFile(fileURLToPath(new URL('../fixtures/harbor-api.json', import.meta.url)), 'utf8'));
+    const memory = new Memory(new InMemoryAdapter(seed));
+    const hostile = await memory.remember('agent', {
+      title: '<img src=x onerror="window.pwned=1">',
+      body: '<script>window.pwned=2</script>',
+    });
+
+    // A host: an MCP client that advertises MCP Apps support, connected to the real server.
+    const server = createServer(memory);
+    const client = new Client(
+      { name: 'e2e-host', version: '0' },
+      { capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } } as never },
+    );
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'open_board');
+    const uri = (tool?._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri ?? '';
+    expect(uri).toBe('ui://throughline/board');
+    const html = (await client.readResource({ uri })).contents[0] as { text: string };
+    const opened = await client.callTool({ name: 'open_board', arguments: {} });
+
+    const { page, errors, close } = await newPage();
+    // Host side of the MCP Apps postMessage protocol, answered from Node.
+    await page.exposeFunction('hostHandle', async (msg: { id?: number; method: string; params?: Record<string, unknown> }) => {
+      if (msg.method === 'ui/initialize') {
+        return {
+          result: {
+            protocolVersion: msg.params?.protocolVersion,
+            hostInfo: { name: 'e2e', version: '0' },
+            hostCapabilities: { serverTools: {} },
+            hostContext: {},
+          },
+        };
+      }
+      if (msg.method === 'ui/notifications/initialized') return { notify: { method: 'ui/notifications/tool-result', params: opened } };
+      if (msg.method === 'tools/call') return { result: await client.callTool(msg.params as never) };
+      return msg.id === undefined ? {} : { error: { code: -32601, message: 'Not supported' } };
+    });
+    await page.setContent('<iframe id="app" title="Board" style="width:100%;height:800px;border:0"></iframe>');
+    await page.evaluate((srcdoc) => {
+      const frame = document.getElementById('app') as HTMLIFrameElement;
+      window.addEventListener('message', async (e) => {
+        if (e.source !== frame.contentWindow || e.data?.jsonrpc !== '2.0' || !e.data.method) return;
+        const out = await (window as unknown as { hostHandle: (m: unknown) => Promise<Record<string, unknown>> }).hostHandle(e.data);
+        const reply = (body: object) => frame.contentWindow?.postMessage({ jsonrpc: '2.0', ...body }, '*');
+        if (out.result || out.error) reply({ id: e.data.id, ...(out.result ? { result: out.result } : { error: out.error }) });
+        if (out.notify) reply(out.notify as object);
+      });
+      frame.srcdoc = srcdoc;
+    }, html.text);
+
+    const app = page.frameLocator('#app');
+    await expect.poll(() => app.getByRole('listitem').count(), { timeout: 10_000 }).toBeGreaterThan(1);
+    // Stored markup shows as text and never runs.
+    await app.getByRole('heading', { name: hostile.title }).waitFor();
+    expect(await app.locator('img').count()).toBe(0);
+    expect(await page.frames()[1]?.evaluate(() => (window as unknown as { pwned?: number }).pwned)).toBeUndefined();
+
+    const [target] = await memory.listDecisions({ status: 'proposed' });
+    await app.getByRole('button', { name: `Accept: ${target?.title}` }).click();
+    await app
+      .getByRole('status')
+      .filter({ hasText: `Accepted: ${target?.title}` })
+      .waitFor();
+    expect((await memory.get(target?.id as string)).status).toBe('accepted');
+    expect((await memory.history(target?.id as string)).events.at(-1)).toMatchObject({ type: 'accepted', actor: 'human' });
+    expect(errors).toEqual([]);
+    await close();
+    await client.close();
+  });
+});

@@ -23,10 +23,12 @@ export async function tempDir(): Promise<string> {
 }
 
 /** An MCP client connected in-process to a server over `store`. */
-export async function connect(store: StorageAdapter = new InMemoryAdapter(seedData())) {
+export async function connect(store: StorageAdapter = new InMemoryAdapter(seedData()), opts: { apps?: boolean; readOnly?: boolean } = {}) {
   const memory = new Memory(store, { now: () => NOW });
-  const server = createServer(memory);
-  const client = new Client({ name: 'test-client', version: '0.0.0' });
+  const server = createServer(memory, { readOnly: opts.readOnly, boardHtml: async () => '<!doctype html><title>board</title>' });
+  // MCP Apps hosts advertise the extension in their capabilities (SEP-1724 `extensions`).
+  const capabilities = opts.apps ? { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } } : {};
+  const client = new Client({ name: 'test-client', version: '0.0.0' }, { capabilities: capabilities as Record<string, never> });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
   cleanups.push(async () => {
