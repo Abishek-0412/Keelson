@@ -74,7 +74,11 @@ export function Board() {
                   {cards.map((d) => (
                     <li key={d.id} className="rounded-lg border border-border bg-surface p-3 shadow-sm" data-testid={`card-${d.id}`}>
                       <Link to={`/app/d/${d.id}`} className="font-medium hover:underline">
-                        {d.pinned && <span aria-label="Pinned">📌 </span>}
+                        {d.pinned && (
+                          <span role="img" aria-label="Pinned">
+                            📌
+                          </span>
+                        )}
                         {d.title}
                       </Link>
                       <div className="mt-2 flex flex-wrap items-center gap-2">

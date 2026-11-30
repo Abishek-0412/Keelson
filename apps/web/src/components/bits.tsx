@@ -66,6 +66,7 @@ export function Highlight({ text, terms }: { text: string; terms: string[] }) {
   const parts = text.split(new RegExp(`(${terms.map(escapeRe).join('|')})`, 'gi'));
   return (
     <>
+      {/* biome-ignore lint/suspicious/noArrayIndexKey: parts come from one split of a fixed string; position is the identity */}
       {parts.map((p, i) => (i % 2 === 1 ? <mark key={i}>{p}</mark> : p))}
     </>
   );
@@ -113,7 +114,15 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
 }
 
 /** A labelled control. The hint is linked with aria-describedby so it is not part of the control's name. */
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactElement<{ id?: string; 'aria-describedby'?: string }> }) {
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  children: ReactElement<{ id?: string; 'aria-describedby'?: string }>;
+}) {
   const id = useId();
   const hintId = `${id}-hint`;
   return (
@@ -131,8 +140,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
   );
 }
 
-export const inputClass =
-  'w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-text placeholder:text-muted';
+export const inputClass = 'w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-text placeholder:text-muted';
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;

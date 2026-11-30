@@ -3,7 +3,10 @@ import type { Decision } from './schemas.js';
 const DAY_MS = 86_400_000;
 
 export function tokenize(query: string): string[] {
-  const terms = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const terms = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
   return [...new Set(terms)];
 }
 

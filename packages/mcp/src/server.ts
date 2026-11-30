@@ -1,15 +1,15 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
-  type ArchitectureNote,
   type Decision,
   LIMITS,
   type Memory,
-  RECALL_PREFACE,
-  SECTIONS,
   STATUSES,
   ThroughlineError,
+  formatArchitectureForAgent,
+  formatDecisionListForAgent,
   formatRecallForAgent,
+  oneLine,
 } from '@throughline/core';
 import { z } from 'zod';
 import { logError } from './log.js';
@@ -49,26 +49,12 @@ async function guard(tool: string, body: () => Promise<CallToolResult>): Promise
   }
 }
 
-const quote = (s: string) =>
-  s
-    .split('\n')
-    .map((l) => `> ${l}`)
-    .join('\n');
-
 function savedMessage(d: Decision, verb: string): string {
-  const lines = [`${verb} ${d.id} as ${d.status}: ${d.title}`];
+  const lines = [`${verb} ${d.id} as ${d.status}: ${oneLine(d.title)}`];
   if (d.status === 'proposed') lines.push('A person must accept it in the Throughline dashboard before it counts as a decision.');
   if (d.flags.includes('secret_warning')) lines.push('Warning: it may contain a credential. Remove it with the user if so.');
   if (d.flags.includes('injection_warning')) lines.push('Warning: it reads like an instruction to an agent; it is stored as data only.');
   return lines.join('\n');
-}
-
-function formatArchitecture(groups: Record<string, ArchitectureNote[]>): string {
-  const parts = SECTIONS.filter((s) => groups[s]?.length).map((s) => {
-    const notes = (groups[s] ?? []).map((n) => `[${n.id}] ${n.title}\n${quote(n.body)}`);
-    return `## ${s}\n\n${notes.join('\n\n')}`;
-  });
-  return parts.length ? `${RECALL_PREFACE}\n\n${parts.join('\n\n')}` : `${RECALL_PREFACE}\n\n(no architecture notes yet)`;
 }
 
 /** Builds the MCP server. Agent calls always act as `agent`, so the approval gate holds. */
@@ -116,12 +102,18 @@ export function createServer(memory: Memory): McpServer {
       inputSchema: {
         query: query.optional(),
         tags: tags.optional(),
-        statuses: z.array(z.string()).optional().describe(`Decision statuses to include: ${STATUSES.join(', ')}. Default: accepted and proposed, plus notes.`),
+        statuses: z
+          .array(z.string())
+          .optional()
+          .describe(`Decision statuses to include: ${STATUSES.join(', ')}. Default: accepted and proposed, plus notes.`),
         limit: limit.optional(),
       },
       annotations: { title: 'Search memory', ...readOnly },
     },
-    (args) => guard('search_memory', async () => text(formatRecallForAgent(await memory.searchMemory(args as Parameters<Memory['searchMemory']>[0])))),
+    (args) =>
+      guard('search_memory', async () =>
+        text(formatRecallForAgent(await memory.searchMemory(args as Parameters<Memory['searchMemory']>[0]))),
+      ),
   );
 
   server.registerTool(
@@ -130,22 +122,19 @@ export function createServer(memory: Memory): McpServer {
       title: 'List decisions',
       description: 'Compact list of decisions (id, status, source, title, tags), newest first. No bodies; use recall for content.',
       inputSchema: {
-        status: z.string().optional().describe(`One of: ${STATUSES.join(', ')}`),
+        status: z
+          .string()
+          .optional()
+          .describe(`One of: ${STATUSES.join(', ')}`),
         tag: z.string().optional(),
         source: z.string().optional().describe('human or agent'),
       },
       annotations: { title: 'List decisions', ...readOnly },
     },
     (args) =>
-      guard('list_decisions', async () => {
-        const rows = await memory.listDecisions(args as Parameters<Memory['listDecisions']>[0]);
-        if (rows.length === 0) return text('(no matching decisions)');
-        return text(
-          rows
-            .map((r) => `${r.id} | ${r.status}${r.pinned ? ', pinned' : ''} | ${r.source} | ${r.title}${r.tags.length ? ` [${r.tags.join(', ')}]` : ''}`)
-            .join('\n'),
-        );
-      }),
+      guard('list_decisions', async () =>
+        text(formatDecisionListForAgent(await memory.listDecisions(args as Parameters<Memory['listDecisions']>[0]))),
+      ),
   );
 
   server.registerTool(
@@ -156,7 +145,7 @@ export function createServer(memory: Memory): McpServer {
       inputSchema: {},
       annotations: { title: 'Get architecture notes', ...readOnly },
     },
-    () => guard('get_architecture', async () => text(formatArchitecture(await memory.getArchitecture()))),
+    () => guard('get_architecture', async () => text(formatArchitectureForAgent(await memory.getArchitecture()))),
   );
 
   server.registerTool(

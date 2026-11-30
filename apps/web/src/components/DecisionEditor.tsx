@@ -53,7 +53,8 @@ function EditorForm({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
     try {
       const saved = await run((m) => {
         if (mode.kind === 'new') return m.remember('human', { title, body, tags: tagList, status }, opts);
-        if (mode.kind === 'edit') return m.edit('human', { id: mode.decision.id, title, body, tags: tagList, relatedDecisionIds: related }, opts);
+        if (mode.kind === 'edit')
+          return m.edit('human', { id: mode.decision.id, title, body, tags: tagList, relatedDecisionIds: related }, opts);
         return m.supersede('human', { oldId: mode.decision.id, title, body, tags: tagList }, opts);
       });
       onSaved?.(saved);
@@ -68,15 +69,23 @@ function EditorForm({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
   return (
     <form onSubmit={submit} noValidate>
       {mode.kind === 'supersede' && (
-        <p className="mb-3 text-sm text-muted">
-          Replaces “{mode.decision.title}”. The old card moves to Superseded and links to this one.
-        </p>
+        <p className="mb-3 text-sm text-muted">Replaces “{mode.decision.title}”. The old card moves to Superseded and links to this one.</p>
       )}
       <ErrorText>{error}</ErrorText>
       <Field label="Title">
-        <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.titleMax} required autoFocus />
+        <input
+          className={inputClass}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={LIMITS.titleMax}
+          required
+          autoFocus
+        />
       </Field>
-      <Field label="Body (Markdown)" hint="Include the reason, and what was rejected. Never store API keys, tokens, passwords or personal data.">
+      <Field
+        label="Body (Markdown)"
+        hint="Include the reason, and what was rejected. Never store API keys, tokens, passwords or personal data."
+      >
         <textarea className={`${inputClass} min-h-40 font-mono`} value={body} onChange={(e) => setBody(e.target.value)} />
       </Field>
       <Field label="Tags" hint="Comma or space separated: lowercase letters, digits and dashes.">
@@ -110,7 +119,9 @@ function EditorForm({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
 
       {blocked && (
         <div className="mb-3 rounded-md border border-rejected/50 bg-rejected/10 p-3 text-sm" aria-live="polite">
-          <p className="font-medium text-rejected">Looks like a secret ({scan.blocked.join(', ').replaceAll('_', ' ')}). Saving is blocked.</p>
+          <p className="font-medium text-rejected">
+            Looks like a secret ({scan.blocked.join(', ').replaceAll('_', ' ')}). Saving is blocked.
+          </p>
           <label className="mt-2 flex items-center gap-2">
             <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
             This is a false positive; save anyway

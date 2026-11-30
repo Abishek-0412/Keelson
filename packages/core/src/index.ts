@@ -7,11 +7,17 @@ export { InMemoryAdapter, type StorageAdapter } from './adapter.js';
 export { emptyProject, slugify } from './project.js';
 export {
   Memory,
-  RECALL_PREFACE,
-  formatRecallForAgent,
   type DecisionSummary,
   type ForgetResult,
   type MemoryOptions,
   type RecallItem,
   type WriteOptions,
 } from './memory.js';
+export {
+  RECALL_PREFACE,
+  formatArchitectureForAgent,
+  formatDecisionListForAgent,
+  formatRecallForAgent,
+  oneLine,
+  quoteLines,
+} from './agent-format.js';

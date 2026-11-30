@@ -23,7 +23,10 @@ const adapter = (opts: Partial<ConstructorParameters<typeof JsonFileAdapter>[0]>
   new JsonFileAdapter({ file, init: () => emptyProject('Repo'), ...opts });
 
 async function code(p: Promise<unknown>) {
-  const e = await p.then(() => null, (x: unknown) => x);
+  const e = await p.then(
+    () => null,
+    (x: unknown) => x,
+  );
   expect(e).toBeInstanceOf(ThroughlineError);
   return (e as ThroughlineError).code;
 }
@@ -53,9 +56,7 @@ describe('JsonFileAdapter', () => {
     await adapter().read();
     const a = new Memory(adapter());
     const b = new Memory(adapter());
-    await Promise.all(
-      Array.from({ length: 20 }, (_, i) => (i % 2 ? a : b).remember('agent', { title: `d${i}`, body: 'b' })),
-    );
+    await Promise.all(Array.from({ length: 20 }, (_, i) => (i % 2 ? a : b).remember('agent', { title: `d${i}`, body: 'b' })));
     expect((await adapter().read()).decisions).toHaveLength(20);
   });
 

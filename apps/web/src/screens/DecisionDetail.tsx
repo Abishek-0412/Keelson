@@ -33,7 +33,9 @@ export function DecisionDetail() {
   const related = decision.relatedDecisionIds.map((r) => data.decisions.find((o) => o.id === r)).filter((x): x is Decision => !!x);
   const notes = data.architecture_notes.filter((n) => n.linkedDecisionIds.includes(decision.id));
   const history = [
-    ...data.events.filter((e) => e.decisionId === decision.id).map((e) => ({ at: e.at, text: `${e.type.replace('_', ' ')}${e.detail ? `: ${e.detail}` : ''}`, actor: e.actor })),
+    ...data.events
+      .filter((e) => e.decisionId === decision.id)
+      .map((e) => ({ id: e.id, at: e.at, text: `${e.type.replace('_', ' ')}${e.detail ? `: ${e.detail}` : ''}`, actor: e.actor })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const pendingRequest = pendingForgetRequests(data).get(decision.id);
   const revisions = data.revisions.filter((r) => r.decisionId === decision.id).sort((a, b) => b.at.localeCompare(a.at));
@@ -54,7 +56,9 @@ export function DecisionDetail() {
           <StatusBadge status={decision.status} />
           {decision.pinned && <span className="text-xs">📌 Pinned</span>}
           {decision.forgottenAt && (
-            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">Forgotten {formatDate(decision.forgottenAt)}</span>
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">
+              Forgotten {formatDate(decision.forgottenAt)}
+            </span>
           )}
           <SourceLabel source={decision.source} />
           <span className="text-xs text-muted">· {decision.id}</span>
@@ -152,8 +156,8 @@ export function DecisionDetail() {
         <section>
           <h2 className="mb-2 font-semibold">History</h2>
           <ol className="space-y-1 text-sm">
-            {history.map((h, i) => (
-              <li key={i} className="flex gap-2">
+            {history.map((h) => (
+              <li key={h.id} className="flex gap-2">
                 <span className="shrink-0 text-xs text-muted">{formatDateTime(h.at)}</span>
                 <span>
                   {h.text} <span className="text-xs text-muted">({h.actor})</span>

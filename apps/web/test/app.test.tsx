@@ -36,7 +36,9 @@ describe('visitor demo path (no install)', () => {
   it('search "auth" puts the pinned JWT card first and its detail shows the rejected option', async () => {
     const { user } = renderApp('/app/search?q=auth');
     const results = await screen.findByRole('list', { name: 'Results' });
-    await waitFor(() => expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent('Use JWT access tokens, not server sessions'));
+    await waitFor(() =>
+      expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent('Use JWT access tokens, not server sessions'),
+    );
     await user.click(within(results).getByRole('link', { name: /JWT access tokens/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Use JWT access tokens, not server sessions' })).toBeInTheDocument();
     expect(screen.getByText(/Rejected option:/)).toBeInTheDocument();
@@ -182,7 +184,9 @@ describe('projects, import and export', () => {
     fireEvent.change(input, { target: { files: [new File([JSON.stringify(bad)], 'bad.json', { type: 'application/json' })] } });
     await user.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Import' }));
     expect(await screen.findByText(/mixes records from another project/)).toBeInTheDocument();
-    const options = within(screen.getByLabelText('Active project')).getAllByRole('option').map((o) => o.textContent);
+    const options = within(screen.getByLabelText('Active project'))
+      .getAllByRole('option')
+      .map((o) => o.textContent);
     expect(options).toEqual(['Harbor API', '+ New project…']);
   });
 

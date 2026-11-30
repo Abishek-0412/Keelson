@@ -90,7 +90,11 @@ describe('HttpAdapter', () => {
       if (init?.method === 'PUT') await project.memory.remember('agent', { title: `r${Math.random()}`, body: 'b' });
       return fetchLocal(input, init);
     };
-    await expect(new HttpAdapter('tok', alwaysRacing).transact((d) => void (d.project.description = 'x'))).rejects.toThrow(/kept changing/);
+    await expect(
+      new HttpAdapter('tok', alwaysRacing).transact((d) => {
+        d.project.description = 'x';
+      }),
+    ).rejects.toThrow(/kept changing/);
   });
 
   it('maps server errors to Throughline codes and explains a stopped server', async () => {

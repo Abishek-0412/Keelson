@@ -129,7 +129,10 @@ export const MemoryEvent = z.strictObject({
   decisionId: DecisionId.nullable(),
   at: IsoDate,
   actor: Actor,
-  detail: z.string().max(LIMITS.reasonMax + 100).default(''),
+  detail: z
+    .string()
+    .max(LIMITS.reasonMax + 100)
+    .default(''),
 });
 export type MemoryEvent = z.infer<typeof MemoryEvent>;
 

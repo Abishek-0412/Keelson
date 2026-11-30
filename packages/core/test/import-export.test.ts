@@ -3,7 +3,10 @@ import { InMemoryAdapter, LIMITS, Memory, ThroughlineError, emptyProject } from 
 import { FAKE, NOW, seedData, seededMemory } from './helpers.js';
 
 async function code(p: Promise<unknown>) {
-  const e = await p.then(() => null, (x: unknown) => x);
+  const e = await p.then(
+    () => null,
+    (x: unknown) => x,
+  );
   expect(e).toBeInstanceOf(ThroughlineError);
   return (e as ThroughlineError).code;
 }

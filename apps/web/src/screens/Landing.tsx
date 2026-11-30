@@ -25,12 +25,10 @@ export function Landing() {
       </header>
       <main>
         <section className="mx-auto max-w-5xl px-4 py-16">
-          <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-            A shared decision memory for your AI coding agents.
-          </h1>
+          <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">A shared decision memory for your AI coding agents.</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted">
-            Claude, Cursor, Copilot and ChatGPT never start a session blank. Every decision is inspectable, portable, and reviewed by a human
-            before it becomes canon.
+            Claude, Cursor, Copilot and ChatGPT never start a session blank. Every decision is inspectable, portable, and reviewed by a
+            human before it becomes canon.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/p/harbor-api" className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg hover:opacity-90">

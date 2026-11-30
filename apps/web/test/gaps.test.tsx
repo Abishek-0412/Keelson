@@ -18,15 +18,39 @@ describe('agent forget requests (gap G5)', () => {
   it('lists pending requests and drops them once a human acts', async () => {
     const data = harborSeed();
     const at = '2026-11-30T10:00:00.000Z';
-    data.events.push({ id: 'evt_r1', projectId: data.project.id, type: 'forget_requested', decisionId: 'dec_codes', at, actor: 'agent', detail: 'old' });
+    data.events.push({
+      id: 'evt_r1',
+      projectId: data.project.id,
+      type: 'forget_requested',
+      decisionId: 'dec_codes',
+      at,
+      actor: 'agent',
+      detail: 'old',
+    });
     expect([...pendingForgetRequests(data).keys()]).toEqual(['dec_codes']);
-    data.events.push({ id: 'evt_r2', projectId: data.project.id, type: 'forgotten', decisionId: 'dec_codes', at: '2026-11-30T11:00:00.000Z', actor: 'human', detail: 'ok' });
+    data.events.push({
+      id: 'evt_r2',
+      projectId: data.project.id,
+      type: 'forgotten',
+      decisionId: 'dec_codes',
+      at: '2026-11-30T11:00:00.000Z',
+      actor: 'human',
+      detail: 'ok',
+    });
     expect(pendingForgetRequests(data).size).toBe(0);
   });
 
   it('ignores requests for cards that are already forgotten', () => {
     const data = harborSeed();
-    data.events.push({ id: 'evt_r1', projectId: data.project.id, type: 'forget_requested', decisionId: 'dec_kv_cache', at: '2026-11-30T10:00:00.000Z', actor: 'agent', detail: 'x' });
+    data.events.push({
+      id: 'evt_r1',
+      projectId: data.project.id,
+      type: 'forget_requested',
+      decisionId: 'dec_kv_cache',
+      at: '2026-11-30T10:00:00.000Z',
+      actor: 'agent',
+      detail: 'x',
+    });
     expect(pendingForgetRequests(data).size).toBe(0);
   });
 

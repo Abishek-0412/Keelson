@@ -69,7 +69,10 @@ function Shell() {
 
   return (
     <div className="min-h-dvh bg-bg text-text">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:p-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:p-2"
+      >
         Skip to content
       </a>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur">
@@ -77,7 +80,12 @@ function Shell() {
           Throughline
         </Link>
         {!wide && (
-          <button type="button" popoverTarget="app-nav" aria-controls="app-nav" className="menu-button rounded-md border border-border px-2.5 py-1 text-sm">
+          <button
+            type="button"
+            popoverTarget="app-nav"
+            aria-controls="app-nav"
+            className="menu-button rounded-md border border-border px-2.5 py-1 text-sm"
+          >
             Menu
           </button>
         )}
@@ -115,7 +123,9 @@ function Shell() {
 
       <div role="status" aria-live="polite" className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2">
         {shownNotice && (
-          <p className={`rounded-md border px-4 py-2 text-sm shadow-lg ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}>
+          <p
+            className={`rounded-md border px-4 py-2 text-sm shadow-lg ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}
+          >
             {shownNotice.text}
           </p>
         )}
@@ -213,8 +223,8 @@ export function ExportButton() {
         onConfirm={() => downloadText(exportFileName(data), JSON.stringify(data, null, 2))}
       >
         <p>
-          The file holds every decision, note and history entry in <strong>{data.project.name}</strong>. Treat it as private unless the whole
-          team is happy for these notes to be public.
+          The file holds every decision, note and history entry in <strong>{data.project.name}</strong>. Treat it as private unless the
+          whole team is happy for these notes to be public.
         </p>
       </ConfirmDialog>
     </>
@@ -226,7 +236,12 @@ function ThemeToggle() {
   useEffect(() => watchSchemeAcrossTabs(() => setScheme(renderedScheme())), []);
   const next = scheme === 'dark' ? 'light' : 'dark';
   return (
-    <Button variant="ghost" onClick={() => setScheme(toggleScheme())} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
+    <Button
+      variant="ghost"
+      onClick={() => setScheme(toggleScheme())}
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
+    >
       <span aria-hidden="true">{scheme === 'dark' ? '☾' : '☀'}</span>
     </Button>
   );
