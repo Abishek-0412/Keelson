@@ -1,11 +1,21 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+
+const src = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
   test: {
     projects: [
       {
+        // Packages import the core from source, so tests never run against a stale build.
+        resolve: {
+          alias: [
+            { find: /^@throughline\/core\/node$/, replacement: src('./packages/core/src/node/index.ts') },
+            { find: /^@throughline\/core$/, replacement: src('./packages/core/src/index.ts') },
+          ],
+        },
         test: {
-          name: 'core',
+          name: 'node',
           environment: 'node',
           include: ['packages/*/test/**/*.test.ts'],
         },
@@ -14,8 +24,8 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/core/src/**', 'apps/web/src/**'],
-      exclude: ['apps/web/src/main.tsx'],
+      include: ['packages/core/src/**', 'packages/mcp/src/**', 'apps/web/src/**'],
+      exclude: ['apps/web/src/main.tsx', 'packages/mcp/src/cli.ts'],
       thresholds: { lines: 80, functions: 80, branches: 75, statements: 80 },
     },
   },

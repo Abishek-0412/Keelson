@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
+import { useStore } from '../lib/store';
 
 export const GITHUB_URL = 'https://github.com/throughline-mcp/throughline';
 
@@ -9,6 +10,8 @@ const STEPS = [
 ];
 
 export function Landing() {
+  // `throughline ui` is a working tool, not a pitch: go straight to the board.
+  if (useStore().mode === 'local') return <Navigate to="/app/board" replace />;
   return (
     <div className="min-h-dvh bg-bg text-text">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">

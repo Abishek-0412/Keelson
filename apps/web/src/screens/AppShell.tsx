@@ -125,8 +125,15 @@ function Shell() {
 }
 
 function ProjectSwitcher() {
-  const { data, projects, switchProject } = useStore();
+  const { mode, data, projects, switchProject } = useStore();
   const [creating, setCreating] = useState(false);
+  if (mode === 'local') {
+    return (
+      <span className="rounded-md border border-border px-2 py-1 text-sm" title="Memory file served by throughline ui">
+        Local file
+      </span>
+    );
+  }
   return (
     <>
       <label className="flex items-center gap-1 text-sm">

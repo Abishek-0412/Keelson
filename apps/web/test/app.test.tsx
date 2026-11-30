@@ -250,7 +250,7 @@ describe('other screens', () => {
 
   it('connect page shows copy-ready install commands and the data scope', async () => {
     const { user } = renderApp('/app/connect');
-    expect(await screen.findByText(/claude mcp add throughline/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/claude mcp add throughline/)).length).toBe(2);
     expect(screen.getByRole('heading', { name: 'Data scope' })).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: 'Copy' })[0] as HTMLElement);
     await waitFor(async () => expect(await navigator.clipboard.readText()).toContain('claude mcp add'));

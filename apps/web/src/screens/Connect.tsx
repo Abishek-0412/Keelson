@@ -1,19 +1,28 @@
 import { CopyButton, PageHeader } from '../components/bits';
+import { GITHUB_URL } from './Landing';
 
 export const SNIPPETS = {
   claude: 'claude mcp add throughline -- npx -y throughline-mcp --project-dir .',
   cursor: JSON.stringify(
-    { mcpServers: { throughline: { command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '.'] } } },
+    { mcpServers: { throughline: { command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '${workspaceFolder}'] } } },
     null,
     2,
   ),
   vscode: JSON.stringify(
-    { servers: { throughline: { type: 'stdio', command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '.'] } } },
+    { servers: { throughline: { type: 'stdio', command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', '${workspaceFolder}'] } } },
     null,
     2,
   ),
   ui: 'npx -y throughline-mcp ui --project-dir .',
   http: 'https://throughline.pages.dev/mcp',
+  clone: [
+    `git clone ${GITHUB_URL} ~/throughline`,
+    'cd ~/throughline && npm ci && npm run build',
+    '',
+    '# then, in your project folder:',
+    'claude mcp add throughline -- node ~/throughline/packages/mcp/dist/cli.js --project-dir .',
+    'node ~/throughline/packages/mcp/dist/cli.js ui --project-dir .',
+  ].join('\n'),
 };
 
 function Snippet({ title, where, code }: { title: string; where: string; code: string }) {
@@ -40,8 +49,9 @@ export function Connect() {
       <p className="mb-2 max-w-2xl text-sm">
         The local MCP server stores memory in <code>.throughline/memory.json</code> inside your repo. It needs no account and no network.
       </p>
-      <p className="mb-5 max-w-2xl rounded-md border border-proposed/50 bg-proposed/10 p-3 text-sm">
-        Preview: the <code>throughline-mcp</code> package ships in Phase 3. These commands are final, but will work once it is published.
+      <p className="mb-5 max-w-2xl text-sm text-muted">
+        The npm package is published with the v0.1.0 release. Until then, use the <a href="#from-a-clone">clone setup</a> at the end of this
+        page; it runs the same server.
       </p>
 
       <Snippet title="Claude Code" where="Run in your project folder" code={SNIPPETS.claude} />
@@ -49,13 +59,17 @@ export function Connect() {
       <Snippet title="VS Code (Copilot)" where=".vscode/mcp.json" code={SNIPPETS.vscode} />
       <Snippet title="Approve cards locally" where="Opens this dashboard on 127.0.0.1 over the same memory file" code={SNIPPETS.ui} />
       <Snippet title="Hosted endpoint (read-only demo)" where="Streamable HTTP, Harbor API seed only, no writes" code={SNIPPETS.http} />
+      <div id="from-a-clone">
+        <Snippet title="From a clone (works today)" where="Needs Node.js 22 or newer" code={SNIPPETS.clone} />
+      </div>
 
       <section className="mb-5">
         <h2 className="mb-2 font-semibold">Check it works</h2>
         <ol className="list-decimal space-y-1 pl-5 text-sm">
           <li>Start your client; the server starts with it.</li>
           <li>Ask it to list Throughline tools: remember, recall, search_memory, list_decisions, get_architecture, supersede, forget.</li>
-          <li>Ask “What did we decide about auth?” and check the answer cites a decision id.</li>
+          <li>Ask it to remember a decision, then open the dashboard and accept the new card on the board.</li>
+          <li>In a new chat, ask “What did we decide about …?” and check the answer cites the decision id.</li>
         </ol>
       </section>
 
