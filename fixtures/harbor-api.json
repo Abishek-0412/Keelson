@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "prj_harbor",
+    "name": "Harbor API",
+    "slug": "harbor-api",
+    "description": "Sample URL-shortening API used in the public demo. Fictional project.",
+    "createdAt": "2026-11-03T09:00:00.000Z",
+    "updatedAt": "2026-11-26T10:00:00.000Z"
+  },
+  "decisions": [
+    {
+      "projectId": "prj_harbor",
+      "pinned": true,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [
+        "dec_redis_rl"
+      ],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_auth",
+      "title": "Use JWT access tokens, not server sessions",
+      "body": "Harbor API issues short-lived JWT access tokens (15 minutes) with rotating refresh tokens.\n\n**Rejected option:** server-side sessions. They need sticky routing or a shared session store, which blocks stateless horizontal scaling of the redirect service.",
+      "status": "accepted",
+      "tags": [
+        "auth",
+        "api"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-03T10:00:00.000Z",
+      "updatedAt": "2026-11-03T11:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_db",
+      "title": "Use PostgreSQL; do not introduce MongoDB",
+      "body": "All persistent data lives in PostgreSQL 17. Links, users and API keys are relational and need transactions.\n\nDo not add MongoDB or another document store; use `jsonb` columns for the few flexible fields.",
+      "status": "accepted",
+      "tags": [
+        "database"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-03T10:00:00.000Z",
+      "updatedAt": "2026-11-03T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_codes",
+      "title": "Short codes are 7-character base62",
+      "body": "Short codes use 7 base62 characters (about 3.5 trillion combinations). Codes are random, not sequential, so they cannot be enumerated.",
+      "status": "accepted",
+      "tags": [
+        "api"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-04T10:00:00.000Z",
+      "updatedAt": "2026-11-04T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": "dec_orm_drizzle",
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_orm_prisma",
+      "title": "Use Prisma as the ORM",
+      "body": "Use Prisma for schema, migrations and queries.",
+      "status": "superseded",
+      "tags": [
+        "database"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-05T10:00:00.000Z",
+      "updatedAt": "2026-11-12T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": "dec_orm_prisma",
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_orm_drizzle",
+      "title": "Use Drizzle ORM (replaces Prisma)",
+      "body": "Switch from Prisma to Drizzle ORM. Drizzle has no query-engine binary, which cut cold starts on the redirect function from about 900 ms to about 150 ms in our test.",
+      "status": "accepted",
+      "tags": [
+        "database"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-12T10:00:00.000Z",
+      "updatedAt": "2026-11-12T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_logs",
+      "title": "Log JSON lines; never log full target URLs",
+      "body": "Logs are JSON lines with request id, route, status and latency. Never log full target URLs or query strings: they can carry tokens or personal data. Log the short code instead.",
+      "status": "accepted",
+      "tags": [
+        "security",
+        "logging"
+      ],
+      "source": "human",
+      "createdAt": "2026-11-08T10:00:00.000Z",
+      "updatedAt": "2026-11-08T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_tests",
+      "title": "Integration tests run against a Testcontainers Postgres",
+      "body": "Integration tests start a throwaway PostgreSQL with Testcontainers instead of mocking the database, so migrations and queries are tested for real.",
+      "status": "accepted",
+      "tags": [
+        "testing",
+        "database"
+      ],
+      "source": "agent",
+      "createdAt": "2026-11-14T10:00:00.000Z",
+      "updatedAt": "2026-11-15T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_redis_rl",
+      "title": "Use Redis for rate-limit counters",
+      "body": "Proposed: keep per-API-key rate-limit counters in Redis with a sliding window (100 requests per minute). PostgreSQL stays the source of truth for everything else.\n\nThis is not a session store; sessions stay rejected (see dec_auth).",
+      "status": "proposed",
+      "tags": [
+        "infra",
+        "rate-limit"
+      ],
+      "source": "agent",
+      "createdAt": "2026-11-24T10:00:00.000Z",
+      "updatedAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_clickhouse",
+      "title": "Store click analytics in ClickHouse",
+      "body": "Proposed: send click events to ClickHouse for analytics dashboards, keeping the write-heavy event stream out of PostgreSQL.",
+      "status": "proposed",
+      "tags": [
+        "analytics"
+      ],
+      "source": "agent",
+      "createdAt": "2026-11-26T10:00:00.000Z",
+      "updatedAt": "2026-11-26T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": "REST is enough for 6 endpoints; GraphQL adds a second auth and caching surface.",
+      "forgottenAt": null,
+      "forgottenReason": null,
+      "id": "dec_graphql",
+      "title": "Expose a GraphQL API",
+      "body": "Proposed: add a GraphQL endpoint alongside REST.",
+      "status": "rejected",
+      "tags": [
+        "api"
+      ],
+      "source": "agent",
+      "createdAt": "2026-11-10T10:00:00.000Z",
+      "updatedAt": "2026-11-11T10:00:00.000Z"
+    },
+    {
+      "projectId": "prj_harbor",
+      "pinned": false,
+      "flags": [],
+      "successorId": null,
+      "predecessorId": null,
+      "relatedDecisionIds": [],
+      "rejectedReason": null,
+      "forgottenAt": "2026-11-21T10:00:00.000Z",
+      "forgottenReason": "Duplicate of the Redis proposal; caching will be decided together with rate limiting.",
+      "id": "dec_kv_cache",
+      "title": "Cache redirects in Workers KV",
+      "body": "Proposed: cache short-code lookups in Workers KV.",
+      "status": "proposed",
+      "tags": [
+        "infra"
+      ],
+      "source": "agent",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-21T10:00:00.000Z"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "rev_seed001",
+      "decisionId": "dec_orm_prisma",
+      "at": "2026-11-12T10:00:00.000Z",
+      "actor": "human",
+      "summary": "superseded by dec_orm_drizzle",
+      "previousStatus": "accepted",
+      "previousTitle": "Use Prisma as the ORM",
+      "previousBody": "Use Prisma for schema, migrations and queries."
+    },
+    {
+      "id": "rev_seed002",
+      "decisionId": "dec_tests",
+      "at": "2026-11-15T10:00:00.000Z",
+      "actor": "human",
+      "summary": "accepted",
+      "previousStatus": "proposed",
+      "previousTitle": "Integration tests run against a Testcontainers Postgres",
+      "previousBody": "Integration tests start a throwaway PostgreSQL with Testcontainers instead of mocking the database, so migrations and queries are tested for real."
+    },
+    {
+      "id": "rev_seed003",
+      "decisionId": "dec_graphql",
+      "at": "2026-11-11T10:00:00.000Z",
+      "actor": "human",
+      "summary": "rejected",
+      "previousStatus": "proposed",
+      "previousTitle": "Expose a GraphQL API",
+      "previousBody": "Proposed: add a GraphQL endpoint alongside REST."
+    },
+    {
+      "id": "rev_seed004",
+      "decisionId": "dec_kv_cache",
+      "at": "2026-11-21T10:00:00.000Z",
+      "actor": "human",
+      "summary": "forgotten",
+      "previousStatus": "proposed",
+      "previousTitle": "Cache redirects in Workers KV",
+      "previousBody": "Proposed: cache short-code lookups in Workers KV."
+    }
+  ],
+  "architecture_notes": [
+    {
+      "id": "note_stack",
+      "section": "stack",
+      "title": "Stack",
+      "linkedDecisionIds": [
+        "dec_db",
+        "dec_orm_drizzle",
+        "dec_auth"
+      ],
+      "body": "- Node.js 22 with Hono for the HTTP layer\n- PostgreSQL 17 through Drizzle ORM\n- JWT access tokens with rotating refresh tokens\n- Deployed as serverless functions behind a CDN",
+      "projectId": "prj_harbor",
+      "updatedAt": "2026-11-16T10:00:00.000Z"
+    },
+    {
+      "id": "note_conventions",
+      "section": "convention",
+      "title": "Conventions",
+      "linkedDecisionIds": [
+        "dec_codes",
+        "dec_logs"
+      ],
+      "body": "- REST only, kebab-case routes, plural nouns (`/links`, `/api-keys`)\n- Zod validation at every boundary\n- JSON-lines logging with a request id on every line",
+      "projectId": "prj_harbor",
+      "updatedAt": "2026-11-16T10:00:00.000Z"
+    },
+    {
+      "id": "note_constraints",
+      "section": "constraint",
+      "title": "Constraints",
+      "linkedDecisionIds": [
+        "dec_db",
+        "dec_auth",
+        "dec_logs"
+      ],
+      "body": "- Do not introduce MongoDB or another document store\n- Do not use server-side sessions\n- Never log full target URLs, tokens or personal data",
+      "projectId": "prj_harbor",
+      "updatedAt": "2026-11-16T10:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_seed001",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_auth",
+      "at": "2026-11-03T10:00:00.000Z",
+      "actor": "human",
+      "detail": "accepted"
+    },
+    {
+      "id": "evt_seed003",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_db",
+      "at": "2026-11-03T10:00:00.000Z",
+      "actor": "human",
+      "detail": "accepted"
+    },
+    {
+      "id": "evt_seed002",
+      "projectId": "prj_harbor",
+      "type": "pinned",
+      "decisionId": "dec_auth",
+      "at": "2026-11-03T11:00:00.000Z",
+      "actor": "human",
+      "detail": ""
+    },
+    {
+      "id": "evt_seed004",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_codes",
+      "at": "2026-11-04T10:00:00.000Z",
+      "actor": "human",
+      "detail": "accepted"
+    },
+    {
+      "id": "evt_seed005",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_orm_prisma",
+      "at": "2026-11-05T10:00:00.000Z",
+      "actor": "human",
+      "detail": "accepted"
+    },
+    {
+      "id": "evt_seed008",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_logs",
+      "at": "2026-11-08T10:00:00.000Z",
+      "actor": "human",
+      "detail": "accepted"
+    },
+    {
+      "id": "evt_seed013",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_graphql",
+      "at": "2026-11-10T10:00:00.000Z",
+      "actor": "agent",
+      "detail": "proposed"
+    },
+    {
+      "id": "evt_seed014",
+      "projectId": "prj_harbor",
+      "type": "rejected",
+      "decisionId": "dec_graphql",
+      "at": "2026-11-11T10:00:00.000Z",
+      "actor": "human",
+      "detail": "REST is enough for 6 endpoints; GraphQL adds a second auth and caching surface."
+    },
+    {
+      "id": "evt_seed006",
+      "projectId": "prj_harbor",
+      "type": "superseded",
+      "decisionId": "dec_orm_prisma",
+      "at": "2026-11-12T10:00:00.000Z",
+      "actor": "human",
+      "detail": "by dec_orm_drizzle"
+    },
+    {
+      "id": "evt_seed007",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_orm_drizzle",
+      "at": "2026-11-12T10:00:00.000Z",
+      "actor": "human",
+      "detail": "successor of dec_orm_prisma"
+    },
+    {
+      "id": "evt_seed009",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_tests",
+      "at": "2026-11-14T10:00:00.000Z",
+      "actor": "agent",
+      "detail": "proposed"
+    },
+    {
+      "id": "evt_seed010",
+      "projectId": "prj_harbor",
+      "type": "accepted",
+      "decisionId": "dec_tests",
+      "at": "2026-11-15T10:00:00.000Z",
+      "actor": "human",
+      "detail": ""
+    },
+    {
+      "id": "evt_seed015",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_kv_cache",
+      "at": "2026-11-20T10:00:00.000Z",
+      "actor": "agent",
+      "detail": "proposed"
+    },
+    {
+      "id": "evt_seed016",
+      "projectId": "prj_harbor",
+      "type": "forgotten",
+      "decisionId": "dec_kv_cache",
+      "at": "2026-11-21T10:00:00.000Z",
+      "actor": "human",
+      "detail": "Duplicate of the Redis proposal; caching will be decided together with rate limiting."
+    },
+    {
+      "id": "evt_seed011",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_redis_rl",
+      "at": "2026-11-24T10:00:00.000Z",
+      "actor": "agent",
+      "detail": "proposed"
+    },
+    {
+      "id": "evt_seed012",
+      "projectId": "prj_harbor",
+      "type": "created",
+      "decisionId": "dec_clickhouse",
+      "at": "2026-11-26T10:00:00.000Z",
+      "actor": "agent",
+      "detail": "proposed"
+    }
+  ]
+}
