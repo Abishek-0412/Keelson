@@ -3,9 +3,9 @@
 A shared, inspectable decision memory for AI coding agents, so Claude, Cursor,
 Copilot and ChatGPT never start a session blank.
 
-> Status: Phase 1 of 7. The core package (schemas, approval gate, ranking,
-> secret scanning, JSON-file storage) is done and tested. The MCP server, web
-> dashboard and hosted demo come next.
+> Status: Phase 2 of 7. The core package and the web dashboard (board,
+> timeline, decision detail, architecture notes, search, connect, settings)
+> are done and tested. The MCP server comes next.
 
 ## Why not just Cursor or Claude memories?
 
@@ -17,6 +17,7 @@ Copilot and ChatGPT never start a session blank.
 
 ```bash
 npm ci
+npm run dev           # dashboard at http://localhost:5173 (Harbor API demo data)
 npm test              # Vitest
 npm run test:coverage # coverage gate: 80% lines
 npm run typecheck
@@ -27,6 +28,7 @@ npm run build
 
 ```
 packages/core   schemas, domain rules, ranking, secret scanner, storage adapters
+apps/web        Vite + React dashboard and landing page (IndexedDB storage)
 fixtures/       harbor-api.json: the fictional demo project
 docs/           decisions.md (build decisions)
 ```
