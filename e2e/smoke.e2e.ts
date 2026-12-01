@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +19,8 @@ beforeAll(async () => {
 afterAll(async () => browser?.close());
 
 /** A fresh page that fails the test on any console error or uncaught exception (CSP violations included). */
-async function newPage(viewport = { width: 1280, height: 900 }) {
-  const context = await browser.newContext({ viewport, acceptDownloads: true });
+async function newPage(viewport = { width: 1280, height: 900 }, colorScheme: 'light' | 'dark' = 'light') {
+  const context = await browser.newContext({ viewport, acceptDownloads: true, colorScheme });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -210,5 +210,84 @@ describe('review board MCP App (in a host iframe)', () => {
     expect(errors).toEqual([]);
     await close();
     await client.close();
+  });
+});
+
+describe('MCP servers page (one list synced to every agent)', () => {
+  let ui: UiServer;
+  let user: string;
+  beforeAll(async () => {
+    user = await mkdtemp(join(tmpdir(), 'throughline-e2e-home-'));
+    const dir = join(user, '.throughline');
+    await mkdir(dir);
+    await mkdir(join(user, '.codex'));
+    await writeFile(join(user, '.claude.json'), JSON.stringify({ mcpServers: { github: { command: 'gh-mcp' } } }));
+    await writeFile(join(user, '.codex', 'config.toml'), 'model = "o4"\n');
+    await writeFile(join(dir, 'secrets.env'), 'NEW_RELIC_API_KEY=nr-test\n', { mode: 0o600 });
+    const all = ['claude', 'codex', 'cursor'];
+    const servers = {
+      postgres: {
+        transport: 'stdio',
+        command: 'npx',
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: servers.json placeholder
+        args: ['-y', '@modelcontextprotocol/server-postgres', '${POSTGRES_URL}'],
+        description: 'Read-only SQL on one database',
+        agents: all,
+      },
+      newrelic: {
+        transport: 'http',
+        url: 'https://mcp.newrelic.com/mcp/',
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: servers.json placeholder
+        headers: { 'Api-Key': '${NEW_RELIC_API_KEY}' },
+        description: 'APM, logs and NRQL queries',
+        agents: all,
+      },
+      linear: { transport: 'http', url: 'https://mcp.linear.app/mcp', description: 'Issues and projects', agents: ['claude', 'cursor'] },
+    };
+    await writeFile(join(dir, 'servers.json'), JSON.stringify({ version: 1, servers }), { mode: 0o600 });
+    const project = openProject(await mkdtemp(join(tmpdir(), 'throughline-e2e-')));
+    ui = await startUiServer({
+      adapter: project.adapter,
+      webDir: WEB_DIST,
+      port: 0,
+      servers: { home: { dir, userHome: user }, launcher: { command: '/usr/bin/node', args: ['/opt/throughline/cli.js'] }, env: {} },
+    });
+  });
+  afterAll(async () => {
+    await ui?.close();
+    await rm(user, { recursive: true, force: true });
+  });
+
+  it('previews and writes the sync under the strict CSP', async () => {
+    const { page, errors, close } = await newPage();
+    await page.goto(ui.url.replace('/app/board', '/app/servers'));
+    await page.getByRole('heading', { name: 'MCP servers' }).waitFor();
+    await page.getByText('3 changes to write').waitFor();
+    await page.screenshot({ path: SHOTS('servers-desktop.png'), fullPage: true });
+
+    await page.getByRole('button', { name: /Review and sync/ }).click();
+    const review = page.getByRole('dialog', { name: 'Review and sync' });
+    await review.getByText('Entry to write').first().click();
+    await page.screenshot({ path: SHOTS('servers-review.png') });
+    await review.getByRole('button', { name: /Write \d+ changes/ }).click();
+    await page.getByText(/Synced Claude Code, Codex/).waitFor();
+
+    const claude = JSON.parse(await readFile(join(user, '.claude.json'), 'utf8'));
+    expect(Object.keys(claude.mcpServers).sort()).toEqual(['github', 'linear', 'newrelic', 'postgres']);
+    expect(await readFile(join(user, '.codex', 'config.toml'), 'utf8')).toContain('[mcp_servers.newrelic]');
+    expect(JSON.stringify(claude)).not.toContain('nr-test');
+    expect(errors).toEqual([]);
+    await close();
+  });
+
+  it('fits a phone screen in dark mode', async () => {
+    const { page, errors, close } = await newPage({ width: 390, height: 844 }, 'dark');
+    await page.goto(ui.url.replace('/app/board', '/app/servers'));
+    await page.getByRole('heading', { name: 'MCP servers' }).waitFor();
+    await page.getByText('In sync').first().waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: SHOTS('servers-phone-dark.png'), fullPage: true });
+    expect(errors).toEqual([]);
+    await close();
   });
 });

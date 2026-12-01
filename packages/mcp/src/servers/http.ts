@@ -1,0 +1,86 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { sep } from 'node:path';
+import { ThroughlineError } from '@throughline/core';
+import { readBody, sendJson } from '../http-util.js';
+import { AGENT_IDS, ConflictError, PRESETS, configFile, loadConfig, loadSecrets, saveConfig } from './config.js';
+import { type SyncContext, applySync, planSync } from './sync.js';
+
+const MAX_BODY = 512 * 1024;
+
+async function jsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+    throw new ThroughlineError('VALIDATION', 'Send application/json');
+  }
+  try {
+    const body = JSON.parse(await readBody(req, MAX_BODY)) as unknown;
+    if (typeof body === 'object' && body !== null && !Array.isArray(body)) return body as Record<string, unknown>;
+  } catch {
+    // fall through
+  }
+  throw new ThroughlineError('VALIDATION', 'Body must be a JSON object');
+}
+
+/** Names (never values) defined in secrets.env, or why it could not be read. */
+async function secretNames(ctx: SyncContext): Promise<{ names: string[]; error?: string }> {
+  try {
+    return { names: [...(await loadSecrets(ctx.home)).keys()].sort() };
+  } catch (e) {
+    return { names: [], error: e instanceof Error ? e.message : 'Cannot read secrets.env' };
+  }
+}
+
+/** `~/.claude.json` reads better than the full path, and does not show the account name on screen. */
+const tidy = (home: string) => (file: string) => (file.startsWith(home + sep) ? `~${file.slice(home.length)}` : file);
+
+/**
+ * The Servers page API on `throughline ui` (behind the same token and Host
+ * checks as the rest of /api). Returns false for paths it does not own.
+ */
+export function serversRoutes(ctx: SyncContext) {
+  const short = tidy(ctx.home.userHome);
+  return async (route: string, req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
+    try {
+      if (route === 'GET /api/servers') {
+        const [{ config, version }, secrets] = await Promise.all([loadConfig(ctx.home), secretNames(ctx)]);
+        sendJson(res, 200, {
+          version,
+          config,
+          file: short(configFile(ctx.home)),
+          secrets: secrets.names,
+          ...(secrets.error ? { secretsError: secrets.error } : {}),
+          presets: PRESETS,
+        });
+        return true;
+      }
+      if (route === 'PUT /api/servers') {
+        const body = await jsonBody(req);
+        if (typeof body.version !== 'string') throw new ThroughlineError('VALIDATION', 'Body must be { version, config }');
+        sendJson(res, 200, { version: await saveConfig(ctx.home, body.config, body.version) });
+        return true;
+      }
+      if (route === 'GET /api/sync') {
+        const plan = await planSync(ctx);
+        sendJson(res, 200, { ...plan, agents: plan.agents.map((a) => ({ ...a, file: short(a.file) })) });
+        return true;
+      }
+      if (route === 'POST /api/sync') {
+        const body = await jsonBody(req);
+        const versions = body.versions as Record<string, unknown> | undefined;
+        const valid =
+          typeof body.configVersion === 'string' &&
+          typeof versions === 'object' &&
+          versions !== null &&
+          Object.entries(versions).every(([k, v]) => (AGENT_IDS as readonly string[]).includes(k) && typeof v === 'string');
+        if (!valid) throw new ThroughlineError('VALIDATION', 'Body must be { configVersion, versions: { agent: version } }');
+        const results = await applySync(ctx, { configVersion: body.configVersion as string, versions: versions as Record<string, string> });
+        sendJson(res, 200, { results: results.map((r) => ({ ...r, backup: r.backup && short(r.backup) })) });
+        return true;
+      }
+      return false;
+    } catch (e) {
+      if (!(e instanceof ConflictError)) throw e;
+      sendJson(res, 409, { code: 'CONFLICT', message: e.message });
+      return true;
+    }
+  };
+}

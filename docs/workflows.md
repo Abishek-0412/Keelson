@@ -184,3 +184,56 @@ flowchart LR
 
 Publishing to npm and deploying to static hosting are separate manual steps;
 see the README.
+
+## 10. Share MCP servers across agents (sync and run)
+
+Sync writes one server list into each agent's config, after a preview.
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant D as Dashboard (MCP servers page)
+  participant U as throughline ui (127.0.0.1)
+  participant S as ~/.throughline/servers.json
+  participant A as Agent configs (Claude Code, Codex, Cursor)
+  P->>D: add or edit a server (placeholders, no secrets)
+  D->>U: PUT /api/servers { version, config }
+  U->>U: schema + secret checks
+  alt literal secret or stale version
+    U-->>D: 400 SECRET_BLOCKED / 409 (reload)
+  else
+    U->>S: atomic write (0600)
+  end
+  P->>D: Review and sync
+  D->>U: GET /api/sync
+  U->>A: read each file (never write)
+  U-->>D: plan: add / update / remove / skipped, with file versions
+  P->>D: Write N changes
+  D->>U: POST /api/sync { configVersion, versions }
+  alt any file changed since the preview
+    U-->>D: 409, nothing written; page shows a fresh preview
+  else
+    U->>A: backup to .throughline.bak, then atomic write of our entries only
+    U-->>D: results; person restarts the agents
+  end
+```
+
+When an agent starts a listed server, the launcher fills in secrets at that
+moment, so they never appear in any config file.
+
+```mermaid
+sequenceDiagram
+  participant G as Agent
+  participant R as throughline-mcp run <name>
+  participant E as secrets.env (0600) / agent env
+  participant X as MCP server
+  G->>R: start (stdio)
+  R->>E: fill ${NAME} placeholders (env first)
+  alt a placeholder is missing
+    R-->>G: exit 1, "needs NAME; add it to secrets.env"
+  else local command
+    R->>X: spawn with filled args and env, sharing stdio
+  else remote URL with headers
+    R->>X: relay each MCP message over HTTP, adding the headers
+  end
+```

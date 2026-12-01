@@ -20,6 +20,7 @@ flowchart LR
 
 | Doc                                          | What's in it                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------ |
+| [docs/how-to-run.md](docs/how-to-run.md)     | Install, run, connect agents, share MCP servers, how it works      |
 | [docs/connect.md](docs/connect.md)           | Install, register with each client, tools, troubleshooting         |
 | [docs/architecture.md](docs/architecture.md) | System and package diagrams, data model, lifecycle, storage design |
 | [docs/workflows.md](docs/workflows.md)       | Sequence diagrams for every flow, with failure cases               |

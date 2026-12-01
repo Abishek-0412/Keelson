@@ -1,0 +1,109 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { openProject } from '../src/project.js';
+import { secretsFile } from '../src/servers/config.js';
+import { type UiServer, startUiServer } from '../src/ui-server.js';
+import { tempDir } from './helpers.js';
+
+let ui: UiServer | null = null;
+afterEach(async () => {
+  await ui?.close();
+  ui = null;
+});
+
+// biome-ignore lint/suspicious/noExplicitAny: loose JSON bodies keep the assertions readable
+type Body = Record<string, any>;
+
+const DB = { transport: 'stdio', command: 'npx', args: ['-y', 'pg', '${DB_URL}'] };
+
+async function setup({ servers = true } = {}) {
+  const user = await tempDir();
+  const webDir = await tempDir();
+  await writeFile(join(webDir, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
+  const home = { dir: join(user, '.throughline'), userHome: user };
+  await writeFile(join(user, '.claude.json'), '{"mcpServers":{}}');
+  const project = openProject(await tempDir());
+  ui = await startUiServer({
+    adapter: project.adapter,
+    webDir,
+    port: 0,
+    token: 't',
+    ...(servers ? { servers: { home, launcher: { command: 'node', args: ['cli.js'] }, env: {} } } : {}),
+  });
+  const base = new URL(ui.url).origin;
+  const api = (path: string, init: RequestInit = {}) =>
+    fetch(`${base}${path}`, { ...init, headers: { 'x-throughline-token': 't', 'content-type': 'application/json', ...init.headers } });
+  const json = async (path: string, init: RequestInit = {}) => {
+    const res = await api(path, init);
+    // Response shapes are checked by the assertions themselves.
+    return { status: res.status, body: (await res.json()) as Body };
+  };
+  return { api, json, home, user, base };
+}
+
+describe('Servers API on throughline ui', () => {
+  it('needs the page token', async () => {
+    const { base } = await setup();
+    expect((await fetch(`${base}/api/servers`)).status).toBe(403);
+    expect((await fetch(`${base}/api/sync`, { method: 'POST' })).status).toBe(403);
+  });
+
+  it('is absent unless enabled', async () => {
+    const { api } = await setup({ servers: false });
+    expect((await api('/api/servers')).status).toBe(404);
+  });
+
+  it('loads, saves with a version, and refuses stale or secret-bearing writes', async () => {
+    const { json, home } = await setup();
+    const first = await json('/api/servers');
+    expect(first.status).toBe(200);
+    expect(first.body.config).toEqual({ version: 1, servers: {} });
+    expect(first.body.file).toBe('~/.throughline/servers.json');
+    expect(Object.keys(first.body.presets)).toEqual(['postgres', 'cloudwatch', 'newrelic', 'linear', 'notion']);
+
+    const put = (version: string, servers: object) =>
+      json('/api/servers', { method: 'PUT', body: JSON.stringify({ version, config: { version: 1, servers } }) });
+    const saved = await put(first.body.version, { db: DB });
+    expect(saved.status).toBe(200);
+    expect(JSON.parse(await readFile(join(home.dir, 'servers.json'), 'utf8')).servers.db.command).toBe('npx');
+
+    expect((await put(first.body.version, {})).status).toBe(409);
+    const leak = await put(saved.body.version, { db: { ...DB, env: { API_KEY: 'literal-value' } } });
+    expect(leak).toMatchObject({ status: 400, body: { code: 'SECRET_BLOCKED' } });
+    expect(JSON.stringify(leak.body)).not.toContain('literal-value');
+    expect((await json('/api/servers', { method: 'PUT', body: '[]' })).status).toBe(400);
+    expect((await json('/api/servers', { method: 'PUT', body: '{}', headers: { 'content-type': 'text/plain' } })).status).toBe(400);
+  });
+
+  it('reports secret names but never their values', async () => {
+    const { json, home } = await setup();
+    await mkdir(home.dir, { recursive: true });
+    await writeFile(secretsFile(home), 'DB_URL=postgres://u:topsecret@h/db\n', { mode: 0o600 });
+    const res = await json('/api/servers');
+    expect(res.body.secrets).toEqual(['DB_URL']);
+    expect(JSON.stringify(res.body)).not.toContain('topsecret');
+  });
+
+  it('previews and then applies a sync, refusing a stale preview', async () => {
+    const { json, user } = await setup();
+    const loaded = await json('/api/servers');
+    await json('/api/servers', {
+      method: 'PUT',
+      body: JSON.stringify({ version: loaded.body.version, config: { version: 1, servers: { db: DB } } }),
+    });
+
+    const plan = await json('/api/sync');
+    const claude = plan.body.agents.find((a: { id: string }) => a.id === 'claude');
+    expect(claude.changes).toEqual([expect.objectContaining({ name: 'db', action: 'add' })]);
+    expect(claude.file).toBe('~/.claude.json');
+
+    const apply = (versions: object, configVersion = plan.body.configVersion) =>
+      json('/api/sync', { method: 'POST', body: JSON.stringify({ configVersion, versions }) });
+    expect((await apply({ claude: 'stale' })).status).toBe(409);
+    expect((await apply({ vim: claude.version })).status).toBe(400);
+    const done = await apply({ claude: claude.version });
+    expect(done.body.results).toEqual([expect.objectContaining({ id: 'claude', written: 1 })]);
+    expect(JSON.parse(await readFile(join(user, '.claude.json'), 'utf8')).mcpServers.db.args).toEqual(['cli.js', 'run', 'db']);
+  });
+});
