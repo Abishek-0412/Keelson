@@ -14,6 +14,8 @@ export interface Notice {
 
 export interface StoreValue {
   mode: Backend['mode'];
+  /** How to reach `throughline ui` (local mode only), for pages with their own API such as MCP servers. */
+  local: LocalAccess | null;
   ready: boolean;
   loadError: string | null;
   projects: ProjectSummary[];
@@ -48,11 +50,16 @@ export function useProject(): { data: ProjectData; run: StoreValue['run']; query
   return { data, run, query };
 }
 
+export interface LocalAccess {
+  token: string;
+  fetch?: typeof fetch;
+}
+
 interface Props {
   children: ReactNode;
   openDb?: () => Promise<DB>;
   /** Run against `throughline ui` instead of IndexedDB. */
-  local?: { token: string; fetch?: typeof fetch };
+  local?: LocalAccess;
   now?: () => Date;
 }
 
@@ -260,6 +267,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
   const value = useMemo<StoreValue>(
     () => ({
       mode,
+      local: localRef.current ?? null,
       ready: data !== null,
       loadError,
       projects,

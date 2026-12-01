@@ -16,5 +16,18 @@
       "style": { "noNonNullAssertion": "off" },
       "security": { "noDangerouslySetInnerHtml": "error" }
     }
-  }
+  },
+  "overrides": [
+    {
+      // `${NAME}` is the servers.json placeholder syntax, written in plain strings on purpose.
+      "includes": [
+        "packages/mcp/test/servers*.test.ts",
+        "apps/web/src/**/servers*",
+        "apps/web/src/screens/Servers.tsx",
+        "apps/web/src/components/ServerEditor.tsx",
+        "apps/web/test/servers*"
+      ],
+      "linter": { "rules": { "suspicious": { "noTemplateCurlyInString": "off" } } }
+    }
+  ]
 }

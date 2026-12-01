@@ -231,6 +231,129 @@ Before changing code, call the Throughline `recall` tool with the topic you are
 working on. When you make a lasting decision, save it with `remember`.
 ```
 
+## Share MCP servers across agents
+
+Keep one list of MCP servers (PostgreSQL, CloudWatch, New Relic, Linear,
+Notion, anything) and write it into Claude Code, Codex and Cursor in one
+step. This runs on your computer only; nothing is hosted or uploaded.
+
+```text
+~/.throughline/servers.json   one list, no secrets (you edit this, or use the page)
+~/.throughline/secrets.env    NAME=value lines, chmod 600 (only you edit this)
+        │  sync (page or `throughline-mcp sync --yes`)
+        ├──► Claude Code   ~/.claude.json
+        ├──► Codex         ~/.codex/config.toml   (or $CODEX_HOME)
+        └──► Cursor        ~/.cursor/mcp.json
+```
+
+### Set it up
+
+1. Start the dashboard (`throughline-mcp ui`) and open **MCP servers**.
+2. Click **Add server** and pick a preset or **Custom server**. Presets are
+   starting points; check each server's own docs for the current package or
+   URL.
+3. Put secrets in `~/.throughline/secrets.env` and make it private:
+
+   ```bash
+   mkdir -p ~/.throughline
+   cat >> ~/.throughline/secrets.env <<'EOF'
+   POSTGRES_URL=postgres://readonly:password@localhost:5432/app
+   NEW_RELIC_API_KEY=NRAK-...
+   EOF
+   chmod 600 ~/.throughline/secrets.env
+   ```
+
+   The page shows which `${NAME}` placeholders are still missing. It never
+   shows or stores the values.
+
+4. Click **Review and sync**. The preview lists every entry it will add,
+   update or remove in each agent's file. Untick an agent to leave it alone,
+   then click **Write**.
+5. Restart each agent so it loads the new servers.
+
+Without the dashboard, the same steps work from the terminal:
+
+```bash
+throughline-mcp sync          # preview only; writes nothing
+throughline-mcp sync --yes    # write the changes
+```
+
+### servers.json
+
+```json
+{
+  "version": 1,
+  "servers": {
+    "postgres": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${POSTGRES_URL}"],
+      "agents": ["claude", "codex", "cursor"]
+    },
+    "newrelic": {
+      "transport": "http",
+      "url": "https://mcp.newrelic.com/mcp/",
+      "headers": { "Api-Key": "${NEW_RELIC_API_KEY}" }
+    },
+    "linear": { "transport": "http", "url": "https://mcp.linear.app/mcp" }
+  }
+}
+```
+
+| Field         | Meaning                                                                       |
+| ------------- | ----------------------------------------------------------------------------- |
+| name (key)    | Lowercase letters, digits and dashes; becomes the server name in every agent  |
+| `transport`   | `stdio` (a local command) or `http` (a remote URL)                            |
+| `command`     | `stdio` only. The program to start, such as `npx`, `uvx` or `docker`          |
+| `args`, `env` | `stdio` only. Arguments and environment variables; values may use `${NAME}`   |
+| `url`         | `http` only. The server's MCP URL                                             |
+| `headers`     | `http` only. Request headers, usually an API key as `${NAME}`                 |
+| `agents`      | Which of `claude`, `codex`, `cursor` get it. Default: all three               |
+| `enabled`     | `false` keeps it in the list but removes it from every agent on the next sync |
+| `description` | Optional note shown on the page                                               |
+
+### How secrets stay out of agent configs
+
+Agents never see your keys. For a local command, or a remote URL with
+headers, sync writes an entry that starts the Throughline launcher:
+
+```json
+"postgres": { "command": "/usr/bin/node", "args": ["/path/to/throughline/packages/mcp/dist/cli.js", "run", "postgres"] }
+```
+
+When the agent starts it, `throughline-mcp run postgres` reads
+`servers.json`, fills each `${NAME}` from the agent's environment first and
+`secrets.env` second, and then:
+
+- **local command:** starts it with the filled-in arguments and environment,
+  sharing the agent's stdin and stdout;
+- **remote URL with headers:** relays MCP messages between the agent (stdio)
+  and the remote server (HTTP), adding the headers to every request.
+
+A remote URL with no headers and no placeholders (Linear, Notion) is written
+as a plain URL. The agent connects directly and runs its own sign-in (OAuth)
+the first time you use it.
+
+`servers.json` refuses literal secrets: a header or environment variable
+whose name contains key, token, secret, password or auth must use `${NAME}`,
+and anything that looks like a cloud key, a token or a password inside a URL
+is rejected.
+
+### What sync will and won't touch
+
+- It changes only entries it created. Your own servers stay as they are.
+- If you already have a server with the same name, sync skips it and the
+  preview shows **Skipped**. Rename one of them.
+- If a file changed after you opened the preview, nothing is written. You get
+  a fresh preview instead.
+- It never writes to a file it cannot parse, and it skips agents that are not
+  installed.
+- The previous version of each file is kept as `<file>.throughline.bak`.
+- In Codex, sync owns one marked block at the end of `config.toml`. Leave it
+  at the end; the next sync moves it back if needed.
+- Agent entries use the absolute paths of `node` and `cli.js`. If you move the
+  Throughline folder or change Node versions, sync again.
+
 ## How it works
 
 ### The loop
@@ -329,12 +452,14 @@ instruction to the next agent.
 
 ### CLI
 
-| Command                                                 | What it does                                      |
-| ------------------------------------------------------- | ------------------------------------------------- |
-| `throughline-mcp [--project-dir <dir>]`                 | MCP server on stdio (your agent runs this)        |
-| `throughline-mcp ui [--project-dir <dir>] [--port <n>]` | Dashboard on 127.0.0.1, default port 4317         |
-| `throughline-mcp site [--port <n>]`                     | Demo site and read-only `/mcp`, default port 8788 |
-| `throughline-mcp --help`                                | Usage                                             |
+| Command                                                 | What it does                                                           |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `throughline-mcp [--project-dir <dir>]`                 | MCP server on stdio (your agent runs this)                             |
+| `throughline-mcp ui [--project-dir <dir>] [--port <n>]` | Dashboard on 127.0.0.1, default port 4317                              |
+| `throughline-mcp site [--port <n>]`                     | Demo site and read-only `/mcp`, default port 8788                      |
+| `throughline-mcp sync [--yes] [--home <dir>]`           | Preview, or with `--yes` write, the shared server list into each agent |
+| `throughline-mcp run <name> [--home <dir>]`             | Start one listed server with its secrets filled in (agents call this)  |
+| `throughline-mcp --help`                                | Usage                                                                  |
 
 ### npm scripts (in the Throughline folder)
 
@@ -352,12 +477,14 @@ instruction to the next agent.
 
 ### Settings
 
-| Setting                   | Default                    | Notes                              |
-| ------------------------- | -------------------------- | ---------------------------------- |
-| `--project-dir`           | the current folder         | The repository whose memory to use |
-| `THROUGHLINE_PROJECT_DIR` | unset                      | Same as `--project-dir`            |
-| `--port`                  | 4317 (`ui`), 8788 (`site`) | `0` picks any free port            |
-| `CHROME_PATH`             | `/usr/bin/google-chrome`   | Only for the browser tests         |
+| Setting                   | Default                    | Notes                                                     |
+| ------------------------- | -------------------------- | --------------------------------------------------------- |
+| `--project-dir`           | the current folder         | The repository whose memory to use                        |
+| `THROUGHLINE_PROJECT_DIR` | unset                      | Same as `--project-dir`                                   |
+| `--port`                  | 4317 (`ui`), 8788 (`site`) | `0` picks any free port                                   |
+| `CHROME_PATH`             | `/usr/bin/google-chrome`   | Only for the browser tests                                |
+| `THROUGHLINE_HOME`        | `~/.throughline`           | Where servers.json and secrets.env live; same as `--home` |
+| `CODEX_HOME`              | `~/.codex`                 | Codex's own setting; sync follows it                      |
 
 ### Limits
 
@@ -384,6 +511,10 @@ instruction to the next agent.
 | Nothing is recalled                       | Check that `--project-dir` points at the repository that has `.throughline/memory.json` |
 | Dashboard and agent show different data   | Both must use the same `--project-dir`; the dashboard prints the file it uses           |
 | "The memory file kept changing"           | Something wrote three times in a row while you saved; try again                         |
+| `Server "x" needs NAME`                   | Add `NAME=value` to `~/.throughline/secrets.env`, or set it in the agent's environment  |
+| `secrets.env can be read by other users`  | `chmod 600 ~/.throughline/secrets.env`                                                  |
+| Preview shows **Skipped** for a server    | That agent already has its own server with that name; rename ours or remove theirs      |
+| A synced server is missing in the agent   | Restart the agent; check it is ticked for that agent and turned on                      |
 
 ## Security in short
 
@@ -394,6 +525,8 @@ instruction to the next agent.
 - Stored text is shown as text everywhere, never run as code or as
   instructions.
 - The demo endpoint is read-only and never touches your files.
+- Shared MCP servers keep secrets in `secrets.env` (0600); agent configs only
+  name the server, and sync shows a preview before it writes anything.
 
 The full threat model is in `docs/security.md`.
 

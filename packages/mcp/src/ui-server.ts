@@ -6,6 +6,8 @@ import { LIMITS, type ProjectData, ProjectData as ProjectDataSchema, type Storag
 import { SECURITY_HEADERS, contentSecurityPolicy } from '@throughline/core/node';
 import { type StaticSite, closeServer, listenLocal, readBody, sendJson, serveStatic, statusFor } from './http-util.js';
 import { logError } from './log.js';
+import { serversRoutes } from './servers/http.js';
+import type { SyncContext } from './servers/sync.js';
 
 export interface UiServerOptions {
   adapter: StorageAdapter;
@@ -15,6 +17,8 @@ export interface UiServerOptions {
   port?: number;
   /** Fixed token for tests; normally random per launch. */
   token?: string;
+  /** Enables the Servers page API (one MCP server list synced to every agent). */
+  servers?: SyncContext;
 }
 
 export interface UiServer {
@@ -81,6 +85,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
     assetCache: 'no-cache',
   };
   const allowedHosts = new Set<string>();
+  const servers = opts.servers ? serversRoutes(opts.servers) : null;
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
     if (!sameToken(req.headers['x-throughline-token'], token))
@@ -101,6 +106,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
       await opts.adapter.backup?.();
       return sendJson(res, 204, null);
     }
+    if (servers && (await servers(route, req, res))) return;
     return sendJson(res, 404, { code: 'NOT_FOUND', message: 'No such endpoint' });
   }
 

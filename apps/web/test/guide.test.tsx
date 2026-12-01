@@ -25,7 +25,16 @@ describe('guide parser', () => {
 
   it('parses the real guide into the sections the page promises', () => {
     const ids = parseGuide(SOURCE).sections.map((s) => s.id);
-    for (const id of ['requirements', 'install', 'run-it', 'connect-your-agents', 'how-it-works', 'troubleshooting'])
+    // share-mcp-servers-across-agents is linked from the MCP servers page.
+    for (const id of [
+      'requirements',
+      'install',
+      'run-it',
+      'connect-your-agents',
+      'share-mcp-servers-across-agents',
+      'how-it-works',
+      'troubleshooting',
+    ])
       expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
