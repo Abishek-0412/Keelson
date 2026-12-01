@@ -18,15 +18,16 @@ flowchart LR
 
 ## Documentation
 
-| Doc                                          | What's in it                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------ |
-| [docs/how-to-run.md](docs/how-to-run.md)     | Install, run, connect agents, share MCP servers, how it works      |
-| [docs/connect.md](docs/connect.md)           | Install, register with each client, tools, troubleshooting         |
-| [docs/architecture.md](docs/architecture.md) | System and package diagrams, data model, lifecycle, storage design |
-| [docs/workflows.md](docs/workflows.md)       | Sequence diagrams for every flow, with failure cases               |
-| [docs/scenarios.md](docs/scenarios.md)       | Use cases and Given/When/Then scenarios, each mapped to its test   |
-| [docs/security.md](docs/security.md)         | Threat model, controls, the MCP App trust assumption, known limits |
-| [docs/decisions.md](docs/decisions.md)       | Build decisions that closed the gaps in the original brief         |
+| Doc                                                      | What's in it                                                                  |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [docs/how-to-run.md](docs/how-to-run.md)                 | Install, run, connect agents, share MCP servers, how it works                 |
+| [docs/connect-cli-agents.md](docs/connect-cli-agents.md) | Copy-paste setup for Claude Code, Codex and Cursor CLI from one `connect.env` |
+| [docs/connect.md](docs/connect.md)                       | Install, register with each client, tools, troubleshooting                    |
+| [docs/architecture.md](docs/architecture.md)             | System and package diagrams, data model, lifecycle, storage design            |
+| [docs/workflows.md](docs/workflows.md)                   | Sequence diagrams for every flow, with failure cases                          |
+| [docs/scenarios.md](docs/scenarios.md)                   | Use cases and Given/When/Then scenarios, each mapped to its test              |
+| [docs/security.md](docs/security.md)                     | Threat model, controls, the MCP App trust assumption, known limits            |
+| [docs/decisions.md](docs/decisions.md)                   | Build decisions that closed the gaps in the original brief                    |
 
 ## Why not just Cursor or Claude memories?
 

@@ -117,6 +117,9 @@ use, plus a read-only MCP endpoint over the Harbor demo. Use it to try remote
 
 ## Connect your agents
 
+Using the agent CLIs? `docs/connect-cli-agents.md` has the same setup as
+copy-paste commands that read every path from one `connect.env` file.
+
 Every client starts the same command: `throughline-mcp --project-dir <repo>`.
 If you did not run `npm link`, use `node` with the full path to
 `packages/mcp/dist/cli.js` instead, for example
