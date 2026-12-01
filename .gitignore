@@ -4,6 +4,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Your paths for docs/connect-cli-agents.md (copy of connect.env.example).
+connect.env
 *.log
 .DS_Store
 # Local memory files are private by default; commit only if your team agrees.
