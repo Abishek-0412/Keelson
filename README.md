@@ -18,22 +18,25 @@ flowchart LR
 
 ## Documentation
 
-| Doc                                                      | What's in it                                                                  |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [docs/how-to-run.md](docs/how-to-run.md)                 | Install, run, connect agents, share MCP servers, how it works                 |
-| [docs/connect-cli-agents.md](docs/connect-cli-agents.md) | Copy-paste setup for Claude Code, Codex and Cursor CLI from one `connect.env` |
-| [docs/connect.md](docs/connect.md)                       | Install, register with each client, tools, troubleshooting                    |
-| [docs/architecture.md](docs/architecture.md)             | System and package diagrams, data model, lifecycle, storage design            |
-| [docs/workflows.md](docs/workflows.md)                   | Sequence diagrams for every flow, with failure cases                          |
-| [docs/scenarios.md](docs/scenarios.md)                   | Use cases and Given/When/Then scenarios, each mapped to its test              |
-| [docs/security.md](docs/security.md)                     | Threat model, controls, the MCP App trust assumption, known limits            |
-| [docs/decisions.md](docs/decisions.md)                   | Build decisions that closed the gaps in the original brief                    |
+| Doc                                                      | What's in it                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [docs/overview.html](docs/overview.html)                 | One-page visual overview of the project (open in a browser)                       |
+| [docs/how-to-run.md](docs/how-to-run.md)                 | Install, run, connect agents, share MCP servers and skills, how it works          |
+| [docs/connect-cli-agents.md](docs/connect-cli-agents.md) | Copy-paste setup for Claude Code, Codex and Cursor CLI, shared servers and skills |
+| [docs/connect.md](docs/connect.md)                       | Install, register with each client, tools, troubleshooting                        |
+| [docs/architecture.md](docs/architecture.md)             | System and package diagrams, data model, lifecycle, storage design                |
+| [docs/workflows.md](docs/workflows.md)                   | Sequence diagrams for every flow, with failure cases                              |
+| [docs/scenarios.md](docs/scenarios.md)                   | Use cases and Given/When/Then scenarios, each mapped to its test                  |
+| [docs/security.md](docs/security.md)                     | Threat model, controls, the MCP App trust assumption, known limits                |
+| [docs/decisions.md](docs/decisions.md)                   | Build decisions that closed the gaps in the original brief                        |
 
 ## Why not just Cursor or Claude memories?
 
 - **Portable:** one project memory shared across every MCP client
 - **Inspectable:** a plain JSON file and a decision board, not a hidden vendor file
 - **Reviewed:** agent-written decisions stay _proposed_ until a human accepts them
+- **Fresh (optional):** set a retention period and decisions nobody changes or recalls are deleted; pinned ones stay
+- **One setup for every agent:** share MCP servers (secrets kept out of agent configs) and skill folders with Claude Code, Codex and Cursor
 
 ## Development
 
@@ -54,7 +57,8 @@ npm run site          # public site + read-only /mcp at http://127.0.0.1:8788
 
 ```
 packages/core   schemas, domain rules, ranking, secret scanner, storage adapters
-packages/mcp    MCP server (stdio), `ui` and `site` servers, read-only /mcp, review board MCP App (app/)
+packages/mcp    MCP server (stdio), `ui` and `site` servers, read-only /mcp, review board MCP App (app/),
+                shared MCP servers and skills for every agent (src/servers/)
 apps/web        Vite + React dashboard and landing page (IndexedDB storage)
 fixtures/       harbor-api.json: the fictional demo project
 docs/           architecture, workflows, scenarios, security, connect, decisions

@@ -237,3 +237,53 @@ sequenceDiagram
     R->>X: relay each MCP message over HTTP, adding the headers
   end
 ```
+
+## 11. Share skills across agents
+
+Skills sync links each skill folder into every agent's skills folder, after a
+preview. It only ever creates or removes its own links.
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant C as CLI (skills) or Skills page
+  participant K as ~/.throughline/skills.json
+  participant F as Skill folders (<source>/<name>/SKILL.md)
+  participant A as Agent skills folders (~/.claude, ~/.codex, ~/.cursor)
+  P->>C: add a folder
+  C->>K: save (absolute path; 409 if changed since read)
+  P->>C: preview
+  C->>F: list sub-folders with SKILL.md (others reported as not shared)
+  C->>A: look at each name (never write)
+  C-->>P: per agent: add / update / remove / skipped, with versions
+  P->>C: apply (--yes or Write N changes)
+  alt a folder or skills.json changed since the preview
+    C-->>P: 409, nothing changed; preview again
+  else
+    C->>A: create or remove our symlinks only
+    Note over A: a real folder or someone else's link with the same name is skipped
+    C-->>P: results; start a new agent session
+  end
+```
+
+## 12. Expire inactive decisions
+
+With a retention period set (`--retention-days` or
+`THROUGHLINE_RETENTION_DAYS`), the MCP server deletes decisions nobody has
+changed or recalled for that long.
+
+```mermaid
+sequenceDiagram
+  participant G as Agent
+  participant M as throughline-mcp (retention on)
+  participant F as memory.json
+  G->>M: recall / search_memory
+  M->>F: set lastUsedAt on returned decisions (at most once an hour each)
+  Note over M: at start-up, then every hour
+  M->>F: find unpinned decisions with max(updatedAt, lastUsedAt) older than the period
+  alt none
+    M-->>M: nothing written
+  else some
+    M->>F: delete them with their revisions and events, clear links to them, add one "expired" event
+  end
+```

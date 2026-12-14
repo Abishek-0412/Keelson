@@ -60,6 +60,7 @@ export const routes: RouteObject[] = [
       { path: 'search', lazy: () => import('./screens/Search').then((m) => ({ Component: m.Search })) },
       { path: 'connect', lazy: () => import('./screens/Connect').then((m) => ({ Component: m.Connect })) },
       { path: 'servers', lazy: () => import('./screens/Servers').then((m) => ({ Component: m.Servers })) },
+      { path: 'skills', lazy: () => import('./screens/Skills').then((m) => ({ Component: m.Skills })) },
       { path: 'settings', lazy: () => import('./screens/Settings').then((m) => ({ Component: m.Settings })) },
     ],
   },

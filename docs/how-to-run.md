@@ -19,6 +19,8 @@ explains how each part works. Diagrams are in `docs/architecture.md` and
 | Memory file                        | Every decision, note and change for one repository                | `<repo>/.throughline/memory.json` |
 | Review board                       | Accept and reject inside the chat, for apps that support MCP Apps | inside your chat app              |
 | Demo site (`throughline-mcp site`) | The landing page, the demo dashboard and a read-only MCP endpoint | `http://127.0.0.1:8788`           |
+| Shared MCP servers (`sync`)        | One server list, written into Claude Code, Codex and Cursor       | `~/.throughline/servers.json`     |
+| Shared skills (`skills`)           | Skill folders linked into Claude Code, Codex and Cursor           | `~/.throughline/skills.json`      |
 
 ## Requirements
 
@@ -357,6 +359,74 @@ is rejected.
 - Agent entries use the absolute paths of `node` and `cli.js`. If you move the
   Throughline folder or change Node versions, sync again.
 
+### Keep only recent memory
+
+Set a retention period to delete decisions nobody has changed or recalled
+for that many days. Pinned decisions are always kept. Deleting is permanent:
+the decision, its revisions and its events go, and the timeline gets one
+**Expired** entry listing the titles. The MCP server checks when it starts
+and then every hour.
+
+With the shared server list, add it to the `throughline` entry so every agent
+uses it:
+
+```json
+"throughline": {
+  "transport": "stdio",
+  "command": "node",
+  "args": ["/path/to/throughline/packages/mcp/dist/cli.js"],
+  "env": { "THROUGHLINE_RETENTION_DAYS": "10" }
+}
+```
+
+Or pass `--retention-days 10` where you start `throughline-mcp` yourself.
+Pin a decision on the board to keep it no matter how old it gets.
+
+## Share skills across agents
+
+Keep each skill in one folder and use it from Claude Code, Codex and Cursor.
+Sync links every skill (a sub-folder with a `SKILL.md`) into each agent's
+skills folder, so editing the skill once updates it for every agent.
+
+```text
+~/.throughline/skills.json    the folders that hold your skills
+  /home/you/team/.claude/skills/commit/SKILL.md
+        │  sync (Skills page or `throughline-mcp skills --yes`)
+        ├──► Claude Code   ~/.claude/skills/commit  → link
+        ├──► Codex         ~/.codex/skills/commit   → link   (or $CODEX_HOME)
+        └──► Cursor        ~/.cursor/skills/commit  → link
+```
+
+From the terminal:
+
+```bash
+throughline-mcp skills add ~/Projects/team/.claude/skills   # list a folder
+throughline-mcp skills                                       # preview only
+throughline-mcp skills --yes                                 # create the links
+```
+
+Or start the dashboard, open **Skills**, add the folder and click **Review
+and sync**.
+
+- Only folders with a `SKILL.md` are shared. The page and the preview list
+  everything else as **not shared**, with the reason.
+- If an agent already has a skill with the same name, sync leaves it alone
+  and shows it as skipped.
+- Sync only creates and removes its own links. It never edits or deletes a
+  skill's files. Removing a folder from the list (or unticking an agent)
+  removes its links on the next sync.
+- Start a new agent session to pick up new skills.
+
+`skills.json`:
+
+```json
+{
+  "version": 1,
+  "sources": ["/home/you/Projects/team/.claude/skills"],
+  "agents": ["claude", "codex", "cursor"]
+}
+```
+
 ## How it works
 
 ### The loop
@@ -455,14 +525,15 @@ instruction to the next agent.
 
 ### CLI
 
-| Command                                                 | What it does                                                           |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `throughline-mcp [--project-dir <dir>]`                 | MCP server on stdio (your agent runs this)                             |
-| `throughline-mcp ui [--project-dir <dir>] [--port <n>]` | Dashboard on 127.0.0.1, default port 4317                              |
-| `throughline-mcp site [--port <n>]`                     | Demo site and read-only `/mcp`, default port 8788                      |
-| `throughline-mcp sync [--yes] [--home <dir>]`           | Preview, or with `--yes` write, the shared server list into each agent |
-| `throughline-mcp run <name> [--home <dir>]`             | Start one listed server with its secrets filled in (agents call this)  |
-| `throughline-mcp --help`                                | Usage                                                                  |
+| Command                                                 | What it does                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `throughline-mcp [--project-dir <dir>]`                 | MCP server on stdio (your agent runs this)                              |
+| `throughline-mcp ui [--project-dir <dir>] [--port <n>]` | Dashboard on 127.0.0.1, default port 4317                               |
+| `throughline-mcp site [--port <n>]`                     | Demo site and read-only `/mcp`, default port 8788                       |
+| `throughline-mcp sync [--yes] [--home <dir>]`           | Preview, or with `--yes` write, the shared server list into each agent  |
+| `throughline-mcp skills [add\|remove <dir>] [--yes]`    | Add or remove a skill folder; preview, or with `--yes` link, the skills |
+| `throughline-mcp run <name> [--home <dir>]`             | Start one listed server with its secrets filled in (agents call this)   |
+| `throughline-mcp --help`                                | Usage                                                                   |
 
 ### npm scripts (in the Throughline folder)
 
@@ -480,14 +551,16 @@ instruction to the next agent.
 
 ### Settings
 
-| Setting                   | Default                    | Notes                                                     |
-| ------------------------- | -------------------------- | --------------------------------------------------------- |
-| `--project-dir`           | the current folder         | The repository whose memory to use                        |
-| `THROUGHLINE_PROJECT_DIR` | unset                      | Same as `--project-dir`                                   |
-| `--port`                  | 4317 (`ui`), 8788 (`site`) | `0` picks any free port                                   |
-| `CHROME_PATH`             | `/usr/bin/google-chrome`   | Only for the browser tests                                |
-| `THROUGHLINE_HOME`        | `~/.throughline`           | Where servers.json and secrets.env live; same as `--home` |
-| `CODEX_HOME`              | `~/.codex`                 | Codex's own setting; sync follows it                      |
+| Setting                      | Default                    | Notes                                                                         |
+| ---------------------------- | -------------------------- | ----------------------------------------------------------------------------- |
+| `--project-dir`              | the current folder         | The repository whose memory to use                                            |
+| `THROUGHLINE_PROJECT_DIR`    | unset                      | Same as `--project-dir`                                                       |
+| `--port`                     | 4317 (`ui`), 8788 (`site`) | `0` picks any free port                                                       |
+| `CHROME_PATH`                | `/usr/bin/google-chrome`   | Only for the browser tests                                                    |
+| `THROUGHLINE_HOME`           | `~/.throughline`           | Where servers.json and secrets.env live; same as `--home`                     |
+| `--retention-days`           | unset (keep everything)    | Delete decisions not changed or recalled for this many days; pinned ones stay |
+| `THROUGHLINE_RETENTION_DAYS` | unset                      | Same as `--retention-days`                                                    |
+| `CODEX_HOME`                 | `~/.codex`                 | Codex's own setting; sync follows it                                          |
 
 ### Limits
 
@@ -518,6 +591,10 @@ instruction to the next agent.
 | `secrets.env can be read by other users`  | `chmod 600 ~/.throughline/secrets.env`                                                  |
 | Preview shows **Skipped** for a server    | That agent already has its own server with that name; rename ours or remove theirs      |
 | A synced server is missing in the agent   | Restart the agent; check it is ticked for that agent and turned on                      |
+| A skill is listed as **not shared**       | Its folder needs a `SKILL.md`; the reason is shown next to it                           |
+| Preview shows **Skipped** for a skill     | That agent already has its own skill with that name; rename one of them                 |
+| A shared skill is missing in the agent    | Start a new agent session; check the agent is ticked under **Share with**               |
+| A decision disappeared                    | Retention is on and nobody changed or recalled it in time; pin decisions to keep them   |
 
 ## Security in short
 

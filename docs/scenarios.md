@@ -34,10 +34,12 @@ flowchart LR
     UC8(Export / import / back up)
     UC9(Try the demo)
     UC10(Query the read-only endpoint)
+    UC11(Share MCP servers and skills with every agent)
+    UC12(Expire inactive decisions)
   end
 
   agent --> UC1 & UC2 & UC4 & UC5
-  dev --> UC3 & UC4 & UC5 & UC6 & UC7 & UC8
+  dev --> UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC11 & UC12
   host --> UC3
   visitor --> UC9 & UC10
 ```
@@ -124,6 +126,26 @@ result. Test files are relative to the repository root.
 | M3  | `review_decision` is marked `visibility: ["app"]`                              | `packages/mcp/test/board-app.test.ts` |
 | M4  | Reviewing a settled or unknown decision returns a coded error                  | `packages/mcp/test/board-app.test.ts` |
 | M5  | The packed server serves the single-file view                                  | `packages/mcp/test/stdio.e2e.test.ts` |
+
+### Shared skills
+
+| #   | Scenario                                                                                  | Test                                                                        |
+| --- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| K2  | Given a folder of skills, then the preview lists one link per skill and installed agent   | `packages/mcp/test/skills.test.ts`                                          |
+| K3  | Given a sub-folder without `SKILL.md`, then it is reported as not shared, with the reason | `packages/mcp/test/skills.test.ts`, `apps/web/test/skills.test.tsx`         |
+| K4  | Given an agent already has a skill with that name, then sync leaves it alone              | `packages/mcp/test/skills.test.ts`                                          |
+| K5  | Given a folder or agent is removed from the list, then only our links are removed         | `packages/mcp/test/skills.test.ts`                                          |
+| K6  | Given a folder changed after the preview, then apply returns 409 and changes nothing      | `packages/mcp/test/skills.test.ts`, `packages/mcp/test/servers-api.test.ts` |
+
+### Retention
+
+| #   | Scenario                                                                                     | Test                                   |
+| --- | -------------------------------------------------------------------------------------------- | -------------------------------------- |
+| E1  | Given no retention period, then nothing is ever deleted and recall is not tracked            | `packages/core/test/retention.test.ts` |
+| E2  | Given 10 days, when a decision is not changed or recalled for 11, then it and its history go | `packages/core/test/retention.test.ts` |
+| E3  | Given a decision agents keep recalling, then it is kept                                      | `packages/core/test/retention.test.ts` |
+| E4  | Given a pinned decision, then it is kept however old                                         | `packages/core/test/retention.test.ts` |
+| E5  | Given a deleted decision was linked from others or from notes, then those links are cleared  | `packages/core/test/retention.test.ts` |
 
 ### Packaging
 

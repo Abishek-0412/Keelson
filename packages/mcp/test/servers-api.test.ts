@@ -106,4 +106,30 @@ describe('Servers API on throughline ui', () => {
     expect(done.body.results).toEqual([expect.objectContaining({ id: 'claude', written: 1 })]);
     expect(JSON.parse(await readFile(join(user, '.claude.json'), 'utf8')).mcpServers.db.args).toEqual(['cli.js', 'run', 'db']);
   });
+
+  it('saves skill folders, previews and links skills', async () => {
+    const { json, user } = await setup();
+    await mkdir(join(user, '.claude'));
+    const source = join(user, 'skills');
+    await mkdir(join(source, 'commit'), { recursive: true });
+    await writeFile(join(source, 'commit', 'SKILL.md'), '---\nname: commit\ndescription: Commit well\n---\n');
+
+    const first = await json('/api/skills');
+    expect(first.body.config.sources).toEqual([]);
+    expect(first.body.file).toBe('~/.throughline/skills.json');
+    const put = (version: string, sources: string[]) =>
+      json('/api/skills', { method: 'PUT', body: JSON.stringify({ version, config: { version: 1, sources } }) });
+    expect((await put(first.body.version, ['relative'])).status).toBe(400);
+    expect((await put(first.body.version, [source])).status).toBe(200);
+    expect((await put(first.body.version, [])).status).toBe(409);
+    expect((await json('/api/skills')).body.skills).toEqual([expect.objectContaining({ name: 'commit', description: 'Commit well' })]);
+
+    const plan = await json('/api/skills/sync');
+    const claude = plan.body.agents.find((a: { id: string }) => a.id === 'claude');
+    expect(claude.file).toBe('~/.claude/skills');
+    const apply = (versions: object) =>
+      json('/api/skills/sync', { method: 'POST', body: JSON.stringify({ configVersion: plan.body.configVersion, versions }) });
+    expect((await apply({ claude: 'stale' })).status).toBe(409);
+    expect((await apply({ claude: claude.version })).body.results).toEqual([expect.objectContaining({ id: 'claude', written: 1 })]);
+  });
 });

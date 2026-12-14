@@ -28,7 +28,17 @@ import { score, snippet, termsHit, tokenize } from './search.js';
 
 export interface MemoryOptions {
   now?: () => Date;
+  /**
+   * Days a decision may go without being changed or recalled before
+   * `expireInactive` deletes it for good. Pinned decisions are kept.
+   * Unset: nothing expires and recall is not tracked.
+   */
+  retentionDays?: number;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Recall marks a decision as used at most this often, so reads rarely write. */
+const TOUCH_MS = 60 * 60 * 1000;
 
 /** A human may save past a blocked secret match only with a written reason. */
 export interface WriteOptions {
@@ -82,12 +92,14 @@ function requireHuman(actor: Actor, action: string): void {
  */
 export class Memory {
   private readonly now: () => Date;
+  private readonly retentionDays: number | undefined;
 
   constructor(
     private readonly store: StorageAdapter,
     opts: MemoryOptions = {},
   ) {
     this.now = opts.now ?? (() => new Date());
+    this.retentionDays = opts.retentionDays;
   }
 
   private ts(): string {
@@ -181,6 +193,7 @@ export class Memory {
         rejectedReason: null,
         forgottenAt: null,
         forgottenReason: null,
+        lastUsedAt: null,
         createdAt: at,
         updatedAt: at,
       };
@@ -267,6 +280,7 @@ export class Memory {
         rejectedReason: null,
         forgottenAt: null,
         forgottenReason: null,
+        lastUsedAt: null,
         createdAt: at,
         updatedAt: at,
       };
@@ -400,7 +414,9 @@ export class Memory {
   async recall(input: RecallInput = {}): Promise<RecallItem[]> {
     const v = parse(RecallInput, input);
     const data = await this.store.read();
-    return this.rankDecisions(data, v).slice(0, v.limit);
+    const items = this.rankDecisions(data, v).slice(0, v.limit);
+    await this.markUsed(data, items);
+    return items;
   }
 
   /** Decisions and architecture notes together (Search screen, MCP App). */
@@ -429,7 +445,55 @@ export class Memory {
             },
           ];
         });
-    return [...this.rankDecisions(data, v), ...notes].sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, v.limit);
+    const items = [...this.rankDecisions(data, v), ...notes]
+      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+      .slice(0, v.limit);
+    await this.markUsed(data, items);
+    return items;
+  }
+
+  /** Recalled decisions count as active, so a rule agents keep using does not expire. */
+  private async markUsed(data: ProjectData, items: RecallItem[]): Promise<void> {
+    if (this.retentionDays === undefined) return;
+    const now = this.now().getTime();
+    const ids = new Set(items.filter((i) => i.kind === 'decision').map((i) => i.id));
+    const stale = (d: Decision) => ids.has(d.id) && (!d.lastUsedAt || now - Date.parse(d.lastUsedAt) >= TOUCH_MS);
+    if (!data.decisions.some(stale)) return;
+    const at = this.ts();
+    await this.store.transact((draft) => {
+      for (const d of draft.decisions) if (stale(d)) d.lastUsedAt = at;
+    });
+  }
+
+  /**
+   * Permanently deletes every unpinned decision that has not been changed or
+   * recalled for `retentionDays`, with its revisions and events, and clears
+   * links to it. Records one `expired` event. Returns how many were deleted.
+   */
+  async expireInactive(): Promise<number> {
+    const days = this.retentionDays;
+    if (days === undefined) return 0;
+    const cutoff = this.now().getTime() - days * DAY_MS;
+    const inactive = (d: Decision) => !d.pinned && Math.max(Date.parse(d.updatedAt), d.lastUsedAt ? Date.parse(d.lastUsedAt) : 0) < cutoff;
+    if (!(await this.store.read()).decisions.some(inactive)) return 0;
+    return this.store.transact((data) => {
+      const gone = data.decisions.filter(inactive);
+      if (gone.length === 0) return 0;
+      const ids = new Set(gone.map((d) => d.id));
+      data.decisions = data.decisions.filter((d) => !ids.has(d.id));
+      data.revisions = data.revisions.filter((r) => !ids.has(r.decisionId));
+      data.events = data.events.filter((e) => !e.decisionId || !ids.has(e.decisionId));
+      for (const d of data.decisions) {
+        if (d.successorId && ids.has(d.successorId)) d.successorId = null;
+        if (d.predecessorId && ids.has(d.predecessorId)) d.predecessorId = null;
+        d.relatedDecisionIds = d.relatedDecisionIds.filter((r) => !ids.has(r));
+      }
+      for (const n of data.architecture_notes) n.linkedDecisionIds = n.linkedDecisionIds.filter((r) => !ids.has(r));
+      const titles = gone.map((d) => d.title).join('; ');
+      const detail = `${gone.length} inactive for ${days} days: ${titles}`;
+      this.event(data, 'expired', null, 'human', detail.length > 600 ? `${detail.slice(0, 599)}…` : detail);
+      return gone.length;
+    });
   }
 
   private rankDecisions(data: ProjectData, v: z.output<typeof RecallInput>): RecallItem[] {

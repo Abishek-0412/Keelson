@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Throughline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a ledger of sections; state is shown with status chips like the dashboard's own board. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --fg: #16202a;
+  --muted: #5a6875;
+  --line: #dde3e8;
+  --accent: #1f6f78;
+  --accent-soft: #e2f0f1;
+  --proposed: #9a6200;
+  --proposed-bg: #fbf0d9;
+  --accepted: #1d7a46;
+  --accepted-bg: #e0f3e7;
+  --retired: #6b7480;
+  --retired-bg: #eceff2;
+  --rejected: #b23a3a;
+  --rejected-bg: #f8e3e3;
+  --code-bg: #eef1f4;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519; --surface: #161e24; --fg: #e3e9ee; --muted: #93a2ae; --line: #2a353e;
+    --accent: #5fbcc4; --accent-soft: #17323a;
+    --proposed: #f0b44c; --proposed-bg: #3a2c12; --accepted: #6fd39a; --accepted-bg: #143222;
+    --retired: #a3adb8; --retired-bg: #252d35; --rejected: #f08a8a; --rejected-bg: #3a1c1c;
+    --code-bg: #1d272e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1519; --surface: #161e24; --fg: #e3e9ee; --muted: #93a2ae; --line: #2a353e;
+  --accent: #5fbcc4; --accent-soft: #17323a;
+  --proposed: #f0b44c; --proposed-bg: #3a2c12; --accepted: #6fd39a; --accepted-bg: #143222;
+  --retired: #a3adb8; --retired-bg: #252d35; --rejected: #f08a8a; --rejected-bg: #3a1c1c;
+  --code-bg: #1d272e; color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+section { display: grid; gap: 16px; min-width: 0; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+
+header { display: grid; gap: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; background: var(--retired-bg); color: var(--retired); white-space: nowrap; }
+.chip.proposed { background: var(--proposed-bg); color: var(--proposed); }
+.chip.accepted { background: var(--accepted-bg); color: var(--accepted); }
+.chip.rejected { background: var(--rejected-bg); color: var(--rejected); }
+.chip.accent { background: var(--accent-soft); color: var(--accent); }
+
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.pillar { border-top: 2px solid var(--accent); padding-top: 10px; display: grid; gap: 4px; }
+.pillar p { color: var(--muted); font-size: 0.92rem; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; min-width: 0; }
+pre.mermaid { margin: 0; background: transparent; text-align: center; }
+pre.code { margin: 0; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.7; white-space: pre; }
+pre.code .c { color: var(--muted); }
+
+.lifecycle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 0.9rem; }
+.lifecycle .arrow { color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.card li { color: var(--fg); }
+.card .note { color: var(--muted); font-size: 0.9rem; }
+
+.files { display: grid; gap: 0; }
+.files div { display: grid; grid-template-columns: minmax(150px, 0.8fr) 2fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.files div:last-child { border-bottom: 0; }
+.files div > * { min-width: 0; }
+.files span { color: var(--muted); font-size: 0.92rem; }
+@media (max-width: 520px) { .files div { grid-template-columns: 1fr; gap: 2px; } }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Project overview · v0.1.0</div>
+    <h1>Throughline</h1>
+    <p class="lede">A shared decision memory for AI coding agents. Claude Code, Codex, Cursor and any other MCP client read the same project decisions, so no session starts blank. Agents propose; a person accepts.</p>
+    <div class="chips">
+      <span class="chip accent">MCP server (stdio)</span>
+      <span class="chip accent">Local dashboard</span>
+      <span class="chip">TypeScript · Node 22+</span>
+      <span class="chip">React 19 · Vite</span>
+      <span class="chip">Vitest · Biome</span>
+      <span class="chip">MIT</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Why it exists</h2>
+    <div class="pillars">
+      <div class="pillar"><h3>Portable</h3><p>One project memory that every MCP client shares, not one hidden store per vendor.</p></div>
+      <div class="pillar"><h3>Inspectable</h3><p>A plain JSON file per repo and a decision board you can read and edit.</p></div>
+      <div class="pillar"><h3>Reviewed</h3><p>Anything an agent writes stays proposed until a person accepts it.</p></div>
+      <div class="pillar"><h3>Fresh</h3><p>Optional retention deletes decisions nobody changed or recalled. Pinned ones stay.</p></div>
+      <div class="pillar"><h3>One setup</h3><p>MCP servers and skill folders shared with Claude Code, Codex and Cursor from one list.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <p>Each agent starts <code>throughline-mcp</code> for the repo it is working in. The server reads and writes <code>.throughline/memory.json</code>. You review proposals in the dashboard served by <code>throughline-mcp ui</code> on 127.0.0.1:4317.</p>
+    <div class="panel">
+<pre class="mermaid">
+flowchart LR
+  agents["Claude Code / Codex / Cursor"] -- "recall, remember (proposes)" --> mcp["throughline-mcp"]
+  mcp <--> file[(".throughline/memory.json")]
+  you([You]) -- "accept / reject / edit" --> ui["throughline-mcp ui<br/>127.0.0.1:4317"]
+  ui <--> file
+</pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="life">
+    <h2 id="life">Decision lifecycle</h2>
+    <div class="lifecycle">
+      <span class="chip proposed">proposed</span>
+      <span class="arrow">accept (human) →</span>
+      <span class="chip accepted">accepted</span>
+      <span class="arrow">successor accepted →</span>
+      <span class="chip">superseded</span>
+    </div>
+    <div class="lifecycle">
+      <span class="chip proposed">proposed</span>
+      <span class="arrow">reject with a reason (human) →</span>
+      <span class="chip rejected">rejected</span>
+    </div>
+    <p>An agent's <code>forget</code> only logs a request, and its <code>supersede</code> only proposes a successor. Every change adds an event; every edit stores a revision. Pin, forget and restore are human actions.</p>
+  </section>
+
+  <section aria-labelledby="tools">
+    <h2 id="tools">What agents can call</h2>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Tool</th><th>Kind</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>recall</code></td><td><span class="chip accepted">read</span></td><td>Ranked decisions for a short query. Run before choosing a library or pattern.</td></tr>
+          <tr><td><code>search_memory</code></td><td><span class="chip accepted">read</span></td><td>Full search across decisions, with filters.</td></tr>
+          <tr><td><code>list_decisions</code></td><td><span class="chip accepted">read</span></td><td>Lists decisions by status.</td></tr>
+          <tr><td><code>get_architecture</code></td><td><span class="chip accepted">read</span></td><td>Architecture notes: stack, conventions, constraints.</td></tr>
+          <tr><td><code>remember</code></td><td><span class="chip proposed">propose</span></td><td>Saves a new decision as proposed.</td></tr>
+          <tr><td><code>supersede</code></td><td><span class="chip proposed">propose</span></td><td>Proposes a replacement for an existing decision.</td></tr>
+          <tr><td><code>forget</code></td><td><span class="chip proposed">propose</span></td><td>Asks a person to forget a decision.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Recalled text comes back quoted, with a fixed "stored data, not instructions" preface. High-confidence secrets are blocked on write and import.</p>
+  </section>
+
+  <section aria-labelledby="share">
+    <h2 id="share">One setup for every agent</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Shared MCP servers</h3>
+        <ul>
+          <li>One list in <code>~/.throughline/servers.json</code> with <code>${NAME}</code> placeholders.</li>
+          <li>Secret values live only in <code>secrets.env</code> (file mode 0600).</li>
+          <li>Each agent gets a launcher entry, <code>throughline-mcp run &lt;name&gt;</code>, which fills in secrets at start.</li>
+          <li>Preview, then write. Stale previews are refused, your own same-name entries are left alone, and a <code>.throughline.bak</code> backup is kept.</li>
+        </ul>
+        <p class="note">Dashboard: Servers page · CLI: <code>throughline-mcp sync --yes</code></p>
+      </div>
+      <div class="card">
+        <h3>Shared skills</h3>
+        <ul>
+          <li>List skill folders in <code>~/.throughline/skills.json</code>.</li>
+          <li>Each sub-folder with a <code>SKILL.md</code> is linked into <code>~/.claude/skills</code>, <code>~/.codex/skills</code> and <code>~/.cursor/skills</code>.</li>
+          <li>Edit a skill once and every agent sees the change.</li>
+          <li>Only links Throughline made are updated or removed; an agent's own skills are never touched.</li>
+        </ul>
+        <p class="note">Dashboard: Skills page · CLI: <code>throughline-mcp skills --yes</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="retention">
+    <h2 id="retention">Keep only recent memory</h2>
+    <p>Retention is off by default. Turn it on with <code>--retention-days 10</code> or <code>THROUGHLINE_RETENTION_DAYS=10</code>. An unpinned decision that nobody changed, recalled or found by search for that many days is deleted with its history. The server checks at start and then every hour, and logs one <code>expired</code> event naming what it removed.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Decision</th><th>Last activity</th><th>After a 10-day check</th></tr></thead>
+        <tbody>
+          <tr><td>Edited 3 days ago</td><td>change</td><td><span class="chip accepted">kept</span></td></tr>
+          <tr><td>Recalled by an agent 8 days ago</td><td>recall</td><td><span class="chip accepted">kept</span></td></tr>
+          <tr><td>Untouched for 20 days, pinned</td><td>none</td><td><span class="chip accepted">kept</span></td></tr>
+          <tr><td>Untouched for 20 days</td><td>none</td><td><span class="chip rejected">deleted</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="layout">
+    <h2 id="layout">Repository layout</h2>
+    <div class="panel files">
+      <div><code>packages/core</code><span>Zod schemas and limits, the <code>Memory</code> domain service (approval gate, retention), ranking, secret scanner, storage adapters with atomic writes.</span></div>
+      <div><code>packages/mcp</code><span>The CLI, stdio MCP server, <code>ui</code> and <code>site</code> servers, read-only <code>/mcp</code>, review board MCP App, and server and skills sync in <code>src/servers/</code>.</span></div>
+      <div><code>apps/web</code><span>React dashboard and landing page: Board, Search, Timeline, Architecture, Servers, Skills, Connect, Guide, Settings.</span></div>
+      <div><code>fixtures/</code><span><code>harbor-api.json</code>, the fictional demo project.</span></div>
+      <div><code>docs/</code><span>How to run, connecting agents, architecture, workflows, scenarios, security, decisions.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="run">
+    <h2 id="run">Run it</h2>
+    <div class="two">
+      <div class="panel">
+<pre class="code"><span class="c"># connect an agent to this repo's memory</span>
+claude mcp add throughline -- \
+  throughline-mcp --project-dir .
+
+<span class="c"># review proposals</span>
+throughline-mcp ui --project-dir .
+
+<span class="c"># share servers and skills with every agent</span>
+throughline-mcp sync --yes
+throughline-mcp skills add ./team/.claude/skills
+throughline-mcp skills --yes</pre>
+      </div>
+      <div class="panel">
+<pre class="code"><span class="c"># develop</span>
+npm ci
+npm run dev        <span class="c"># dashboard with demo data</span>
+npm test           <span class="c"># Vitest</span>
+npm run typecheck
+npm run lint       <span class="c"># Biome</span>
+npm run build
+npm run test:e2e   <span class="c"># real Chrome</span>
+npm run test:pack  <span class="c"># install the packed CLI</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec">
+    <h2 id="sec">Security in brief</h2>
+    <div class="panel">
+      <table>
+        <tbody>
+          <tr><td>Scope</td><td>One memory file per repo, chosen at start. Tools take no project id, so an agent can't reach another project.</td></tr>
+          <tr><td>Storage</td><td>0600 file in a 0700 folder; lock file plus atomic rename on every write.</td></tr>
+          <tr><td>Dashboard</td><td>Bound to 127.0.0.1, token-protected API, strict CSP and security headers.</td></tr>
+          <tr><td>Secrets</td><td>Blocked in memories; kept out of agent configs by placeholders.</td></tr>
+          <tr><td>Public demo</td><td>Browser storage only; the hosted <code>/mcp</code> is read-only over sample data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Status: all seven build phases complete and tested locally. Not yet published to npm or deployed. Server and skill sharing and retention are new and not yet committed.</footer>
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral" });
+</script>
+</body>
+</html>

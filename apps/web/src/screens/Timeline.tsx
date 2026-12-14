@@ -18,6 +18,7 @@ const EVENT_LABEL: Record<EventType, string> = {
   pinned: 'Pinned',
   unpinned: 'Unpinned',
   imported: 'Imported',
+  expired: 'Expired',
 };
 
 export function Timeline() {

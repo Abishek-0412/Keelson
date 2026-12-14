@@ -197,6 +197,36 @@ If a CLI already has its own server with the same name (for example
 `linear`), sync skips it and the preview says **Skipped**. Pick another name,
 or remove yours first (`claude mcp remove linear -s user`).
 
+## 10. Share skills with every agent
+
+Keep each skill in one folder (one sub-folder per skill, each with a
+`SKILL.md`) and link it into all three CLIs:
+
+```bash
+"$NODE_BIN" "$TL_CLI" skills add "$PROJECT_DIR/.claude/skills"   # any folder of skills
+"$NODE_BIN" "$TL_CLI" skills          # preview; changes nothing
+"$NODE_BIN" "$TL_CLI" skills --yes    # create the links
+```
+
+Each skill becomes a link in `~/.claude/skills`, `~/.codex/skills` and
+`~/.cursor/skills`, so editing it in its folder updates every CLI. Folders
+without a `SKILL.md` are listed as not shared, with the reason. The
+dashboard's **Skills** page does the same. Start a new session to load them.
+
+## 11. Keep only recent memory (optional)
+
+To delete decisions nobody has changed or recalled for 10 days, add the
+setting to the `throughline` entry in `~/.throughline/servers.json` and
+restart the CLIs:
+
+```json
+"env": { "THROUGHLINE_RETENTION_DAYS": "10" }
+```
+
+If you connected Throughline per project (steps 3–5), add
+`--retention-days 10` to those commands instead. Deleting is permanent;
+pinned decisions are always kept.
+
 ## Remove the connections
 
 ```bash
@@ -212,7 +242,9 @@ fs.writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
 
 Your decisions stay in `$PROJECT_DIR/.throughline/memory.json`. To take the
 shared servers out of every agent, turn them off or remove them on the
-**MCP servers** page and sync again.
+**MCP servers** page and sync again. To take the shared skills out, run
+`"$NODE_BIN" "$TL_CLI" skills remove <dir>` and then `skills --yes`; only
+the links are removed, never the skill files.
 
 ## Troubleshooting
 
@@ -225,3 +257,5 @@ shared servers out of every agent, turn them off or remove them on the
 | Agents see different decisions                | Every entry must use the same `--project-dir`; reload `connect.env` and rerun 3–5  |
 | `Server "x" needs NAME`                       | Add `NAME=value` to `~/.throughline/secrets.env`                                   |
 | Paths broke after moving folders or Node      | Edit `connect.env`, reload it, rerun steps 3–5 and `sync --yes`                    |
+| A skill is not shared                         | Its folder needs a `SKILL.md`; `skills` prints the reason                          |
+| Skills broke after moving the skills folder   | `skills remove <old>`, `skills add <new>`, then `skills --yes`                     |
