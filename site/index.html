@@ -64,37 +64,37 @@
           </div>
 
           <!-- Animated demo: a chat suggestion lands in the inbox, gets accepted, and moves across. -->
-          <div class="demo rise" style="--d: 200ms" role="img" aria-label="Animation: an assistant suggests 'Use Postgres for the database'; you accept it and it moves to Accepted.">
+          <div class="demo rise" style="--d: 200ms" role="img" aria-label="Animation: an assistant suggests 'Show all dates in UTC'; you accept it and it moves to Accepted.">
             <div class="demo-bar"><span></span><span></span><span></span><b>Keelson</b></div>
             <div class="chat">
               <span class="who">Assistant</span>
-              <span class="say">Let's use Postgres for the database. I'll save that for you to review.</span>
+              <span class="say">Let's show all dates in UTC. I'll save that for you to review.</span>
             </div>
             <div class="cols">
               <div class="col">
                 <p class="col-title">Inbox <i>suggested</i></p>
                 <div class="slot">
                   <div class="card moving">
-                    <p class="c-title">Use Postgres for the database</p>
-                    <p class="c-meta"><span class="tag">#database</span><span class="state s1">Suggested</span><span class="state s2">Accepted</span></p>
+                    <p class="c-title">Show all dates in UTC</p>
+                    <p class="c-meta"><span class="tag">#dates</span><span class="state s1">Suggested</span><span class="state s2">Accepted</span></p>
                     <span class="accept">Accept</span>
                   </div>
                 </div>
                 <div class="card ghost">
-                  <p class="c-title">Cache sessions in Redis</p>
-                  <p class="c-meta"><span class="tag">#infra</span></p>
+                  <p class="c-title">Use tabs, not spaces</p>
+                  <p class="c-meta"><span class="tag">#style</span></p>
                 </div>
               </div>
               <div class="col">
                 <p class="col-title">Accepted <i>followed by every assistant</i></p>
                 <div class="slot"></div>
                 <div class="card">
-                  <p class="c-title">Sign-in uses access tokens</p>
-                  <p class="c-meta"><span class="tag">#auth</span></p>
+                  <p class="c-title">Every change needs a test</p>
+                  <p class="c-meta"><span class="tag">#testing</span></p>
                 </div>
                 <div class="card">
-                  <p class="c-title">Tests run on every change</p>
-                  <p class="c-meta"><span class="tag">#testing</span></p>
+                  <p class="c-title">Error messages use plain words</p>
+                  <p class="c-meta"><span class="tag">#writing</span></p>
                 </div>
               </div>
             </div>
@@ -200,7 +200,7 @@
             <li class="reveal">
               <span class="num" aria-hidden="true">1</span>
               <h3>Your assistant suggests</h3>
-              <p>When you settle something in a chat, like "we use Postgres", the assistant writes it down as a suggestion.</p>
+              <p>When you settle something in a chat, like "show all dates in UTC", the assistant writes it down as a suggestion.</p>
             </li>
             <li class="reveal" style="--d: 100ms">
               <span class="num" aria-hidden="true">2</span>
@@ -274,8 +274,9 @@
               width="1600"
               height="950"
               loading="lazy"
-              alt="The Keelson decision board: suggestions wait in the inbox next to accepted, replaced and rejected decisions."
+              alt="The Keelson decision board with a sample project: suggestions wait in the inbox next to accepted, replaced and rejected decisions."
             />
+            <figcaption class="small muted">Shown with a sample project. The decisions are examples.</figcaption>
           </figure>
         </div>
       </section>
@@ -307,7 +308,7 @@
             <li class="reveal">
               <h3>Work as usual</h3>
               <p>When you agree on something in a chat, ask your assistant to save it:</p>
-              <p class="prompt">"Remember that we use Postgres for the database."</p>
+              <p class="prompt">"Remember that we show all dates in UTC."</p>
             </li>
             <li class="reveal">
               <h3>Review the inbox</h3>
@@ -316,7 +317,7 @@
             <li class="reveal">
               <h3>Ask, in any assistant</h3>
               <p>In a new chat, the assistant checks Keelson before it chooses. You can also ask directly:</p>
-              <p class="prompt">"What did we decide about sign-in?"</p>
+              <p class="prompt">"What did we decide about dates?"</p>
             </li>
           </ol>
           <div class="tip reveal">

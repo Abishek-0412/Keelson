@@ -789,6 +789,10 @@ code {
 .shot {
   margin: 0;
 }
+.shot figcaption {
+  margin-top: 10px;
+  text-align: center;
+}
 .shot img {
   border-radius: var(--radius);
   border: 1px solid var(--border);
