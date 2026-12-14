@@ -157,7 +157,7 @@ describe('editor safety', () => {
     await user.type(within(dlg).getByLabelText('Title'), 'x');
     await user.type(within(dlg).getByLabelText('Tags'), 'bad_tag!');
     await user.click(within(dlg).getByRole('button', { name: 'Save' }));
-    expect(within(dlg).getByRole('alert')).toHaveTextContent(/Check the fields/);
+    expect(await within(dlg).findByRole('alert')).toHaveTextContent(/Check the fields/);
   });
 });
 

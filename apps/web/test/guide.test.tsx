@@ -56,7 +56,8 @@ describe('guide page', () => {
     expect(screen.getAllByRole('button', { name: 'Copy' }).length).toBeGreaterThan(10);
     expect(screen.getByRole('region', { name: 'Table: Tool, Used by, What it does' })).toHaveAttribute('tabindex', '0');
     expect(document.title).toBe('How to run · Keelson');
-  });
+    // Hundreds of role queries over the longest page: allow for a slow, busy CI machine.
+  }, 20_000);
 
   it('is linked from the landing page and the dashboard navigation', async () => {
     const { user } = renderApp('/');

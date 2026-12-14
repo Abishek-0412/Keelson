@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /** Needs `npm run build`. Runs the real desktop app against a temp home, so no real agent config is touched. */
 const APP = fileURLToPath(new URL('../apps/desktop/', import.meta.url));
-const ELECTRON = fileURLToPath(new URL('../node_modules/electron/dist/electron', import.meta.url));
+// The electron package returns its binary's path, downloading it first if npm install did not.
+const ELECTRON: string = createRequire(import.meta.url)('electron');
 const CLI = fileURLToPath(new URL('../packages/mcp/dist/cli.js', import.meta.url));
 
 describe('desktop app', () => {

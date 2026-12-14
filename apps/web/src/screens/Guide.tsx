@@ -37,8 +37,22 @@ function useScrollSpy(nav: React.RefObject<HTMLElement | null>) {
     if (typeof CSS !== 'undefined' && CSS.supports('scroll-target-group: auto')) {
       const sync = () => mark(root.querySelector('a:target-current'));
       sync();
-      document.addEventListener('scrollend', sync);
-      return () => document.removeEventListener('scrollend', sync);
+      // Check once per frame while scrolling, and after a table-of-contents jump: Chrome updates
+      // :target-current only after the jump's scroll events, so wait for the hash change too.
+      let frame = 0;
+      const later = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(sync);
+        });
+      };
+      document.addEventListener('scroll', later, { passive: true });
+      window.addEventListener('hashchange', later);
+      return () => {
+        cancelAnimationFrame(frame);
+        document.removeEventListener('scroll', later);
+        window.removeEventListener('hashchange', later);
+      };
     }
     if (typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
