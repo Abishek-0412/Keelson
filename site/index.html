@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keelson · One memory for all your AI coding assistants</title>
+    <meta
+      name="description"
+      content="Keelson gives Claude Code, Codex, Cursor and other AI coding assistants one shared memory of your project's decisions. You stay in charge. Free for Windows and Linux."
+    />
+    <meta property="og:title" content="Keelson" />
+    <meta property="og:description" content="One memory for all your AI coding assistants. You stay in charge." />
+    <meta property="og:image" content="app-board.webp" />
+    <meta name="theme-color" content="#1f6f78" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href="./" aria-label="Keelson home">
+          <svg class="mark" viewBox="51 120 410 260" aria-hidden="true">
+            <path d="M91 187 Q255.5 271 420 187" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" />
+            <path d="M91 187 L173 335 M197 220 L233 335 M315 220 L278 335 M420 187 L338 335" fill="none" stroke="currentColor" stroke-width="23" stroke-linecap="round" />
+            <path d="M120 335 H391" fill="none" stroke="currentColor" stroke-width="29" stroke-linecap="round" />
+            <circle cx="91" cy="187" r="25" fill="currentColor" />
+            <circle cx="197" cy="220" r="23" fill="currentColor" />
+            <circle cx="315" cy="220" r="23" fill="currentColor" />
+            <circle cx="420" cy="187" r="25" class="node" />
+          </svg>
+          <span>Keelson</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#why">Why Keelson</a>
+          <a href="#how">How it works</a>
+          <a href="#guide">Get started</a>
+          <a href="#faq">FAQ</a>
+          <a class="nav-cta" href="#download">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow rise" style="--d: 0ms">Free · Open source · Windows and Linux</p>
+            <h1 class="rise" style="--d: 80ms">One memory for all your <span class="grad">AI coding assistants.</span></h1>
+            <p class="lead rise" style="--d: 160ms">
+              Claude Code, Codex, Cursor and other assistants forget everything between chats. Keelson keeps your project's decisions in one
+              place they all read, so you stop explaining the same things again. And nothing becomes a rule until you approve it.
+            </p>
+            <div class="actions rise" style="--d: 240ms">
+              <a id="hero-download" class="btn primary" href="#download">Download Keelson</a>
+              <a class="btn" href="#how">See how it works</a>
+            </div>
+            <p id="hero-note" class="small muted rise" style="--d: 320ms">For Windows 10/11 and 64-bit Linux. No account needed.</p>
+          </div>
+
+          <!-- Animated demo: a chat suggestion lands in the inbox, gets accepted, and moves across. -->
+          <div class="demo rise" style="--d: 200ms" role="img" aria-label="Animation: an assistant suggests 'Use Postgres for the database'; you accept it and it moves to Accepted.">
+            <div class="demo-bar"><span></span><span></span><span></span><b>Keelson</b></div>
+            <div class="chat">
+              <span class="who">Assistant</span>
+              <span class="say">Let's use Postgres for the database. I'll save that for you to review.</span>
+            </div>
+            <div class="cols">
+              <div class="col">
+                <p class="col-title">Inbox <i>suggested</i></p>
+                <div class="slot">
+                  <div class="card moving">
+                    <p class="c-title">Use Postgres for the database</p>
+                    <p class="c-meta"><span class="tag">#database</span><span class="state s1">Suggested</span><span class="state s2">Accepted</span></p>
+                    <span class="accept">Accept</span>
+                  </div>
+                </div>
+                <div class="card ghost">
+                  <p class="c-title">Cache sessions in Redis</p>
+                  <p class="c-meta"><span class="tag">#infra</span></p>
+                </div>
+              </div>
+              <div class="col">
+                <p class="col-title">Accepted <i>followed by every assistant</i></p>
+                <div class="slot"></div>
+                <div class="card">
+                  <p class="c-title">Sign-in uses access tokens</p>
+                  <p class="c-meta"><span class="tag">#auth</span></p>
+                </div>
+                <div class="card">
+                  <p class="c-title">Tests run on every change</p>
+                  <p class="c-meta"><span class="tag">#testing</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <ul class="works reveal" aria-label="Works with">
+            <li class="works-label">Works with</li>
+            <li>Claude Code</li>
+            <li>Codex</li>
+            <li>Cursor</li>
+            <li>VS Code Copilot</li>
+            <li>any MCP assistant</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Why -->
+      <section id="why" class="band" aria-labelledby="why-title">
+        <div class="wrap">
+          <div class="head reveal">
+            <p class="eyebrow">Why Keelson</p>
+            <h2 id="why-title">AI assistants are fast. Their memory is not.</h2>
+            <p class="muted">Every new chat starts from zero, and what one assistant learns, the others never hear about. Keelson fixes that.</p>
+          </div>
+          <div class="compare">
+            <div class="side without reveal">
+              <h3>Without Keelson</h3>
+              <ul>
+                <li>You explain your setup again in every new chat.</li>
+                <li>An assistant suggests the library you already ruled out.</li>
+                <li>Cursor's notes never reach Claude, and the other way round.</li>
+                <li>Decisions live in old chats nobody can find.</li>
+                <li>Each assistant's add-ons are set up by hand, one by one.</li>
+              </ul>
+            </div>
+            <div class="side with reveal" style="--d: 120ms">
+              <h3>With Keelson</h3>
+              <ul>
+                <li>A new chat already knows how your project works.</li>
+                <li>Assistants check what you decided before they choose.</li>
+                <li>Every assistant reads and writes the same memory.</li>
+                <li>Every decision is on one board, with its reason and history.</li>
+                <li>Add-ons and skills are shared with all of them in one click.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advantages -->
+      <section id="advantages" class="section" aria-labelledby="adv-title">
+        <div class="wrap">
+          <div class="head reveal">
+            <p class="eyebrow">Advantages</p>
+            <h2 id="adv-title">Built to keep you in control</h2>
+          </div>
+          <ul class="cards">
+            <li class="reveal">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+              <h3>One memory, every assistant</h3>
+              <p>Claude Code, Codex, Cursor and any assistant that supports MCP, the common plug-in standard, share the same decisions.</p>
+            </li>
+            <li class="reveal" style="--d: 80ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+              <h3>You approve everything</h3>
+              <p>Assistants can only suggest. Nothing becomes a rule for your project until a person accepts it.</p>
+            </li>
+            <li class="reveal" style="--d: 160ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+              <h3>Private by design</h3>
+              <p>Everything stays on your computer, in a plain file inside your project. No account, no cloud, nothing sent anywhere.</p>
+            </li>
+            <li class="reveal">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <h3>Saves time every day</h3>
+              <p>Stop repeating yourself. Assistants start each chat knowing your stack, your rules and what you ruled out.</p>
+            </li>
+            <li class="reveal" style="--d: 80ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1" /><rect x="10" y="4" width="5" height="10" rx="1" /><rect x="17" y="4" width="4" height="13" rx="1" /></svg>
+              <h3>Easy to read</h3>
+              <p>A board, a timeline and search show what was decided, when and why. Replaced decisions stay in the history.</p>
+            </li>
+            <li class="reveal" style="--d: 160ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0114-5l2 2M20 12a8 8 0 01-14 5l-2-2" /><path d="M20 4v5h-5M4 20v-5h5" /></svg>
+              <h3>Set up once, share everywhere</h3>
+              <p>Share your assistant add-ons and skills with every assistant from one list, instead of configuring each one.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how" class="band" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="head reveal">
+            <p class="eyebrow">How it works</p>
+            <h2 id="how-title">Suggest, approve, remember</h2>
+            <p class="muted">Three steps, and the last one happens on its own from then on.</p>
+          </div>
+          <ol class="steps">
+            <li class="reveal">
+              <span class="num" aria-hidden="true">1</span>
+              <h3>Your assistant suggests</h3>
+              <p>When you settle something in a chat, like "we use Postgres", the assistant writes it down as a suggestion.</p>
+            </li>
+            <li class="reveal" style="--d: 100ms">
+              <span class="num" aria-hidden="true">2</span>
+              <h3>You approve</h3>
+              <p>Open Keelson and look at the inbox. Accept what is right, reject what is not, or replace an old decision with a new one.</p>
+            </li>
+            <li class="reveal" style="--d: 200ms">
+              <span class="num" aria-hidden="true">3</span>
+              <h3>Every chat remembers</h3>
+              <p>Next time, in any assistant, it checks what you decided first. A new chat already knows your project.</p>
+            </li>
+          </ol>
+
+          <figure class="diagram reveal">
+            <div class="scroll">
+              <svg viewBox="0 0 860 260" role="img" aria-labelledby="diagram-title">
+                <title id="diagram-title">Assistants suggest and read decisions in your project's memory; you approve them in the Keelson app.</title>
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" class="arrowhead" />
+                  </marker>
+                </defs>
+                <g class="box">
+                  <rect x="10" y="30" width="230" height="200" rx="14" />
+                  <text x="125" y="62" class="title">Your assistants</text>
+                  <text x="125" y="105">Claude Code</text>
+                  <text x="125" y="140">Codex</text>
+                  <text x="125" y="175">Cursor</text>
+                  <text x="125" y="210" class="muted-text">and others</text>
+                </g>
+                <g class="box accent">
+                  <rect x="330" y="75" width="200" height="110" rx="14" />
+                  <text x="430" y="118" class="title">Project memory</text>
+                  <text x="430" y="148" class="muted-text">a file in your project</text>
+                </g>
+                <g class="box">
+                  <rect x="620" y="75" width="230" height="110" rx="14" />
+                  <text x="735" y="118" class="title">You, in Keelson</text>
+                  <text x="735" y="148" class="muted-text">accept or reject</text>
+                </g>
+                <path class="flow" d="M240 105 H328" marker-end="url(#arrow)" />
+                <text x="284" y="93" class="label">suggest</text>
+                <path class="flow back" d="M330 160 H242" marker-end="url(#arrow)" />
+                <text x="284" y="182" class="label">read</text>
+                <path class="flow" d="M620 130 H532" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                <text x="576" y="118" class="label">approve</text>
+              </svg>
+            </div>
+            <figcaption class="small muted">Assistants only suggest. A decision counts once you accept it, and you can change your mind at any time.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- App tour -->
+      <section class="section" aria-labelledby="tour-title">
+        <div class="wrap tour">
+          <div class="reveal">
+            <p class="eyebrow">The app</p>
+            <h2 id="tour-title">Everything your assistants know, on one board</h2>
+            <ul class="ticks">
+              <li><strong>Board:</strong> suggestions wait in the inbox until you accept or reject them.</li>
+              <li><strong>Timeline:</strong> see what changed and when, with the reason for each decision.</li>
+              <li><strong>Search:</strong> find any decision in seconds.</li>
+              <li><strong>Connect:</strong> short steps to connect each assistant.</li>
+              <li><strong>Add-ons and skills:</strong> share them with every assistant at once.</li>
+            </ul>
+          </div>
+          <figure class="shot reveal" style="--d: 120ms">
+            <img
+              src="app-board.webp"
+              width="1600"
+              height="950"
+              loading="lazy"
+              alt="The Keelson decision board: suggestions wait in the inbox next to accepted, replaced and rejected decisions."
+            />
+          </figure>
+        </div>
+      </section>
+
+      <!-- Guide -->
+      <section id="guide" class="band" aria-labelledby="guide-title">
+        <div class="wrap narrow">
+          <div class="head reveal">
+            <p class="eyebrow">Get started</p>
+            <h2 id="guide-title">Up and running in five minutes</h2>
+            <p class="muted">No technical setup beyond connecting your assistant once per project.</p>
+          </div>
+          <ol class="timeline">
+            <li class="reveal">
+              <h3>Download and install</h3>
+              <p>Pick your system in the <a href="#download">download section</a> and install Keelson like any other app.</p>
+            </li>
+            <li class="reveal">
+              <h3>Open your project</h3>
+              <p>Start Keelson and choose your project's folder. Keelson adds a small memory file to it. Switch projects any time from the File menu.</p>
+            </li>
+            <li class="reveal">
+              <h3>Connect your assistant</h3>
+              <p>
+                In Keelson, open <strong>Connect</strong> and follow the short steps for Claude Code, Codex, Cursor or another assistant. You do
+                this once per project.
+              </p>
+            </li>
+            <li class="reveal">
+              <h3>Work as usual</h3>
+              <p>When you agree on something in a chat, ask your assistant to save it:</p>
+              <p class="prompt">"Remember that we use Postgres for the database."</p>
+            </li>
+            <li class="reveal">
+              <h3>Review the inbox</h3>
+              <p>Open the <strong>Board</strong> and accept or reject each suggestion. Accepted decisions are what every assistant follows.</p>
+            </li>
+            <li class="reveal">
+              <h3>Ask, in any assistant</h3>
+              <p>In a new chat, the assistant checks Keelson before it chooses. You can also ask directly:</p>
+              <p class="prompt">"What did we decide about sign-in?"</p>
+            </li>
+          </ol>
+          <div class="tip reveal">
+            <strong>Tip:</strong> on the <strong>MCP servers</strong> and <strong>Skills</strong> pages, choose <strong>Review and sync</strong> to set
+            up your add-ons and skills for every assistant at once.
+          </div>
+        </div>
+      </section>
+
+      <!-- Download -->
+      <section id="download" class="section" aria-labelledby="download-title">
+        <div class="wrap">
+          <div class="head center reveal">
+            <p class="eyebrow">Download</p>
+            <h2 id="download-title">Get Keelson for your computer</h2>
+            <p class="muted">Free and open source. These links always give the newest version.</p>
+          </div>
+          <ul class="downloads">
+            <li data-os="windows" class="reveal">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M3 8h18" /></svg>
+              <h3>Windows</h3>
+              <p class="muted">Windows 10 and 11, 64-bit.</p>
+              <a class="btn primary" href="https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-Setup-x64.exe">Download for Windows</a>
+              <p class="small muted">
+                Run the file to install. If Windows says it protected your PC, choose <strong>More info</strong>, then <strong>Run anyway</strong>.
+              </p>
+            </li>
+            <li data-os="linux" class="reveal" style="--d: 80ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 00-4 4v3l-3 6c0 2 3 4 7 4s7-2 7-4l-3-6V7a4 4 0 00-4-4z" /></svg>
+              <h3>Ubuntu and Debian</h3>
+              <p class="muted">64-bit.</p>
+              <a class="btn primary" href="https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-linux-amd64.deb">Download for Ubuntu</a>
+              <p class="small muted">Open the file to install it, or in a terminal: <code>sudo apt install ./Keelson-linux-amd64.deb</code></p>
+            </li>
+            <li data-os="linux-other" class="reveal" style="--d: 160ms">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" /></svg>
+              <h3>Other Linux</h3>
+              <p class="muted">Any 64-bit Linux (AppImage).</p>
+              <a class="btn primary" href="https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-linux-x86_64.AppImage">Download AppImage</a>
+              <p class="small muted">Make the file executable, then double-click it.</p>
+            </li>
+          </ul>
+          <p class="small muted center after">
+            Earlier versions and release notes are on the <a href="https://github.com/Abishek-0412/Keelson/releases">releases page</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="band" aria-labelledby="faq-title">
+        <div class="wrap narrow">
+          <div class="head reveal">
+            <p class="eyebrow">FAQ</p>
+            <h2 id="faq-title">Questions</h2>
+          </div>
+          <details class="reveal">
+            <summary>Is Keelson free?</summary>
+            <p>Yes. It is free and open source under the MIT license.</p>
+          </details>
+          <details class="reveal">
+            <summary>Does my code or data leave my computer?</summary>
+            <p>No. Keelson runs on your computer and keeps decisions in a file inside your project. It has no account and no cloud service.</p>
+          </details>
+          <details class="reveal">
+            <summary>Which assistants does it work with?</summary>
+            <p>
+              Claude Code, Codex and Cursor, plus any other assistant that supports MCP. The app's Connect page and Guide show the steps for
+              each.
+            </p>
+          </details>
+          <details class="reveal">
+            <summary>Can an assistant change my decisions on its own?</summary>
+            <p>No. Assistants can only suggest new decisions or changes. A person accepts or rejects each one.</p>
+          </details>
+          <details class="reveal">
+            <summary>Can my team share the same memory?</summary>
+            <p>Yes. The memory is a file in your project, so it travels with your code. Everyone who works on the project sees the same decisions.</p>
+          </details>
+          <details class="reveal">
+            <summary>Is there a Mac version?</summary>
+            <p>Not yet. Keelson is available for Windows and Linux today.</p>
+          </details>
+          <details class="reveal">
+            <summary>How do I update?</summary>
+            <p>Download the newest version from this page and install it over the old one. Your decisions and settings are kept.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Closing call to action -->
+      <section class="cta-band" aria-labelledby="cta-title">
+        <div class="wrap center reveal">
+          <h2 id="cta-title">Give your assistants a memory.</h2>
+          <p>Free for Windows and Linux. Set up in five minutes.</p>
+          <a class="btn light" href="#download">Download Keelson</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <div class="maker">
+          <span>© Keelson · MIT licensed · Made by Abishek</span>
+          <ul class="social" aria-label="Abishek's links">
+            <li>
+              <a href="https://abishek-tech.netlify.app" title="Portfolio: abishek-tech.netlify.app" class="social-link" rel="noopener">
+                <span class="sr">Portfolio</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://www.linkedin.com/in/abishek-n-487a54218" title="LinkedIn: linkedin.com/in/abishek-n-487a54218" class="social-link" rel="noopener">
+                <span class="sr">LinkedIn</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zm3 7v8h2.6v-8zm1.3-4a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM11 10v8h2.6v-4.2c0-1.2.6-1.9 1.5-1.9s1.4.6 1.4 1.9V18H19v-4.9c0-2.4-1.3-3.3-3-3.3-1.2 0-2 .6-2.4 1.2V10z" /></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/Abishek-0412" title="GitHub: github.com/Abishek-0412" class="social-link" rel="noopener">
+                <span class="sr">GitHub</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <nav aria-label="Footer">
+          <a class="foot-link" href="#guide">Get started</a>
+          <a class="foot-link" href="https://github.com/Abishek-0412/Keelson/releases">Releases</a>
+          <a class="foot-link" href="https://github.com/Abishek-0412/Keelson">Source code</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        // Point the main button at the download that fits this computer, and mark its card.
+        const ua = navigator.userAgent;
+        const os = /Windows/i.test(ua) ? 'windows' : /Linux/i.test(ua) && !/Android/i.test(ua) ? 'linux' : null;
+        const card = os && document.querySelector(`[data-os="${os}"]`);
+        if (card) {
+          card.classList.add('suggested');
+          const link = card.querySelector('a.btn');
+          const hero = document.getElementById('hero-download');
+          hero.href = link.href;
+          hero.textContent = link.textContent;
+          document.getElementById('hero-note').innerHTML = 'Other systems: <a href="#download">all downloads</a>. No account needed.';
+        }
+
+        // Fade sections in as they scroll into view.
+        const items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+          for (const el of items) el.classList.add('in');
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        for (const el of items) io.observe(el);
+      })();
+    </script>
+  </body>
+</html>
