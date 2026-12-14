@@ -1,12 +1,12 @@
 import { lstat, mkdir, open, readdir, readlink, stat, symlink, unlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve as resolvePath } from 'node:path';
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 import { z } from 'zod';
 import { AGENT_IDS, type AgentId, ConflictError, type ServersHome, readText, versionOfText, writeAtomic } from './config.js';
 import type { AgentPlan, Change } from './sync.js';
 
 /**
- * One set of skills for every agent on this machine (`~/.throughline/skills.json`).
+ * One set of skills for every agent on this machine (`~/.keelson/skills.json`).
  * Each source is a folder of skills (`<source>/<name>/SKILL.md`); sync links
  * every skill into each agent's own skills folder, so editing a skill in its
  * source updates it for all agents at once.
@@ -45,7 +45,7 @@ export function parseSkillsConfig(raw: unknown): SkillsConfig {
   const parsed = SkillsConfig.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new ThroughlineError('VALIDATION', `skills.json: ${issue?.path.join('.') || 'file'}: ${issue?.message ?? 'invalid'}`);
+    throw new KeelsonError('VALIDATION', `skills.json: ${issue?.path.join('.') || 'file'}: ${issue?.message ?? 'invalid'}`);
   }
   return { ...parsed.data, sources: parsed.data.sources.map((s) => resolvePath(s)) };
 }
@@ -57,7 +57,7 @@ export async function loadSkillsConfig(h: ServersHome): Promise<{ config: Skills
   try {
     json = JSON.parse(raw);
   } catch {
-    throw new ThroughlineError('VALIDATION', 'skills.json is not valid JSON');
+    throw new KeelsonError('VALIDATION', 'skills.json is not valid JSON');
   }
   return { config: parseSkillsConfig(json), version: versionOfText(raw) };
 }
@@ -247,7 +247,7 @@ type Op = { name: string; action: 'add' | 'update' | 'remove'; path?: string };
 interface Planned {
   plan: AgentPlan;
   ops: Op[];
-  /** Names Throughline owns in this agent's folder after the ops run. */
+  /** Names Keelson owns in this agent's folder after the ops run. */
   managed: string[];
 }
 
@@ -342,7 +342,7 @@ export async function applySkills(
   const chosen = SKILL_AGENTS.filter((a) => request.versions[a.id] !== undefined);
   const planned = await Promise.all(chosen.map((a) => planAgent(ctx, a, config, skills, state)));
   for (const p of planned) {
-    if (p.plan.status !== 'ready') throw new ThroughlineError('VALIDATION', `${p.plan.label}: ${p.plan.message ?? 'not installed'}`);
+    if (p.plan.status !== 'ready') throw new KeelsonError('VALIDATION', `${p.plan.label}: ${p.plan.message ?? 'not installed'}`);
     if (p.plan.version !== request.versions[p.plan.id]) throw new ConflictError(`${p.plan.label} skills folder changed since the preview`);
   }
 

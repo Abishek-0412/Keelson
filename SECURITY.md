@@ -9,10 +9,10 @@ Do not open a public issue for security defects.
 
 Threat model and controls: [docs/security.md](docs/security.md).
 
-Throughline stores project decisions and architecture notes.
+Keelson stores project decisions and architecture notes.
 Do not store secrets, tokens, private keys, or personal data in memories.
 High-confidence secret patterns are blocked on write and on import.
-Tools can read and write only the Throughline store. They never read
+Tools can read and write only the Keelson store. They never read
 .env files, environment variables, or the rest of your filesystem.
 
 ## Supported versions

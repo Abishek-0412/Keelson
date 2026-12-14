@@ -1,4 +1,4 @@
-import { Memory, ThroughlineError, emptyProject } from '@throughline/core';
+import { Memory, KeelsonError, emptyProject } from '@keelson/core';
 import { describe, expect, it } from 'vitest';
 import {
   IndexedDbAdapter,
@@ -6,7 +6,7 @@ import {
   getActiveProjectId,
   harborSeed,
   listProjects,
-  openThroughlineDB,
+  openKeelsonDB,
   putProject,
   setActiveProjectId,
 } from '../src/lib/db';
@@ -14,7 +14,7 @@ import { freshDbName } from './render';
 
 describe('IndexedDB storage', () => {
   it('seeds Harbor API on first open and makes it active', async () => {
-    const db = await openThroughlineDB(freshDbName());
+    const db = await openKeelsonDB(freshDbName());
     const id = await ensureSeeded(db);
     expect(id).toBe('prj_harbor');
     expect(await getActiveProjectId(db)).toBe('prj_harbor');
@@ -22,7 +22,7 @@ describe('IndexedDB storage', () => {
   });
 
   it('does not reseed once projects exist, and falls back when the active one is gone', async () => {
-    const db = await openThroughlineDB(freshDbName());
+    const db = await openKeelsonDB(freshDbName());
     const other = emptyProject('Other');
     await putProject(db, other);
     await setActiveProjectId(db, 'prj_missing');
@@ -32,17 +32,17 @@ describe('IndexedDB storage', () => {
 
   it('persists writes across connections (a reload keeps accepted cards)', async () => {
     const name = freshDbName();
-    const db1 = await openThroughlineDB(name);
+    const db1 = await openKeelsonDB(name);
     await ensureSeeded(db1);
     await new Memory(new IndexedDbAdapter(db1, 'prj_harbor')).accept('human', 'dec_redis_rl');
     db1.close();
-    const db2 = await openThroughlineDB(name);
+    const db2 = await openKeelsonDB(name);
     const d = (await new IndexedDbAdapter(db2, 'prj_harbor').read()).decisions.find((x) => x.id === 'dec_redis_rl');
     expect(d?.status).toBe('accepted');
   });
 
   it('rolls back a failed transaction', async () => {
-    const db = await openThroughlineDB(freshDbName());
+    const db = await openKeelsonDB(freshDbName());
     await ensureSeeded(db);
     const adapter = new IndexedDbAdapter(db, 'prj_harbor');
     await expect(
@@ -55,7 +55,7 @@ describe('IndexedDB storage', () => {
   });
 
   it('refuses to store data that breaks the schema', async () => {
-    const db = await openThroughlineDB(freshDbName());
+    const db = await openKeelsonDB(freshDbName());
     await ensureSeeded(db);
     const adapter = new IndexedDbAdapter(db, 'prj_harbor');
     const err = await adapter
@@ -63,15 +63,15 @@ describe('IndexedDB storage', () => {
         d.project.name = '';
       })
       .catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(ThroughlineError);
+    expect(err).toBeInstanceOf(KeelsonError);
     expect((await adapter.read()).project.name).toBe('Harbor API');
   });
 
   it('reports a missing project as NOT_FOUND', async () => {
-    const db = await openThroughlineDB(freshDbName());
+    const db = await openKeelsonDB(freshDbName());
     const err = await new IndexedDbAdapter(db, 'prj_nope').read().catch((e: unknown) => e);
-    expect((err as ThroughlineError).code).toBe('NOT_FOUND');
+    expect((err as KeelsonError).code).toBe('NOT_FOUND');
     const err2 = await new IndexedDbAdapter(db, 'prj_nope').transact((d) => d).catch((e: unknown) => e);
-    expect((err2 as ThroughlineError).code).toBe('NOT_FOUND');
+    expect((err2 as KeelsonError).code).toBe('NOT_FOUND');
   });
 });

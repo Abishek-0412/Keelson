@@ -43,7 +43,7 @@ describe('hosted demo (browser storage, served like static hosting)', () => {
   it('guide page: renders under the CSP, tracks the section in view, and fits a phone', async () => {
     const { page, errors, close } = await newPage();
     await page.goto(`${origin}/guide`);
-    await page.getByRole('heading', { level: 1, name: 'How to run Throughline' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'How to run Keelson' }).waitFor();
     const toc = page.getByRole('navigation', { name: 'On this page' });
     await toc.getByRole('link', { name: 'Troubleshooting' }).click();
     await expect.poll(() => toc.getByRole('link', { name: 'Troubleshooting' }).getAttribute('aria-current')).toBe('true');
@@ -109,11 +109,11 @@ describe('hosted demo (browser storage, served like static hosting)', () => {
   });
 });
 
-describe('throughline ui (local memory file)', () => {
+describe('keelson ui (local memory file)', () => {
   let ui: UiServer;
   let repo: string;
   beforeAll(async () => {
-    repo = await mkdtemp(join(tmpdir(), 'throughline-e2e-'));
+    repo = await mkdtemp(join(tmpdir(), 'keelson-e2e-'));
     const project = openProject(repo);
     await project.memory.remember('agent', { title: 'Use Fastify for HTTP', body: 'Lower overhead.' });
     ui = await startUiServer({ adapter: project.adapter, webDir: WEB_DIST, port: 0 });
@@ -158,7 +158,7 @@ describe('review board MCP App (in a host iframe)', () => {
     await Promise.all([server.connect(a), client.connect(b)]);
     const tool = (await client.listTools()).tools.find((t) => t.name === 'open_board');
     const uri = (tool?._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri ?? '';
-    expect(uri).toBe('ui://throughline/board');
+    expect(uri).toBe('ui://keelson/board');
     const html = (await client.readResource({ uri })).contents[0] as { text: string };
     const opened = await client.callTool({ name: 'open_board', arguments: {} });
 
@@ -217,8 +217,8 @@ describe('MCP servers page (one list synced to every agent)', () => {
   let ui: UiServer;
   let user: string;
   beforeAll(async () => {
-    user = await mkdtemp(join(tmpdir(), 'throughline-e2e-home-'));
-    const dir = join(user, '.throughline');
+    user = await mkdtemp(join(tmpdir(), 'keelson-e2e-home-'));
+    const dir = join(user, '.keelson');
     await mkdir(dir);
     await mkdir(join(user, '.codex'));
     await writeFile(join(user, '.claude.json'), JSON.stringify({ mcpServers: { github: { command: 'gh-mcp' } } }));
@@ -245,12 +245,12 @@ describe('MCP servers page (one list synced to every agent)', () => {
       linear: { transport: 'http', url: 'https://mcp.linear.app/mcp', description: 'Issues and projects', agents: ['claude', 'cursor'] },
     };
     await writeFile(join(dir, 'servers.json'), JSON.stringify({ version: 1, servers }), { mode: 0o600 });
-    const project = openProject(await mkdtemp(join(tmpdir(), 'throughline-e2e-')));
+    const project = openProject(await mkdtemp(join(tmpdir(), 'keelson-e2e-')));
     ui = await startUiServer({
       adapter: project.adapter,
       webDir: WEB_DIST,
       port: 0,
-      servers: { home: { dir, userHome: user }, launcher: { command: '/usr/bin/node', args: ['/opt/throughline/cli.js'] }, env: {} },
+      servers: { home: { dir, userHome: user }, launcher: { command: '/usr/bin/node', args: ['/opt/keelson/cli.js'] }, env: {} },
     });
   });
   afterAll(async () => {

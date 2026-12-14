@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { RESOURCE_MIME_TYPE, getUiCapability, registerAppResource, registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { type Memory, RECALL_PREFACE, ThroughlineError, formatDecisionListForAgent } from '@throughline/core';
+import { type Memory, RECALL_PREFACE, KeelsonError, formatDecisionListForAgent } from '@keelson/core';
 import { z } from 'zod';
 
 /*
@@ -16,7 +16,7 @@ import { z } from 'zod';
  * and every review is recorded in the decision's history. See docs/security.md.
  */
 
-export const BOARD_URI = 'ui://throughline/board';
+export const BOARD_URI = 'ui://keelson/board';
 export const BOARD_MAX = 50;
 
 /** The built single-file view; packed next to dist/ (dist/app/board.html). */
@@ -48,7 +48,7 @@ async function board(memory: Memory): Promise<CallToolResult> {
 }
 
 export function registerBoardResource(server: McpServer, loadHtml: () => Promise<string> = loadBoardHtml): void {
-  registerAppResource(server, 'Throughline review board', BOARD_URI, { description: 'Accept or reject proposed decisions' }, async () => ({
+  registerAppResource(server, 'Keelson review board', BOARD_URI, { description: 'Accept or reject proposed decisions' }, async () => ({
     contents: [{ uri: BOARD_URI, mimeType: RESOURCE_MIME_TYPE, text: await loadHtml() }],
   }));
 }
@@ -82,7 +82,7 @@ export function registerBoardTools(server: McpServer, memory: Memory): void {
         else await memory.reject('human', { id, reason: 'Rejected from the review board' });
         return await board(memory);
       } catch (e) {
-        if (e instanceof ThroughlineError) return { isError: true, content: [{ type: 'text', text: `${e.code}: ${e.message}` }] };
+        if (e instanceof KeelsonError) return { isError: true, content: [{ type: 'text', text: `${e.code}: ${e.message}` }] };
         throw e;
       }
     },

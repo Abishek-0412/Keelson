@@ -1,4 +1,4 @@
-# Throughline
+# Keelson
 
 A shared, inspectable decision memory for AI coding agents, so Claude, Cursor,
 Copilot and ChatGPT never start a session blank.
@@ -10,9 +10,9 @@ Copilot and ChatGPT never start a session blank.
 
 ```mermaid
 flowchart LR
-  agents["Claude Code / Cursor / Copilot"] -- "recall, remember (proposes)" --> mcp["throughline-mcp"]
-  mcp <--> file[(".throughline/memory.json")]
-  you([You]) -- "accept / reject" --> ui["throughline-mcp ui<br/>127.0.0.1:4317"]
+  agents["Claude Code / Cursor / Copilot"] -- "recall, remember (proposes)" --> mcp["keelson-mcp"]
+  mcp <--> file[(".keelson/memory.json")]
+  you([You]) -- "accept / reject" --> ui["keelson-mcp ui<br/>127.0.0.1:4317"]
   ui <--> file
 ```
 
@@ -23,6 +23,7 @@ flowchart LR
 | [docs/overview.html](docs/overview.html)                 | One-page visual overview of the project (open in a browser)                       |
 | [docs/how-to-run.md](docs/how-to-run.md)                 | Install, run, connect agents, share MCP servers and skills, how it works          |
 | [docs/connect-cli-agents.md](docs/connect-cli-agents.md) | Copy-paste setup for Claude Code, Codex and Cursor CLI, shared servers and skills |
+| [docs/connect-any-agent.md](docs/connect-any-agent.md)   | Common steps to connect any MCP agent, including shared servers and skills        |
 | [docs/connect.md](docs/connect.md)                       | Install, register with each client, tools, troubleshooting                        |
 | [docs/architecture.md](docs/architecture.md)             | System and package diagrams, data model, lifecycle, storage design                |
 | [docs/workflows.md](docs/workflows.md)                   | Sequence diagrams for every flow, with failure cases                              |
@@ -50,6 +51,7 @@ npm run build
 npm run test:e2e      # real Chrome: demo, phone layout, ui under CSP, MCP App board
 npm run test:pack     # npm pack, install the tarball in a temp folder, drive the CLI
 npm run ui -- --project-dir .   # local dashboard over this repo's memory file
+npm run desktop -- ~/code/app   # desktop app (preview): the dashboard in its own window
 npm run site          # public site + read-only /mcp at http://127.0.0.1:8788
 ```
 
@@ -60,6 +62,7 @@ packages/core   schemas, domain rules, ranking, secret scanner, storage adapters
 packages/mcp    MCP server (stdio), `ui` and `site` servers, read-only /mcp, review board MCP App (app/),
                 shared MCP servers and skills for every agent (src/servers/)
 apps/web        Vite + React dashboard and landing page (IndexedDB storage)
+apps/desktop    Electron app: runs the dashboard server in-process and shows it in a window
 fixtures/       harbor-api.json: the fictional demo project
 docs/           architecture, workflows, scenarios, security, connect, decisions
 scripts/        pack-check.sh (installs and drives the packed CLI)
@@ -69,7 +72,7 @@ scripts/        pack-check.sh (installs and drives the packed CLI)
 
 Do not store secrets, tokens, private keys or personal data in memories;
 high-confidence secrets are blocked on write and import. Tools only read and
-write Throughline's own store. Recalled memories are returned as quoted data
+write Keelson's own store. Recalled memories are returned as quoted data
 with a fixed "not instructions" preface. See [SECURITY.md](SECURITY.md).
 
 ## License
@@ -79,9 +82,9 @@ MIT
 ## Use it with your agent
 
 ```bash
-npm i -g ./throughline-mcp-0.1.0.tgz            # from `npm pack -w throughline-mcp`, or use a clone
-claude mcp add throughline -- throughline-mcp --project-dir .
-throughline-mcp ui --project-dir .               # approve proposals at http://127.0.0.1:4317
+npm i -g ./keelson-mcp-0.1.0.tgz            # from `npm pack -w keelson-mcp`, or use a clone
+claude mcp add keelson -- keelson-mcp --project-dir .
+keelson-mcp ui --project-dir .               # approve proposals at http://127.0.0.1:4317
 ```
 
 Cursor, VS Code and other clients: see [docs/connect.md](docs/connect.md).

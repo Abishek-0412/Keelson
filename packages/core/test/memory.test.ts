@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { LIMITS, RECALL_PREFACE, ThroughlineError, formatRecallForAgent } from '../src/index.js';
+import { LIMITS, RECALL_PREFACE, KeelsonError, formatRecallForAgent } from '../src/index.js';
 import { FAKE, emptyMemory, seededMemory } from './helpers.js';
 
-async function expectCode(p: Promise<unknown>, code: ThroughlineError['code']) {
+async function expectCode(p: Promise<unknown>, code: KeelsonError['code']) {
   const err = await p.then(
     () => null,
     (e: unknown) => e,
   );
-  expect(err).toBeInstanceOf(ThroughlineError);
-  expect((err as ThroughlineError).code).toBe(code);
-  return err as ThroughlineError;
+  expect(err).toBeInstanceOf(KeelsonError);
+  expect((err as KeelsonError).code).toBe(code);
+  return err as KeelsonError;
 }
 
 describe('approval gate', () => {

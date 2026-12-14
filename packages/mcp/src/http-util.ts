@@ -2,9 +2,9 @@ import { readFile, stat } from 'node:fs/promises';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, sep } from 'node:path';
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 
-/** Small Node HTTP helpers shared by `throughline ui` and the local site server. */
+/** Small Node HTTP helpers shared by `keelson ui` and the local site server. */
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -27,12 +27,12 @@ export function sendJson(res: ServerResponse, status: number, body: unknown, hea
 
 /** Reads the whole body, failing with LIMIT as soon as it passes `max` bytes. */
 export async function readBody(req: IncomingMessage, max: number): Promise<string> {
-  if (Number(req.headers['content-length'] ?? 0) > max) throw new ThroughlineError('LIMIT', 'Request body is too large');
+  if (Number(req.headers['content-length'] ?? 0) > max) throw new KeelsonError('LIMIT', 'Request body is too large');
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > max) throw new ThroughlineError('LIMIT', 'Request body is too large');
+    if (size > max) throw new KeelsonError('LIMIT', 'Request body is too large');
     chunks.push(chunk as Buffer);
   }
   return Buffer.concat(chunks).toString('utf8');
@@ -97,7 +97,7 @@ export async function serveStatic(req: IncomingMessage, res: ServerResponse, pat
   res.end(req.method === 'HEAD' ? undefined : site.page);
 }
 
-/** Maps a ThroughlineError to an HTTP status. */
-export function statusFor(e: ThroughlineError): number {
+/** Maps a KeelsonError to an HTTP status. */
+export function statusFor(e: KeelsonError): number {
   return e.code === 'NOT_FOUND' ? 404 : e.code === 'LIMIT' ? 413 : e.code === 'STORAGE' ? 500 : 400;
 }

@@ -21,19 +21,19 @@ afterEach(async () => {
 });
 
 async function temp() {
-  const d = await mkdtemp(join(tmpdir(), 'throughline-servers-'));
+  const d = await mkdtemp(join(tmpdir(), 'keelson-servers-'));
   dirs.push(d);
   return d;
 }
 
-/** A real `throughline ui` with the Servers API over a temp home where only Claude Code is installed. */
+/** A real `keelson ui` with the Servers API over a temp home where only Claude Code is installed. */
 async function renderServers() {
   const user = await temp();
   const web = await temp();
   await writeFile(join(web, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
   const claudeFile = join(user, '.claude.json');
   await writeFile(claudeFile, JSON.stringify({ theme: 'dark', mcpServers: {} }));
-  const home = { dir: join(user, '.throughline'), userHome: user };
+  const home = { dir: join(user, '.keelson'), userHome: user };
   ui = await startUiServer({
     adapter: openProject(await temp()).adapter,
     webDir: web,

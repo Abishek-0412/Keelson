@@ -1,4 +1,4 @@
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 import { AGENTS, type AgentDef, type Entry } from './agents.js';
 import {
   AGENT_IDS,
@@ -15,10 +15,12 @@ import {
   writeAtomic,
 } from './config.js';
 
-/** How agents start `throughline-mcp run <name>`: e.g. node + the absolute path of cli.js. */
+/** How agents start `keelson-mcp run <name>`: e.g. node + the absolute path of cli.js. */
 export interface Launcher {
   command: string;
   args: string[];
+  /** Extra environment, e.g. ELECTRON_RUN_AS_NODE=1 when the desktop app's own binary runs the CLI. */
+  env?: Record<string, string>;
 }
 
 export interface SyncContext {
@@ -81,7 +83,8 @@ async function loadState(ctx: SyncContext): Promise<SyncState> {
 
 export function entryFor(name: string, spec: ServerSpec, launcher: Launcher): Entry {
   if (!needsLauncher(spec) && spec.transport === 'http') return { kind: 'http', url: spec.url };
-  return { kind: 'stdio', command: launcher.command, args: [...launcher.args, 'run', name] };
+  const entry: Entry = { kind: 'stdio', command: launcher.command, args: [...launcher.args, 'run', name] };
+  return launcher.env && Object.keys(launcher.env).length ? { ...entry, env: launcher.env } : entry;
 }
 
 function desiredFor(agent: AgentDef, config: ServersConfig, launcher: Launcher): Map<string, Entry> {
@@ -114,7 +117,7 @@ async function planAgent(ctx: SyncContext, agent: AgentDef, config: ServersConfi
     text = await readText(file, 32 * 1024 * 1024);
     existing = agent.entries(text);
   } catch (e) {
-    const message = e instanceof ThroughlineError ? e.message : `Cannot read ${file}`;
+    const message = e instanceof KeelsonError ? e.message : `Cannot read ${file}`;
     return { plan: { ...base, status: 'unreadable', message, version: versionOfText(null) }, text: null, ...none };
   }
 
@@ -166,7 +169,7 @@ export const pendingChanges = (p: AgentPlan) =>
  * Writes the planned changes for the chosen agents. `versions` are the file
  * versions from the plan the user reviewed: if a file (or servers.json)
  * changed since, nothing is written and a ConflictError asks for a new preview.
- * The previous file is kept as `<file>.throughline.bak`.
+ * The previous file is kept as `<file>.keelson.bak`.
  */
 export async function applySync(
   ctx: SyncContext,
@@ -179,7 +182,7 @@ export async function applySync(
   const planned = await Promise.all(chosen.map((a) => planAgent(ctx, a, config, state)));
 
   for (const p of planned) {
-    if (p.plan.status !== 'ready') throw new ThroughlineError('VALIDATION', `${p.plan.label}: ${p.plan.message ?? 'not installed'}`);
+    if (p.plan.status !== 'ready') throw new KeelsonError('VALIDATION', `${p.plan.label}: ${p.plan.message ?? 'not installed'}`);
     if (p.plan.version !== request.versions[p.plan.id]) throw new ConflictError(`${p.plan.label} config changed since the preview`);
   }
 
@@ -191,7 +194,7 @@ export async function applySync(
     if (written > 0) {
       const next = agent.write(p.text, p.desired, p.drop);
       if (p.text !== null) {
-        backup = `${p.plan.file}.throughline.bak`;
+        backup = `${p.plan.file}.keelson.bak`;
         await writeAtomic(backup, p.text);
       }
       await writeAtomic(p.plan.file, next);

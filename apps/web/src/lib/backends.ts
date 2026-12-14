@@ -1,4 +1,4 @@
-import { type ProjectData, type StorageAdapter, ThroughlineError } from '@throughline/core';
+import { type ProjectData, type StorageAdapter, KeelsonError } from '@keelson/core';
 import {
   type DB,
   IndexedDbAdapter,
@@ -11,7 +11,7 @@ import {
 } from './db';
 import type { HttpAdapter } from './local';
 
-/** Where projects live: IndexedDB in the browser, or one memory file behind `throughline ui`. */
+/** Where projects live: IndexedDB in the browser, or one memory file behind `keelson ui`. */
 export interface Backend {
   mode: 'browser' | 'local';
   start(): Promise<string>;
@@ -34,7 +34,7 @@ export function browserBackend(db: DB): Backend {
   };
 }
 
-const LOCAL_ONLY = 'The local dashboard works on one memory file; open another repo with its own `throughline ui`.';
+const LOCAL_ONLY = 'The local dashboard works on one memory file; open another repo with its own `keelson ui`.';
 
 export function localBackend(http: HttpAdapter): Backend {
   let current: ProjectSummary | null = null;
@@ -49,13 +49,13 @@ export function localBackend(http: HttpAdapter): Backend {
     list: async () => (current ? [current] : [await summary()]),
     adapter: () => http,
     setActive: async (id) => {
-      if (id !== current?.id) throw new ThroughlineError('NOT_FOUND', LOCAL_ONLY);
+      if (id !== current?.id) throw new KeelsonError('NOT_FOUND', LOCAL_ONLY);
     },
     put: async () => {
-      throw new ThroughlineError('STATUS_FORBIDDEN', LOCAL_ONLY);
+      throw new KeelsonError('STATUS_FORBIDDEN', LOCAL_ONLY);
     },
     remove: async () => {
-      throw new ThroughlineError('STATUS_FORBIDDEN', LOCAL_ONLY);
+      throw new KeelsonError('STATUS_FORBIDDEN', LOCAL_ONLY);
     },
   };
 }

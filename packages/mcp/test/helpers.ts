@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { InMemoryAdapter, Memory, type StorageAdapter } from '@throughline/core';
+import { InMemoryAdapter, Memory, type StorageAdapter } from '@keelson/core';
 import { afterEach } from 'vitest';
 import { createServer } from '../src/server.js';
 import { NOW, seedData } from '../../core/test/helpers.js';
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 export async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'throughline-mcp-'));
+  const dir = await mkdtemp(join(tmpdir(), 'keelson-mcp-'));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }

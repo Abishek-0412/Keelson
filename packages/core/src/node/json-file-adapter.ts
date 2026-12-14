@@ -2,11 +2,11 @@ import { constants as fsc } from 'node:fs';
 import { chmod, copyFile, mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { StorageAdapter } from '../adapter.js';
-import { ThroughlineError } from '../errors.js';
+import { KeelsonError } from '../errors.js';
 import { type ProjectData, ProjectData as ProjectDataSchema, SCHEMA_VERSION } from '../schemas.js';
 
 export interface JsonFileAdapterOptions {
-  /** Path to memory.json, e.g. `<repo>/.throughline/memory.json`. */
+  /** Path to memory.json, e.g. `<repo>/.keelson/memory.json`. */
   file: string;
   /** Called to build the first version of the file when it does not exist yet. */
   init: () => ProjectData;
@@ -50,7 +50,7 @@ export class JsonFileAdapter implements StorageAdapter {
       const data = (await this.load()) ?? this.init();
       const result = mutate(data);
       const checked = ProjectDataSchema.safeParse(data);
-      if (!checked.success) throw new ThroughlineError('STORAGE', 'Refusing to write an invalid memory file');
+      if (!checked.success) throw new KeelsonError('STORAGE', 'Refusing to write an invalid memory file');
       await this.writeAtomic(JSON.stringify(checked.data, null, 2));
       return result;
     } finally {
@@ -73,13 +73,13 @@ export class JsonFileAdapter implements StorageAdapter {
       raw = await readFile(this.file, 'utf8');
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
-      throw new ThroughlineError('STORAGE', 'Could not read the memory file');
+      throw new KeelsonError('STORAGE', 'Could not read the memory file');
     }
     let json: unknown;
     try {
       json = JSON.parse(raw);
     } catch {
-      throw new ThroughlineError('STORAGE', 'The memory file is not valid JSON');
+      throw new KeelsonError('STORAGE', 'The memory file is not valid JSON');
     }
     return parseStored(json);
   }
@@ -119,7 +119,7 @@ export class JsonFileAdapter implements StorageAdapter {
       } catch {
         continue; // lock vanished between open and stat
       }
-      if (Date.now() > deadline) throw new ThroughlineError('STORAGE', 'The memory file is locked by another process');
+      if (Date.now() > deadline) throw new KeelsonError('STORAGE', 'The memory file is locked by another process');
       await sleep(25);
     }
   }
@@ -128,12 +128,12 @@ export class JsonFileAdapter implements StorageAdapter {
 /** Validates a stored file and runs migrations. Version 1 is the only version so far. */
 export function parseStored(json: unknown): ProjectData {
   const version = (json as { schemaVersion?: unknown } | null)?.schemaVersion;
-  if (typeof version !== 'number') throw new ThroughlineError('STORAGE', 'The memory file has no schemaVersion');
+  if (typeof version !== 'number') throw new KeelsonError('STORAGE', 'The memory file has no schemaVersion');
   if (version > SCHEMA_VERSION) {
-    throw new ThroughlineError('STORAGE', 'The memory file was written by a newer Throughline; upgrade to read it');
+    throw new KeelsonError('STORAGE', 'The memory file was written by a newer Keelson; upgrade to read it');
   }
   // Future: while (version < SCHEMA_VERSION) json = migrations[version](json)
   const r = ProjectDataSchema.safeParse(json);
-  if (!r.success) throw new ThroughlineError('STORAGE', 'The memory file does not match the expected schema');
+  if (!r.success) throw new KeelsonError('STORAGE', 'The memory file does not match the expected schema');
   return r.data;
 }

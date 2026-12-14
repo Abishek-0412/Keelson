@@ -15,7 +15,7 @@ const fixtures = fileURLToPath(new URL('../../fixtures', import.meta.url));
 function securityHeaders(): Plugin {
   let outDir = '';
   return {
-    name: 'throughline-security-headers',
+    name: 'keelson-security-headers',
     apply: 'build',
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
@@ -30,9 +30,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), securityHeaders()],
   resolve: {
     alias: [
-      { find: /^@throughline\/core$/, replacement: coreSrc },
-      // Tests only: the local-mode tests run the real `throughline ui` server.
-      { find: /^@throughline\/core\/node$/, replacement: coreNodeSrc },
+      { find: /^@keelson\/core$/, replacement: coreSrc },
+      // Tests only: the local-mode tests run the real `keelson ui` server.
+      { find: /^@keelson\/core\/node$/, replacement: coreNodeSrc },
       { find: '@fixtures', replacement: fixtures },
     ],
   },

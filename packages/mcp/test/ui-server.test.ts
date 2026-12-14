@@ -3,8 +3,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
-import type { ProjectData } from '@throughline/core';
-import type { StorageAdapter } from '@throughline/core';
+import type { ProjectData } from '@keelson/core';
+import type { StorageAdapter } from '@keelson/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openProject } from '../src/project.js';
 import { type UiServer, startUiServer, versionOf } from '../src/ui-server.js';
@@ -32,7 +32,7 @@ async function setup() {
   const api = (path: string, init: RequestInit = {}) =>
     fetch(`${base}${path}`, {
       ...init,
-      headers: { 'x-throughline-token': 'test-token', 'content-type': 'application/json', ...init.headers },
+      headers: { 'x-keelson-token': 'test-token', 'content-type': 'application/json', ...init.headers },
     });
   return { project, base, api, projectDir };
 }
@@ -50,13 +50,13 @@ function rawGet(base: string, path: string, host: string): Promise<number> {
   });
 }
 
-describe('throughline ui: page', () => {
+describe('keelson ui: page', () => {
   it('serves the dashboard for client routes with the token and a hash-pinned CSP', async () => {
     const { base } = await setup();
     const res = await fetch(`${base}/p/x/d/dec_1`);
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<meta name="throughline-local" content="test-token">');
+    expect(html).toContain('<meta name="keelson-local" content="test-token">');
     const csp = res.headers.get('content-security-policy') ?? '';
     const hash = createHash('sha256').update(THEME_SCRIPT).digest('base64');
     expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
@@ -89,11 +89,11 @@ describe('throughline ui: page', () => {
   });
 });
 
-describe('throughline ui: API', () => {
+describe('keelson ui: API', () => {
   it('needs the token', async () => {
     const { base } = await setup();
     expect((await fetch(`${base}/api/project`)).status).toBe(403);
-    expect((await fetch(`${base}/api/project`, { headers: { 'x-throughline-token': 'wrong-token' } })).status).toBe(403);
+    expect((await fetch(`${base}/api/project`, { headers: { 'x-keelson-token': 'wrong-token' } })).status).toBe(403);
   });
 
   it('reads the project with a version and writes it back with optimistic locking', async () => {
@@ -147,7 +147,7 @@ describe('throughline ui: API', () => {
   });
 });
 
-describe('throughline ui: failures', () => {
+describe('keelson ui: failures', () => {
   it('answers 500 without details and logs only a redacted message', async () => {
     const webDir = await tempDir();
     await writeFile(join(webDir, 'index.html'), INDEX);
@@ -157,12 +157,12 @@ describe('throughline ui: failures', () => {
     };
     const log = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     ui = await startUiServer({ adapter: broken, webDir, port: 0, token: 't' });
-    const res = await fetch(`${new URL(ui.url).origin}/api/project`, { headers: { 'x-throughline-token': 't' } });
+    const res = await fetch(`${new URL(ui.url).origin}/api/project`, { headers: { 'x-keelson-token': 't' } });
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ code: 'STORAGE', message: 'Unexpected error' });
     const logged = log.mock.calls.map((c) => String(c[0])).join('');
     log.mockRestore();
-    expect(logged).toContain('[throughline] ui:');
+    expect(logged).toContain('[keelson] ui:');
     expect(logged).not.toContain(FAKE.awsKey);
   });
 });

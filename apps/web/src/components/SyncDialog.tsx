@@ -26,8 +26,8 @@ const SERVER_WORDING: SyncWording = {
   ),
   footer: (
     <>
-      Only Throughline's own entries change; your other settings and servers stay as they are. The previous file is kept next to it as{' '}
-      <code>.throughline.bak</code>. Restart an agent to load its new servers.
+      Only Keelson's own entries change; your other settings and servers stay as they are. The previous file is kept next to it as{' '}
+      <code>.keelson.bak</code>. Restart an agent to load its new servers.
     </>
   ),
 };

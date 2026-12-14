@@ -30,7 +30,7 @@ function headerCells(table: HastNode | undefined): string[] {
 }
 
 /**
- * Markdown for Throughline's own docs (shipped with the build, not user
+ * Markdown for Keelson's own docs (shipped with the build, not user
  * input). It keeps the same safety settings as decision bodies (no raw HTML,
  * no images) and adds what a guide needs: anchors on `###` headings, a copy
  * button on code blocks, and keyboard-scrollable tables.

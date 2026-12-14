@@ -1,6 +1,6 @@
 # Use cases and scenarios
 
-What Throughline does for each kind of user, and how it behaves in normal,
+What Keelson does for each kind of user, and how it behaves in normal,
 edge and attack cases. Every scenario names the test file that checks it, so
 the doc and the code can't quietly drift apart. Run all of them with
 `npm test`, `npm run test:e2e` and `npm run test:pack`.
@@ -12,7 +12,7 @@ the doc and the code can't quietly drift apart. Run all of them with
 | Developer (human) | Agents that follow the team's decisions, without re-explaining | everything: accept, reject, edit, pin, forget, restore, import   |
 | Coding agent      | Context before it writes code; somewhere to record a choice    | read tools; `remember`, `supersede`, `forget` (all only propose) |
 | MCP App host      | Let the person review inside the chat                          | render the board; forward the board's own tool calls             |
-| Visitor           | See what Throughline does before installing                    | demo in their own browser; read-only `/mcp` over sample data     |
+| Visitor           | See what Keelson does before installing                        | demo in their own browser; read-only `/mcp` over sample data     |
 
 ## Use cases
 
@@ -23,7 +23,7 @@ flowchart LR
   host([MCP App host])
   visitor([Visitor])
 
-  subgraph Throughline
+  subgraph Keelson
     UC1(Recall decisions before coding)
     UC2(Propose a decision)
     UC3(Review proposals)
@@ -94,7 +94,7 @@ result. Test files are relative to the repository root.
 | S6  | Markup in a decision renders as text on the dashboard, the search page and the board app                | `apps/web/test/xss.test.tsx`, `e2e/smoke.e2e.ts`                                                          |
 | S7  | Unexpected errors return a generic message; logs are redacted                                           | `packages/mcp/test/tools.test.ts`, `packages/mcp/test/ui-server.test.ts`, `packages/mcp/test/log.test.ts` |
 
-### Local dashboard (`throughline-mcp ui`)
+### Local dashboard (`keelson-mcp ui`)
 
 | #   | Scenario                                                                                                | Test                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

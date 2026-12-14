@@ -1,10 +1,10 @@
 # Connect Claude Code, Codex and Cursor CLI
 
-Copy-paste steps for connecting the three agent CLIs to Throughline on one
+Copy-paste steps for connecting the three agent CLIs to Keelson on one
 computer. Every path comes from one settings file, `connect.env`, so the
 commands below work unchanged.
 
-Each step is safe to run again: it replaces only Throughline's own entry and
+Each step is safe to run again: it replaces only Keelson's own entry and
 leaves your other settings and servers alone.
 
 | Step | What it does                                         | Once per   |
@@ -24,16 +24,16 @@ codex --version
 agent --version            # Cursor CLI (also installed as cursor-agent)
 ```
 
-Throughline must be built once (and again after you change its code):
+Keelson must be built once (and again after you change its code):
 
 ```bash
-cd ~/Projects/throughline && npm ci && npm run build
+cd ~/Projects/keelson && npm ci && npm run build
 ```
 
 ## 1. Create your settings file
 
 ```bash
-cd ~/Projects/throughline
+cd ~/Projects/keelson
 cp -n connect.env.example connect.env
 ${EDITOR:-nano} connect.env
 ```
@@ -41,18 +41,18 @@ ${EDITOR:-nano} connect.env
 Set `PROJECT_DIR` to your repository and `PROJECT_NAME` to a short name for
 it. `connect.env` is git-ignored. It holds paths only; never put secrets in it.
 
-| Setting           | Example                      | Meaning                                  |
-| ----------------- | ---------------------------- | ---------------------------------------- |
-| `THROUGHLINE_DIR` | `$HOME/Projects/throughline` | Where Throughline is cloned and built    |
-| `PROJECT_DIR`     | `$HOME/Projects/myapp`       | The repository whose memory agents share |
-| `PROJECT_NAME`    | `myapp`                      | Codex server name: `throughline-myapp`   |
-| `NODE_BIN`        | `$(command -v node)`         | Absolute path of Node                    |
-| `UI_PORT`         | `4317`                       | Dashboard port                           |
+| Setting        | Example                  | Meaning                                  |
+| -------------- | ------------------------ | ---------------------------------------- |
+| `KEELSON_DIR`  | `$HOME/Projects/keelson` | Where Keelson is cloned and built        |
+| `PROJECT_DIR`  | `$HOME/Projects/myapp`   | The repository whose memory agents share |
+| `PROJECT_NAME` | `myapp`                  | Codex server name: `keelson-myapp`       |
+| `NODE_BIN`     | `$(command -v node)`     | Absolute path of Node                    |
+| `UI_PORT`      | `4317`                   | Dashboard port                           |
 
 ## 2. Load the settings (every new terminal)
 
 ```bash
-cd ~/Projects/throughline
+cd ~/Projects/keelson
 set -a; . ./connect.env; set +a
 for p in "$NODE_BIN" "$TL_CLI" "$PROJECT_DIR"; do [ -e "$p" ] && echo "ok       $p" || echo "MISSING  $p"; done
 ```
@@ -66,9 +66,9 @@ Adds the server for this repository only (Claude Code's `local` scope).
 
 ```bash
 cd "$PROJECT_DIR"
-claude mcp remove throughline -s local >/dev/null 2>&1 || true
-claude mcp add throughline -s local -- "$NODE_BIN" "$TL_CLI" --project-dir "$PROJECT_DIR"
-claude mcp get throughline
+claude mcp remove keelson -s local >/dev/null 2>&1 || true
+claude mcp add keelson -s local -- "$NODE_BIN" "$TL_CLI" --project-dir "$PROJECT_DIR"
+claude mcp get keelson
 ```
 
 ## 4. Codex
@@ -76,14 +76,14 @@ claude mcp get throughline
 Codex keeps one global config, so the server name includes the repository.
 
 ```bash
-codex mcp remove "throughline-$PROJECT_NAME" >/dev/null 2>&1 || true
-codex mcp add "throughline-$PROJECT_NAME" -- "$NODE_BIN" "$TL_CLI" --project-dir "$PROJECT_DIR"
-codex mcp get "throughline-$PROJECT_NAME"
+codex mcp remove "keelson-$PROJECT_NAME" >/dev/null 2>&1 || true
+codex mcp add "keelson-$PROJECT_NAME" -- "$NODE_BIN" "$TL_CLI" --project-dir "$PROJECT_DIR"
+codex mcp get "keelson-$PROJECT_NAME"
 ```
 
 ## 5. Cursor CLI
 
-Adds `throughline` to the repository's `.cursor/mcp.json`. The file is
+Adds `keelson` to the repository's `.cursor/mcp.json`. The file is
 merged, not replaced, so other servers in it stay.
 
 ```bash
@@ -92,11 +92,11 @@ mkdir -p "$PROJECT_DIR/.cursor"
 const fs = require("node:fs");
 const [file, node, cli, dir] = process.argv.slice(1);
 const doc = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-doc.mcpServers = { ...doc.mcpServers, throughline: { command: node, args: [cli, "--project-dir", dir] } };
+doc.mcpServers = { ...doc.mcpServers, keelson: { command: node, args: [cli, "--project-dir", dir] } };
 fs.writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
 console.log("updated " + file);
 ' "$PROJECT_DIR/.cursor/mcp.json" "$NODE_BIN" "$TL_CLI" "$PROJECT_DIR"
-cd "$PROJECT_DIR" && agent mcp enable throughline
+cd "$PROJECT_DIR" && agent mcp enable keelson
 ```
 
 `.cursor/mcp.json` now contains absolute paths from your computer. Add it to
@@ -110,11 +110,11 @@ the same two lines to both, once.
 ```bash
 cd "$PROJECT_DIR"
 for f in AGENTS.md CLAUDE.md; do
-  grep -qs "Throughline \`recall\`" "$f" || cat >> "$f" <<'EOF'
+  grep -qs "Keelson \`recall\`" "$f" || cat >> "$f" <<'EOF'
 
-## Shared decision memory (Throughline)
+## Shared decision memory (Keelson)
 
-Before changing code, call the Throughline `recall` tool with the topic you are
+Before changing code, call the Keelson `recall` tool with the topic you are
 working on. When you make a lasting decision, save it with `remember`.
 EOF
   echo "ok $f"
@@ -138,9 +138,9 @@ In a second terminal (load the settings first, step 2):
 
 ```bash
 cd "$PROJECT_DIR"
-claude mcp list | grep throughline
-codex mcp list | grep "throughline-$PROJECT_NAME"
-agent mcp list | grep throughline
+claude mcp list | grep keelson
+codex mcp list | grep "keelson-$PROJECT_NAME"
+agent mcp list | grep keelson
 ```
 
 Then try the whole loop:
@@ -148,7 +148,7 @@ Then try the whole loop:
 1. In Claude Code: _"Remember that we use PostgreSQL 16 for the main database."_
 2. On the dashboard: **Accept** the new proposal.
 3. In Codex or Cursor CLI: _"What did we decide about the database?"_ It should
-   answer from Throughline's `recall`.
+   answer from Keelson's `recall`.
 
 Start a new session of each CLI after connecting; a running session does not
 load new servers.
@@ -161,8 +161,8 @@ for the whole computer, not per repository.
 **Secrets go in their own private file:**
 
 ```bash
-mkdir -p ~/.throughline && touch ~/.throughline/secrets.env && chmod 600 ~/.throughline/secrets.env
-${EDITOR:-nano} ~/.throughline/secrets.env
+mkdir -p ~/.keelson && touch ~/.keelson/secrets.env && chmod 600 ~/.keelson/secrets.env
+${EDITOR:-nano} ~/.keelson/secrets.env
 ```
 
 ```text
@@ -176,7 +176,7 @@ Use this file rather than `export` in your shell: Codex may start servers with
 only a few environment variables, and this file works for all three CLIs.
 
 **Add the servers** on the dashboard's **MCP servers** page (step 7), or
-in `~/.throughline/servers.json` (format in `docs/how-to-run.md`).
+in `~/.keelson/servers.json` (format in `docs/how-to-run.md`).
 
 **Write them into all three CLIs:**
 
@@ -216,14 +216,14 @@ dashboard's **Skills** page does the same. Start a new session to load them.
 ## 11. Keep only recent memory (optional)
 
 To delete decisions nobody has changed or recalled for 10 days, add the
-setting to the `throughline` entry in `~/.throughline/servers.json` and
+setting to the `keelson` entry in `~/.keelson/servers.json` and
 restart the CLIs:
 
 ```json
-"env": { "THROUGHLINE_RETENTION_DAYS": "10" }
+"env": { "KEELSON_RETENTION_DAYS": "10" }
 ```
 
-If you connected Throughline per project (steps 3–5), add
+If you connected Keelson per project (steps 3–5), add
 `--retention-days 10` to those commands instead. Deleting is permanent;
 pinned decisions are always kept.
 
@@ -231,16 +231,16 @@ pinned decisions are always kept.
 
 ```bash
 cd "$PROJECT_DIR"
-claude mcp remove throughline -s local
-codex mcp remove "throughline-$PROJECT_NAME"
+claude mcp remove keelson -s local
+codex mcp remove "keelson-$PROJECT_NAME"
 "$NODE_BIN" -e '
 const fs = require("node:fs"); const file = process.argv[1];
-const doc = JSON.parse(fs.readFileSync(file, "utf8")); delete doc.mcpServers?.throughline;
+const doc = JSON.parse(fs.readFileSync(file, "utf8")); delete doc.mcpServers?.keelson;
 fs.writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
 ' "$PROJECT_DIR/.cursor/mcp.json"
 ```
 
-Your decisions stay in `$PROJECT_DIR/.throughline/memory.json`. To take the
+Your decisions stay in `$PROJECT_DIR/.keelson/memory.json`. To take the
 shared servers out of every agent, turn them off or remove them on the
 **MCP servers** page and sync again. To take the shared skills out, run
 `"$NODE_BIN" "$TL_CLI" skills remove <dir>` and then `skills --yes`; only
@@ -248,14 +248,14 @@ the links are removed, never the skill files.
 
 ## Troubleshooting
 
-| Problem                                       | Fix                                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `MISSING .../dist/cli.js` in step 2           | Run `npm run build` in the Throughline folder                                      |
-| The CLI lists the server but it fails         | Run the command from `claude mcp get throughline` by hand; it should wait silently |
-| Cursor shows the server as not approved       | `cd "$PROJECT_DIR" && agent mcp enable throughline`                                |
-| Codex or Cursor don't follow the instructions | Check `AGENTS.md` is in the repository root and start a new session                |
-| Agents see different decisions                | Every entry must use the same `--project-dir`; reload `connect.env` and rerun 3–5  |
-| `Server "x" needs NAME`                       | Add `NAME=value` to `~/.throughline/secrets.env`                                   |
-| Paths broke after moving folders or Node      | Edit `connect.env`, reload it, rerun steps 3–5 and `sync --yes`                    |
-| A skill is not shared                         | Its folder needs a `SKILL.md`; `skills` prints the reason                          |
-| Skills broke after moving the skills folder   | `skills remove <old>`, `skills add <new>`, then `skills --yes`                     |
+| Problem                                       | Fix                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `MISSING .../dist/cli.js` in step 2           | Run `npm run build` in the Keelson folder                                         |
+| The CLI lists the server but it fails         | Run the command from `claude mcp get keelson` by hand; it should wait silently    |
+| Cursor shows the server as not approved       | `cd "$PROJECT_DIR" && agent mcp enable keelson`                                   |
+| Codex or Cursor don't follow the instructions | Check `AGENTS.md` is in the repository root and start a new session               |
+| Agents see different decisions                | Every entry must use the same `--project-dir`; reload `connect.env` and rerun 3–5 |
+| `Server "x" needs NAME`                       | Add `NAME=value` to `~/.keelson/secrets.env`                                      |
+| Paths broke after moving folders or Node      | Edit `connect.env`, reload it, rerun steps 3–5 and `sync --yes`                   |
+| A skill is not shared                         | Its folder needs a `SKILL.md`; `skills` prints the reason                         |
+| Skills broke after moving the skills folder   | `skills remove <old>`, `skills add <new>`, then `skills --yes`                    |

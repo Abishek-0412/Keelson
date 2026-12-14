@@ -4,13 +4,13 @@ import { cpSync, existsSync, readdirSync, rmSync, rmdirSync } from 'node:fs';
 
 const here = (p) => new URL(p, import.meta.url);
 // npm does not pack a symlinked workspace, so the bundled core is a real copy in this package's node_modules.
-const core = here('../node_modules/@throughline/core');
+const core = here('../node_modules/@keelson/core');
 const targets = [here('../web'), here('../demo'), core];
 
 if (process.argv[2] === 'clean') {
   for (const t of targets) rmSync(t, { recursive: true, force: true });
   // Drop the folders the copy created, but only if nothing else lives in them.
-  for (const dir of [here('../node_modules/@throughline'), here('../node_modules')]) {
+  for (const dir of [here('../node_modules/@keelson'), here('../node_modules')]) {
     if (existsSync(dir) && readdirSync(dir).length === 0) rmdirSync(dir);
   }
 } else {

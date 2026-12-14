@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 import { chmod, mkdir, open, readFile, rename, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ThroughlineError, scanText } from '@throughline/core';
+import { KeelsonError, scanText } from '@keelson/core';
 import { z } from 'zod';
 
 /**
  * One list of MCP servers for every agent on this machine
- * (`~/.throughline/servers.json`). Secrets never live in it: values use
- * `${NAME}` placeholders, filled in by `throughline-mcp run` from the
- * environment or `~/.throughline/secrets.env` when an agent starts a server.
+ * (`~/.keelson/servers.json`). Secrets never live in it: values use
+ * `${NAME}` placeholders, filled in by `keelson-mcp run` from the
+ * environment or `~/.keelson/secrets.env` when an agent starts a server.
  */
 
 export const AGENT_IDS = ['claude', 'codex', 'cursor'] as const;
@@ -84,7 +84,7 @@ export function placeholders(spec: ServerSpec): string[] {
 }
 
 /**
- * Agents reach a server through `throughline-mcp run` when it needs values
+ * Agents reach a server through `keelson-mcp run` when it needs values
  * filled in at start-up; a plain URL (no headers, no placeholders) is written
  * as-is so the agent can run its own sign-in (OAuth).
  */
@@ -109,7 +109,7 @@ function checkSecrets(name: string, spec: ServerSpec): void {
     const scan = scanText(literal);
     const leaks = scan.blocked.length > 0 || scan.warned.length > 0 || URL_CREDENTIALS.test(literal);
     if (leaks || (sensitive && !HAS_PLACEHOLDER.test(value))) {
-      throw new ThroughlineError(
+      throw new KeelsonError(
         'SECRET_BLOCKED',
         `${name}: ${field} looks like a secret. Write a placeholder such as \${MY_KEY} and put the value in secrets.env.`,
       );
@@ -121,7 +121,7 @@ export function parseConfig(raw: unknown): ServersConfig {
   const parsed = ServersConfig.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new ThroughlineError('VALIDATION', `servers.json: ${issue?.path.join('.') || 'file'}: ${issue?.message ?? 'invalid'}`);
+    throw new KeelsonError('VALIDATION', `servers.json: ${issue?.path.join('.') || 'file'}: ${issue?.message ?? 'invalid'}`);
   }
   for (const [name, spec] of Object.entries(parsed.data.servers)) checkSecrets(name, spec);
   return parsed.data;
@@ -136,7 +136,7 @@ export interface ServersHome {
 
 export function defaultHome(env: NodeJS.ProcessEnv = process.env): ServersHome {
   const userHome = homedir();
-  return { dir: env.THROUGHLINE_HOME || join(userHome, '.throughline'), userHome };
+  return { dir: env.KEELSON_HOME || join(userHome, '.keelson'), userHome };
 }
 
 export const configFile = (h: ServersHome) => join(h.dir, 'servers.json');
@@ -148,7 +148,7 @@ export const versionOfText = (t: string | null) => (t === null ? 'none' : create
 export async function readText(file: string, max = MAX_FILE): Promise<string | null> {
   try {
     const info = await stat(file);
-    if (info.size > max) throw new ThroughlineError('LIMIT', `${file} is larger than ${Math.round(max / 1024)} KB`);
+    if (info.size > max) throw new KeelsonError('LIMIT', `${file} is larger than ${Math.round(max / 1024)} KB`);
     return await readFile(file, 'utf8');
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
@@ -187,7 +187,7 @@ export async function loadConfig(h: ServersHome): Promise<LoadedConfig> {
   try {
     json = JSON.parse(raw);
   } catch {
-    throw new ThroughlineError('VALIDATION', 'servers.json is not valid JSON');
+    throw new KeelsonError('VALIDATION', 'servers.json is not valid JSON');
   }
   return { config: parseConfig(json), version: versionOfText(raw) };
 }
@@ -212,7 +212,7 @@ export async function loadSecrets(h: ServersHome): Promise<Map<string, string>> 
   const out = new Map<string, string>();
   if (raw === null) return out;
   if (process.platform !== 'win32' && ((await stat(file)).mode & 0o077) !== 0) {
-    throw new ThroughlineError('STORAGE', `${file} can be read by other users. Run: chmod 600 "${file}"`);
+    throw new KeelsonError('STORAGE', `${file} can be read by other users. Run: chmod 600 "${file}"`);
   }
   for (const line of raw.split(/\r?\n/)) {
     const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);

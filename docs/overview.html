@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Throughline</title>
+<title>Keelson</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -109,7 +109,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <div class="wrap">
   <header>
     <div class="eyebrow">Project overview · v0.1.0</div>
-    <h1>Throughline</h1>
+    <h1>Keelson</h1>
     <p class="lede">A shared decision memory for AI coding agents. Claude Code, Codex, Cursor and any other MCP client read the same project decisions, so no session starts blank. Agents propose; a person accepts.</p>
     <div class="chips">
       <span class="chip accent">MCP server (stdio)</span>
@@ -134,13 +134,13 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 
   <section aria-labelledby="how">
     <h2 id="how">How it works</h2>
-    <p>Each agent starts <code>throughline-mcp</code> for the repo it is working in. The server reads and writes <code>.throughline/memory.json</code>. You review proposals in the dashboard served by <code>throughline-mcp ui</code> on 127.0.0.1:4317.</p>
+    <p>Each agent starts <code>keelson-mcp</code> for the repo it is working in. The server reads and writes <code>.keelson/memory.json</code>. You review proposals in the dashboard served by <code>keelson-mcp ui</code> on 127.0.0.1:4317.</p>
     <div class="panel">
 <pre class="mermaid">
 flowchart LR
-  agents["Claude Code / Codex / Cursor"] -- "recall, remember (proposes)" --> mcp["throughline-mcp"]
-  mcp <--> file[(".throughline/memory.json")]
-  you([You]) -- "accept / reject / edit" --> ui["throughline-mcp ui<br/>127.0.0.1:4317"]
+  agents["Claude Code / Codex / Cursor"] -- "recall, remember (proposes)" --> mcp["keelson-mcp"]
+  mcp <--> file[(".keelson/memory.json")]
+  you([You]) -- "accept / reject / edit" --> ui["keelson-mcp ui<br/>127.0.0.1:4317"]
   ui <--> file
 </pre>
     </div>
@@ -188,29 +188,29 @@ flowchart LR
       <div class="card">
         <h3>Shared MCP servers</h3>
         <ul>
-          <li>One list in <code>~/.throughline/servers.json</code> with <code>${NAME}</code> placeholders.</li>
+          <li>One list in <code>~/.keelson/servers.json</code> with <code>${NAME}</code> placeholders.</li>
           <li>Secret values live only in <code>secrets.env</code> (file mode 0600).</li>
-          <li>Each agent gets a launcher entry, <code>throughline-mcp run &lt;name&gt;</code>, which fills in secrets at start.</li>
-          <li>Preview, then write. Stale previews are refused, your own same-name entries are left alone, and a <code>.throughline.bak</code> backup is kept.</li>
+          <li>Each agent gets a launcher entry, <code>keelson-mcp run &lt;name&gt;</code>, which fills in secrets at start.</li>
+          <li>Preview, then write. Stale previews are refused, your own same-name entries are left alone, and a <code>.keelson.bak</code> backup is kept.</li>
         </ul>
-        <p class="note">Dashboard: Servers page · CLI: <code>throughline-mcp sync --yes</code></p>
+        <p class="note">Dashboard: Servers page · CLI: <code>keelson-mcp sync --yes</code></p>
       </div>
       <div class="card">
         <h3>Shared skills</h3>
         <ul>
-          <li>List skill folders in <code>~/.throughline/skills.json</code>.</li>
+          <li>List skill folders in <code>~/.keelson/skills.json</code>.</li>
           <li>Each sub-folder with a <code>SKILL.md</code> is linked into <code>~/.claude/skills</code>, <code>~/.codex/skills</code> and <code>~/.cursor/skills</code>.</li>
           <li>Edit a skill once and every agent sees the change.</li>
-          <li>Only links Throughline made are updated or removed; an agent's own skills are never touched.</li>
+          <li>Only links Keelson made are updated or removed; an agent's own skills are never touched.</li>
         </ul>
-        <p class="note">Dashboard: Skills page · CLI: <code>throughline-mcp skills --yes</code></p>
+        <p class="note">Dashboard: Skills page · CLI: <code>keelson-mcp skills --yes</code></p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="retention">
     <h2 id="retention">Keep only recent memory</h2>
-    <p>Retention is off by default. Turn it on with <code>--retention-days 10</code> or <code>THROUGHLINE_RETENTION_DAYS=10</code>. An unpinned decision that nobody changed, recalled or found by search for that many days is deleted with its history. The server checks at start and then every hour, and logs one <code>expired</code> event naming what it removed.</p>
+    <p>Retention is off by default. Turn it on with <code>--retention-days 10</code> or <code>KEELSON_RETENTION_DAYS=10</code>. An unpinned decision that nobody changed, recalled or found by search for that many days is deleted with its history. The server checks at start and then every hour, and logs one <code>expired</code> event naming what it removed.</p>
     <div class="panel">
       <table>
         <thead><tr><th>Decision</th><th>Last activity</th><th>After a 10-day check</th></tr></thead>
@@ -240,16 +240,16 @@ flowchart LR
     <div class="two">
       <div class="panel">
 <pre class="code"><span class="c"># connect an agent to this repo's memory</span>
-claude mcp add throughline -- \
-  throughline-mcp --project-dir .
+claude mcp add keelson -- \
+  keelson-mcp --project-dir .
 
 <span class="c"># review proposals</span>
-throughline-mcp ui --project-dir .
+keelson-mcp ui --project-dir .
 
 <span class="c"># share servers and skills with every agent</span>
-throughline-mcp sync --yes
-throughline-mcp skills add ./team/.claude/skills
-throughline-mcp skills --yes</pre>
+keelson-mcp sync --yes
+keelson-mcp skills add ./team/.claude/skills
+keelson-mcp skills --yes</pre>
       </div>
       <div class="panel">
 <pre class="code"><span class="c"># develop</span>

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 /*
  * One security policy for every place that serves the dashboard: the
- * `throughline ui` server, the local site server and the `_headers` file
+ * `keelson ui` server, the local site server and the `_headers` file
  * written at build time for static hosting.
  */
 

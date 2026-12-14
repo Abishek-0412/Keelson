@@ -8,10 +8,10 @@ servers. See [architecture.md](architecture.md) for the parts involved.
 
 ```mermaid
 flowchart LR
-  A[Install Node 22+] --> B["npm i -g throughline-mcp<br/>(or the local tarball / a clone)"]
-  B --> C["Register with your agent<br/>claude mcp add throughline -- throughline-mcp --project-dir ."]
-  C --> D["Start the dashboard<br/>throughline-mcp ui --project-dir ."]
-  D --> E[".throughline/memory.json is created<br/>on the first write (0600)"]
+  A[Install Node 22+] --> B["npm i -g keelson-mcp<br/>(or the local tarball / a clone)"]
+  B --> C["Register with your agent<br/>claude mcp add keelson -- keelson-mcp --project-dir ."]
+  C --> D["Start the dashboard<br/>keelson-mcp ui --project-dir ."]
+  D --> E[".keelson/memory.json is created<br/>on the first write (0600)"]
 ```
 
 Commands for each client are in [connect.md](connect.md).
@@ -26,10 +26,10 @@ sequenceDiagram
   autonumber
   actor Dev as Developer
   participant A1 as Agent (Claude Code)
-  participant S as throughline-mcp (stdio)
+  participant S as keelson-mcp (stdio)
   participant M as Memory
   participant F as memory.json
-  participant UI as throughline-mcp ui
+  participant UI as keelson-mcp ui
   participant A2 as Agent (Cursor, next day)
 
   A1->>S: remember {title, body, tags}
@@ -96,7 +96,7 @@ Only for hosts that advertise MCP Apps support (`io.modelcontextprotocol/ui`).
 sequenceDiagram
   autonumber
   participant H as Host (chat client)
-  participant S as throughline-mcp
+  participant S as keelson-mcp
   participant V as Board view (iframe)
   actor Dev as Developer
 
@@ -106,7 +106,7 @@ sequenceDiagram
   Note over S: review_decision has visibility ["app"],<br/>so the host hides it from the model
   H->>S: tools/call open_board (the model asked)
   S-->>H: text for the model + structuredContent {notice, proposals}
-  H->>S: resources/read ui://throughline/board
+  H->>S: resources/read ui://keelson/board
   H->>V: render view, send tool result
   Dev->>V: Accept
   V->>H: tools/call review_decision {id, action: accept}
@@ -115,7 +115,7 @@ sequenceDiagram
   S-->>V: updated board
 ```
 
-## 6. Dashboard in local mode (`throughline-mcp ui`)
+## 6. Dashboard in local mode (`keelson-mcp ui`)
 
 ```mermaid
 sequenceDiagram
@@ -125,8 +125,8 @@ sequenceDiagram
   participant F as memory.json
 
   B->>U: GET /app/board (Host must be 127.0.0.1 or localhost:port)
-  U-->>B: page + <meta throughline-local token> + CSP
-  B->>U: GET /api/project (x-throughline-token)
+  U-->>B: page + <meta keelson-local token> + CSP
+  B->>U: GET /api/project (x-keelson-token)
   U->>F: read
   U-->>B: {version, data}
   loop every 3 s
@@ -193,8 +193,8 @@ Sync writes one server list into each agent's config, after a preview.
 sequenceDiagram
   actor P as Person
   participant D as Dashboard (MCP servers page)
-  participant U as throughline ui (127.0.0.1)
-  participant S as ~/.throughline/servers.json
+  participant U as keelson ui (127.0.0.1)
+  participant S as ~/.keelson/servers.json
   participant A as Agent configs (Claude Code, Codex, Cursor)
   P->>D: add or edit a server (placeholders, no secrets)
   D->>U: PUT /api/servers { version, config }
@@ -213,7 +213,7 @@ sequenceDiagram
   alt any file changed since the preview
     U-->>D: 409, nothing written; page shows a fresh preview
   else
-    U->>A: backup to .throughline.bak, then atomic write of our entries only
+    U->>A: backup to .keelson.bak, then atomic write of our entries only
     U-->>D: results; person restarts the agents
   end
 ```
@@ -224,7 +224,7 @@ moment, so they never appear in any config file.
 ```mermaid
 sequenceDiagram
   participant G as Agent
-  participant R as throughline-mcp run <name>
+  participant R as keelson-mcp run <name>
   participant E as secrets.env (0600) / agent env
   participant X as MCP server
   G->>R: start (stdio)
@@ -247,7 +247,7 @@ preview. It only ever creates or removes its own links.
 sequenceDiagram
   actor P as Person
   participant C as CLI (skills) or Skills page
-  participant K as ~/.throughline/skills.json
+  participant K as ~/.keelson/skills.json
   participant F as Skill folders (<source>/<name>/SKILL.md)
   participant A as Agent skills folders (~/.claude, ~/.codex, ~/.cursor)
   P->>C: add a folder
@@ -269,13 +269,13 @@ sequenceDiagram
 ## 12. Expire inactive decisions
 
 With a retention period set (`--retention-days` or
-`THROUGHLINE_RETENTION_DAYS`), the MCP server deletes decisions nobody has
+`KEELSON_RETENTION_DAYS`), the MCP server deletes decisions nobody has
 changed or recalled for that long.
 
 ```mermaid
 sequenceDiagram
   participant G as Agent
-  participant M as throughline-mcp (retention on)
+  participant M as keelson-mcp (retention on)
   participant F as memory.json
   G->>M: recall / search_memory
   M->>F: set lastUsedAt on returned decisions (at most once an hour each)

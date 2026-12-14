@@ -1,15 +1,15 @@
-import { type ProjectData, ProjectData as ProjectDataSchema, type StorageAdapter, ThroughlineError } from '@throughline/core';
+import { type ProjectData, ProjectData as ProjectDataSchema, type StorageAdapter, KeelsonError } from '@keelson/core';
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
 import seed from '@fixtures/harbor-api.json';
 
-interface ThroughlineDB extends DBSchema {
+interface KeelsonDB extends DBSchema {
   projects: { key: string; value: ProjectData };
   meta: { key: string; value: string };
 }
 
-export type DB = IDBPDatabase<ThroughlineDB>;
+export type DB = IDBPDatabase<KeelsonDB>;
 
-export const DB_NAME = 'throughline';
+export const DB_NAME = 'keelson';
 const ACTIVE_KEY = 'activeProjectId';
 
 export function harborSeed(): ProjectData {
@@ -17,8 +17,8 @@ export function harborSeed(): ProjectData {
   return ProjectDataSchema.parse(structuredClone(seed));
 }
 
-export function openThroughlineDB(name = DB_NAME): Promise<DB> {
-  return openDB<ThroughlineDB>(name, 1, {
+export function openKeelsonDB(name = DB_NAME): Promise<DB> {
+  return openDB<KeelsonDB>(name, 1, {
     upgrade(db) {
       db.createObjectStore('projects', { keyPath: 'project.id' });
       db.createObjectStore('meta');
@@ -28,7 +28,7 @@ export function openThroughlineDB(name = DB_NAME): Promise<DB> {
 
 function validate(value: unknown): ProjectData {
   const r = ProjectDataSchema.safeParse(value);
-  if (!r.success) throw new ThroughlineError('STORAGE', 'Stored project data is invalid');
+  if (!r.success) throw new KeelsonError('STORAGE', 'Stored project data is invalid');
   return r.data;
 }
 
@@ -44,7 +44,7 @@ export class IndexedDbAdapter implements StorageAdapter {
 
   async read(): Promise<ProjectData> {
     const value = await this.db.get('projects', this.projectId);
-    if (!value) throw new ThroughlineError('NOT_FOUND', 'Project not found in this browser');
+    if (!value) throw new KeelsonError('NOT_FOUND', 'Project not found in this browser');
     return validate(value);
   }
 
@@ -54,7 +54,7 @@ export class IndexedDbAdapter implements StorageAdapter {
     if (!current) {
       tx.abort();
       await tx.done.catch(() => {});
-      throw new ThroughlineError('NOT_FOUND', 'Project not found in this browser');
+      throw new KeelsonError('NOT_FOUND', 'Project not found in this browser');
     }
     const draft = structuredClone(current);
     let result: T;
@@ -110,7 +110,7 @@ export async function ensureSeeded(db: DB): Promise<string> {
   const active = await getActiveProjectId(db);
   if (active && (await db.get('projects', active))) return active;
   const [first] = await listProjects(db);
-  if (!first) throw new ThroughlineError('STORAGE', 'No projects found');
+  if (!first) throw new KeelsonError('STORAGE', 'No projects found');
   await setActiveProjectId(db, first.id);
   return first.id;
 }

@@ -20,12 +20,12 @@ afterEach(async () => {
 });
 
 async function temp() {
-  const d = await mkdtemp(join(tmpdir(), 'throughline-skills-'));
+  const d = await mkdtemp(join(tmpdir(), 'keelson-skills-'));
   dirs.push(d);
   return d;
 }
 
-/** A real `throughline ui` over a temp home where only Claude Code is installed, and one folder with a skill and a broken entry. */
+/** A real `keelson ui` over a temp home where only Claude Code is installed, and one folder with a skill and a broken entry. */
 async function renderSkills() {
   const user = await temp();
   const web = await temp();
@@ -36,7 +36,7 @@ async function renderSkills() {
   await writeFile(join(source, 'commit', 'SKILL.md'), '---\nname: commit\ndescription: Write a good commit\n---\n');
   await mkdir(join(source, 'coder'));
   await writeFile(join(source, 'coder', 'notes.md'), 'no SKILL.md here');
-  const home = { dir: join(user, '.throughline'), userHome: user };
+  const home = { dir: join(user, '.keelson'), userHome: user };
   ui = await startUiServer({
     adapter: openProject(await temp()).adapter,
     webDir: web,

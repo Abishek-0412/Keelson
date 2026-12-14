@@ -1,4 +1,4 @@
-import { type Actor, type EventType, STATUSES, type Status } from '@throughline/core';
+import { type Actor, type EventType, STATUSES, type Status } from '@keelson/core';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { DecisionEditor, type EditorMode } from '../components/DecisionEditor';

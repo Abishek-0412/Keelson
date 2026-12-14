@@ -1,4 +1,4 @@
-import { type ArchitectureNote, SECTIONS } from '@throughline/core';
+import { type ArchitectureNote, SECTIONS } from '@keelson/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Markdown } from '../components/Markdown';

@@ -1,4 +1,4 @@
-import { type Decision, LIMITS, ThroughlineError, scanText } from '@throughline/core';
+import { type Decision, LIMITS, KeelsonError, scanText } from '@keelson/core';
 import { type FormEvent, useState } from 'react';
 import { errorMessage, parseTags } from '../lib/format';
 import { useProject } from '../lib/store';
@@ -60,7 +60,7 @@ function EditorForm({ mode, onClose, onSaved }: { mode: EditorMode; onClose: () 
       onSaved?.(saved);
       onClose();
     } catch (err) {
-      setError(err instanceof ThroughlineError && err.code === 'VALIDATION' ? `Check the fields: ${err.message}` : errorMessage(err));
+      setError(err instanceof KeelsonError && err.code === 'VALIDATION' ? `Check the fields: ${err.message}` : errorMessage(err));
     } finally {
       setSaving(false);
     }

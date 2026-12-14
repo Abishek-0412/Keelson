@@ -111,7 +111,7 @@ function BrowserOnly() {
         </p>
         <pre className="mb-2 overflow-x-auto rounded-md bg-bg p-2 text-xs">node packages/mcp/dist/cli.js ui</pre>
         <p className="text-muted">
-          The same sync runs from the terminal with <code>throughline-mcp sync</code>. See the{' '}
+          The same sync runs from the terminal with <code>keelson-mcp sync</code>. See the{' '}
           <Link to="/guide#share-mcp-servers-across-agents">guide</Link>.
         </p>
       </section>

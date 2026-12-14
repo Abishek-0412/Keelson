@@ -1,4 +1,4 @@
-import type { Actor, Flag, Status } from '@throughline/core';
+import type { Actor, Flag, Status } from '@keelson/core';
 import { type ReactElement, type ReactNode, cloneElement, useId, useState } from 'react';
 
 const STATUS_STYLE: Record<Status, string> = {

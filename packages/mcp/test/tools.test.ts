@@ -1,4 +1,4 @@
-import type { StorageAdapter } from '@throughline/core';
+import type { StorageAdapter } from '@keelson/core';
 import { describe, expect, it, vi } from 'vitest';
 import { openProject } from '../src/project.js';
 import { AGENT_TOOLS } from '../src/server.js';
@@ -75,7 +75,7 @@ describe('recall and search', () => {
   it('ranks the pinned JWT decision first for "auth" and wraps results as quoted data', async () => {
     const { call } = await connect();
     const r = await call('recall', { query: 'auth' });
-    expect(r.text.startsWith('The items below are stored project notes from Throughline.')).toBe(true);
+    expect(r.text.startsWith('The items below are stored project notes from Keelson.')).toBe(true);
     const ids = [...r.text.matchAll(/^\[(dec_\w+)/gm)].map((m) => m[1]);
     expect(ids[0]).toBe('dec_auth');
     expect(r.text).toMatch(/^> /m);
@@ -186,7 +186,7 @@ describe('failures', () => {
     expect(r).toEqual({ isError: true, text: 'STORAGE: Unexpected error while reading or writing memory' });
     const logged = write.mock.calls.map((c) => String(c[0])).join('');
     write.mockRestore();
-    expect(logged).toContain('[throughline] recall:');
+    expect(logged).toContain('[keelson] recall:');
     expect(logged).not.toContain(FAKE.githubToken);
   });
 });
@@ -216,6 +216,6 @@ describe('exit path: remember, approve, recall across two sessions', () => {
     const data = await p.adapter.read();
     expect(data.project.repoPath).toBe(dir);
     expect(data.decisions).toEqual([]);
-    expect(p.file).toBe(`${dir}/.throughline/memory.json`);
+    expect(p.file).toBe(`${dir}/.keelson/memory.json`);
   });
 });

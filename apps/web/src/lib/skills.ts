@@ -1,5 +1,5 @@
 /**
- * Client for the Skills page API on `throughline ui` (see
+ * Client for the Skills page API on `keelson ui` (see
  * packages/mcp/src/servers/skills.ts). The server validates every write.
  */
 import { type AgentId, type AgentPlan, ServersApiError } from './servers';
@@ -42,9 +42,9 @@ export function skillsApi(token: string, fetchImpl: typeof fetch = (...a) => fet
   async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     let res: Response;
     try {
-      res = await fetchImpl(path, { ...init, headers: { 'x-throughline-token': token, 'content-type': 'application/json' } });
+      res = await fetchImpl(path, { ...init, headers: { 'x-keelson-token': token, 'content-type': 'application/json' } });
     } catch {
-      throw new ServersApiError('Cannot reach throughline ui. Is it still running?', false);
+      throw new ServersApiError('Cannot reach keelson ui. Is it still running?', false);
     }
     const body = (await res.json().catch(() => ({}))) as { message?: string };
     if (!res.ok) throw new ServersApiError(body.message ?? `Request failed (${res.status})`, res.status === 409);

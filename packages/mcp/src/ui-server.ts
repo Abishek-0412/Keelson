@@ -2,8 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
-import { LIMITS, type ProjectData, ProjectData as ProjectDataSchema, type StorageAdapter, ThroughlineError } from '@throughline/core';
-import { SECURITY_HEADERS, contentSecurityPolicy } from '@throughline/core/node';
+import { LIMITS, type ProjectData, ProjectData as ProjectDataSchema, type StorageAdapter, KeelsonError } from '@keelson/core';
+import { SECURITY_HEADERS, contentSecurityPolicy } from '@keelson/core/node';
 import { type StaticSite, closeServer, listenLocal, readBody, sendJson, serveStatic, statusFor } from './http-util.js';
 import { logError } from './log.js';
 import { serversRoutes } from './servers/http.js';
@@ -47,17 +47,17 @@ async function writeSnapshot(adapter: StorageAdapter, raw: string): Promise<{ st
   try {
     body = JSON.parse(raw) as typeof body;
   } catch {
-    throw new ThroughlineError('VALIDATION', 'Body is not valid JSON');
+    throw new KeelsonError('VALIDATION', 'Body is not valid JSON');
   }
   const parsed = ProjectDataSchema.safeParse(body?.data);
   if (!parsed.success || typeof body.version !== 'string') {
-    throw new ThroughlineError('VALIDATION', 'Body must be { version, data } with valid project data');
+    throw new KeelsonError('VALIDATION', 'Body must be { version, data } with valid project data');
   }
   const incoming = parsed.data;
   try {
     const saved = await adapter.transact((draft) => {
       if (versionOf(draft) !== body.version) throw new Conflict();
-      if (draft.project.id !== incoming.project.id) throw new ThroughlineError('VALIDATION', 'Project id does not match this memory file');
+      if (draft.project.id !== incoming.project.id) throw new KeelsonError('VALIDATION', 'Project id does not match this memory file');
       Object.assign(draft, incoming);
       return draft;
     });
@@ -79,7 +79,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
   const html = await readFile(join(opts.webDir, 'index.html'), 'utf8');
   const site: StaticSite = {
     root: opts.webDir,
-    page: html.replace('</head>', `<meta name="throughline-local" content="${token}"></head>`),
+    page: html.replace('</head>', `<meta name="keelson-local" content="${token}"></head>`),
     pageHeaders: { 'content-security-policy': contentSecurityPolicy(html) },
     headers: { ...SECURITY_HEADERS },
     assetCache: 'no-cache',
@@ -88,7 +88,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
   const servers = opts.servers ? serversRoutes(opts.servers) : null;
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
-    if (!sameToken(req.headers['x-throughline-token'], token))
+    if (!sameToken(req.headers['x-keelson-token'], token))
       return sendJson(res, 403, { code: 'FORBIDDEN', message: 'Missing or wrong token' });
     const route = `${req.method} ${path}`;
     if (route === 'GET /api/project') {
@@ -116,7 +116,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
     const handled = path.startsWith('/api/') ? api(req, res, path) : serveStatic(req, res, path, site);
     handled.catch((e: unknown) => {
       if (res.headersSent) return res.destroy();
-      if (e instanceof ThroughlineError && e.code !== 'STORAGE') return sendJson(res, statusFor(e), { code: e.code, message: e.message });
+      if (e instanceof KeelsonError && e.code !== 'STORAGE') return sendJson(res, statusFor(e), { code: e.code, message: e.message });
       logError('ui', e);
       sendJson(res, 500, { code: 'STORAGE', message: 'Unexpected error' });
     });

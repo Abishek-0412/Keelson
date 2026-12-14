@@ -51,14 +51,14 @@ describe.skipIf(!built)('stdio server (built CLI in a subprocess)', () => {
     const dir = await tempDir();
     const { client, call, stderr, protocolErrors } = await session(dir);
     expect(await call('list_decisions')).toBe('(no matching decisions)');
-    expect(stderr.join('')).toContain('[throughline] MCP server ready');
+    expect(stderr.join('')).toContain('[keelson] MCP server ready');
     expect(protocolErrors).toEqual([]);
     await client.close();
   }, 20_000);
 
   it('serves the packed review board view from dist', async () => {
     const { client } = await session(await tempDir());
-    const view = (await client.readResource({ uri: 'ui://throughline/board' })).contents[0] as { mimeType: string; text: string };
+    const view = (await client.readResource({ uri: 'ui://keelson/board' })).contents[0] as { mimeType: string; text: string };
     expect(view.mimeType).toBe('text/html;profile=mcp-app');
     expect(view.text).toContain('Proposals waiting for review');
     expect(view.text).not.toMatch(/<script[^>]+src=/); // single file: nothing else to fetch

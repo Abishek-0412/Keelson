@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Memory, ThroughlineError, emptyProject } from '../src/index.js';
+import { Memory, KeelsonError, emptyProject } from '../src/index.js';
 import { JsonFileAdapter, parseStored } from '../src/node/index.js';
 import { seedData } from './helpers.js';
 
@@ -11,8 +11,8 @@ let dir: string;
 let file: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'throughline-'));
-  file = join(dir, '.throughline', 'memory.json');
+  dir = await mkdtemp(join(tmpdir(), 'keelson-'));
+  file = join(dir, '.keelson', 'memory.json');
 });
 
 afterEach(async () => {
@@ -27,8 +27,8 @@ async function code(p: Promise<unknown>) {
     () => null,
     (x: unknown) => x,
   );
-  expect(e).toBeInstanceOf(ThroughlineError);
-  return (e as ThroughlineError).code;
+  expect(e).toBeInstanceOf(KeelsonError);
+  return (e as KeelsonError).code;
 }
 
 describe('JsonFileAdapter', () => {
@@ -36,7 +36,7 @@ describe('JsonFileAdapter', () => {
     const data = await adapter().read();
     expect(data.project.name).toBe('Repo');
     expect((await stat(file)).mode & 0o777).toBe(0o600);
-    expect((await stat(join(dir, '.throughline'))).mode & 0o777).toBe(0o700);
+    expect((await stat(join(dir, '.keelson'))).mode & 0o777).toBe(0o700);
   });
 
   it('persists across adapter instances (a new session sees old memories)', async () => {
@@ -49,7 +49,7 @@ describe('JsonFileAdapter', () => {
   it('leaves no temp or lock file behind', async () => {
     await new Memory(adapter()).remember('human', { title: 'a', body: 'b' });
     expect(existsSync(`${file}.tmp`)).toBe(false);
-    expect(existsSync(join(dir, '.throughline', 'memory.lock'))).toBe(false);
+    expect(existsSync(join(dir, '.keelson', 'memory.lock'))).toBe(false);
   });
 
   it('loses no writes when two processes write at once', async () => {
@@ -82,7 +82,7 @@ describe('JsonFileAdapter', () => {
 
   it('times out on a live lock and clears a stale one', async () => {
     await adapter().read();
-    const lock = join(dir, '.throughline', 'memory.lock');
+    const lock = join(dir, '.keelson', 'memory.lock');
     await writeFile(lock, '999');
     expect(await code(adapter({ lockTimeoutMs: 100 }).transact((d) => d))).toBe('STORAGE');
 
@@ -92,7 +92,7 @@ describe('JsonFileAdapter', () => {
   });
 
   it('reports corrupt, unversioned, newer and invalid files as STORAGE errors', async () => {
-    await mkdir(join(dir, '.throughline'), { recursive: true });
+    await mkdir(join(dir, '.keelson'), { recursive: true });
     await writeFile(file, '{not json');
     expect(await code(adapter().read())).toBe('STORAGE');
     await writeFile(file, JSON.stringify({ hello: 1 }));

@@ -30,7 +30,7 @@ describe('local site server', () => {
     expect(res.headers.get('content-security-policy')).toMatch(/script-src 'self' 'sha256-/);
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('permissions-policy')).toContain('camera=()');
-    expect(await res.text()).not.toContain('throughline-local');
+    expect(await res.text()).not.toContain('keelson-local');
   });
 
   it('caches hashed assets for a year and other files not at all', async () => {

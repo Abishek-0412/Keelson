@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
-import { InMemoryAdapter, Memory, type ProjectData, ThroughlineError } from '@throughline/core';
-import { SECURITY_HEADERS, contentSecurityPolicy } from '@throughline/core/node';
+import { InMemoryAdapter, Memory, type ProjectData, KeelsonError } from '@keelson/core';
+import { SECURITY_HEADERS, contentSecurityPolicy } from '@keelson/core/node';
 import { RateLimiter, createMcpEndpoint } from './http-endpoint.js';
 import { type StaticSite, closeServer, listenLocal, readBody, sendJson, serveStatic } from './http-util.js';
 import { logError } from './log.js';
@@ -54,7 +54,7 @@ export async function startSiteServer(opts: SiteServerOptions): Promise<SiteServ
       try {
         body = await readBody(req, MCP_MAX_BODY);
       } catch (e) {
-        if (e instanceof ThroughlineError && e.code === 'LIMIT')
+        if (e instanceof KeelsonError && e.code === 'LIMIT')
           return sendJson(res, 413, { jsonrpc: '2.0', error: { code: -32000, message: 'Request body is too large' }, id: null });
         throw e;
       }

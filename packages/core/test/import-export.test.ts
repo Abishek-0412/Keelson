@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { InMemoryAdapter, LIMITS, Memory, ThroughlineError, emptyProject } from '../src/index.js';
+import { InMemoryAdapter, LIMITS, Memory, KeelsonError, emptyProject } from '../src/index.js';
 import { FAKE, NOW, seedData, seededMemory } from './helpers.js';
 
 async function code(p: Promise<unknown>) {
@@ -7,8 +7,8 @@ async function code(p: Promise<unknown>) {
     () => null,
     (x: unknown) => x,
   );
-  expect(e).toBeInstanceOf(ThroughlineError);
-  return (e as ThroughlineError).code;
+  expect(e).toBeInstanceOf(KeelsonError);
+  return (e as KeelsonError).code;
 }
 
 const asText = (x: unknown) => JSON.stringify(x);

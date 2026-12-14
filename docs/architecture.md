@@ -1,6 +1,6 @@
 # Architecture
 
-Throughline is a decision memory that several coding agents share, with a
+Keelson is a decision memory that several coding agents share, with a
 person approving what counts. This page covers the system design: the parts,
 how they talk, the data model and the storage design. For step-by-step flows
 see [workflows.md](workflows.md); for the cases and scenarios each part
@@ -20,9 +20,9 @@ flowchart LR
     other[Any MCP client]
   end
   subgraph Local["Your machine"]
-    mcp["throughline-mcp<br/>(stdio MCP server)"]
-    ui["throughline-mcp ui<br/>127.0.0.1:4317"]
-    file[(".throughline/memory.json<br/>0600, one per repo")]
+    mcp["keelson-mcp<br/>(stdio MCP server)"]
+    ui["keelson-mcp ui<br/>127.0.0.1:4317"]
+    file[(".keelson/memory.json<br/>0600, one per repo")]
   end
   subgraph Public["Public demo (static hosting, or `site` locally)"]
     site["Dashboard + landing<br/>browser storage"]
@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - An agent can only **propose**. A person accepts in the dashboard
-  (`throughline-mcp ui`) or in the review board MCP App.
+  (`keelson-mcp ui`) or in the review board MCP App.
 - One memory file per repository, chosen when the server starts with
   `--project-dir`. Tools never take a project id, so an agent cannot reach
   another project's memory.
@@ -180,19 +180,19 @@ stateDiagram-v2
   retires only when a person accepts the successor.
 - Every change appends an event, and every edit stores a revision, so the
   history shows who did what.
-- Retention (off unless `--retention-days` or `THROUGHLINE_RETENTION_DAYS`
+- Retention (off unless `--retention-days` or `KEELSON_RETENTION_DAYS`
   is set) permanently deletes unpinned decisions that nobody changed or
   recalled for that many days, whatever their status, and logs one `expired`
   event. See workflow 12 in [workflows.md](workflows.md).
 
 ## Storage design
 
-| Adapter           | Where                      | Used by                  | Concurrency                                                    |
-| ----------------- | -------------------------- | ------------------------ | -------------------------------------------------------------- |
-| `JsonFileAdapter` | `.throughline/memory.json` | stdio server, `ui`       | lock file + write to temp + atomic rename; 0600 file, 0700 dir |
-| `HttpAdapter`     | `ui` API                   | dashboard in local mode  | optimistic: version = sha256 of snapshot, 409 → retry ×3       |
-| IndexedDB         | browser                    | hosted demo, offline use | one transaction per write                                      |
-| `InMemoryAdapter` | process memory             | tests, read-only `/mcp`  | single process                                                 |
+| Adapter           | Where                  | Used by                  | Concurrency                                                    |
+| ----------------- | ---------------------- | ------------------------ | -------------------------------------------------------------- |
+| `JsonFileAdapter` | `.keelson/memory.json` | stdio server, `ui`       | lock file + write to temp + atomic rename; 0600 file, 0700 dir |
+| `HttpAdapter`     | `ui` API               | dashboard in local mode  | optimistic: version = sha256 of snapshot, 409 → retry ×3       |
+| IndexedDB         | browser                | hosted demo, offline use | one transaction per write                                      |
+| `InMemoryAdapter` | process memory         | tests, read-only `/mcp`  | single process                                                 |
 
 Every write is `transact(mutate)`: read the snapshot, apply the domain change,
 validate the result against the schema, and save it all or nothing.
@@ -212,9 +212,9 @@ only when you ask for those statuses.
 
 | Command                              | Binds          | Serves                                                | Auth                                         |
 | ------------------------------------ | -------------- | ----------------------------------------------------- | -------------------------------------------- |
-| `throughline-mcp` (serve)            | stdio          | 7 tools; +2 board tools for MCP Apps hosts            | the local process that started it            |
-| `throughline-mcp ui`                 | 127.0.0.1:4317 | dashboard + `/api/project`, `/api/backup`             | per-launch token + loopback Host check       |
-| `throughline-mcp site`               | 127.0.0.1:8788 | built site with production headers + read-only `/mcp` | none (public data); rate limit, Origin check |
+| `keelson-mcp` (serve)                | stdio          | 7 tools; +2 board tools for MCP Apps hosts            | the local process that started it            |
+| `keelson-mcp ui`                     | 127.0.0.1:4317 | dashboard + `/api/project`, `/api/backup`             | per-launch token + loopback Host check       |
+| `keelson-mcp site`                   | 127.0.0.1:8788 | built site with production headers + read-only `/mcp` | none (public data); rate limit, Origin check |
 | static hosting (`dist/`, `_headers`) | CDN            | the same site; `/mcp` needs a function host           | none                                         |
 
 ## Build outputs
@@ -224,6 +224,6 @@ only when you ask for those statuses.
   `_headers` is generated from the shared CSP builder.
 - `packages/mcp/dist`: the server. `dist/app/index.html` is the board view as
   one self-contained file.
-- `throughline-mcp-0.1.0.tgz` (`npm pack`): bundles `@throughline/core`, the
+- `keelson-mcp-0.1.0.tgz` (`npm pack`): bundles `@keelson/core`, the
   dashboard (`web/`) and the demo data (`demo/`). `npm run test:pack`
   installs it in an empty folder and drives it.

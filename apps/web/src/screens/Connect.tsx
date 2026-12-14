@@ -7,26 +7,22 @@ import { GITHUB_URL } from './Landing';
 const WORKSPACE = '${workspaceFolder}';
 
 export const SNIPPETS = {
-  claude: 'claude mcp add throughline -- npx -y throughline-mcp --project-dir .',
-  cursor: JSON.stringify(
-    { mcpServers: { throughline: { command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', WORKSPACE] } } },
-    null,
-    2,
-  ),
+  claude: 'claude mcp add keelson -- npx -y keelson-mcp --project-dir .',
+  cursor: JSON.stringify({ mcpServers: { keelson: { command: 'npx', args: ['-y', 'keelson-mcp', '--project-dir', WORKSPACE] } } }, null, 2),
   vscode: JSON.stringify(
-    { servers: { throughline: { type: 'stdio', command: 'npx', args: ['-y', 'throughline-mcp', '--project-dir', WORKSPACE] } } },
+    { servers: { keelson: { type: 'stdio', command: 'npx', args: ['-y', 'keelson-mcp', '--project-dir', WORKSPACE] } } },
     null,
     2,
   ),
-  ui: 'npx -y throughline-mcp ui --project-dir .',
+  ui: 'npx -y keelson-mcp ui --project-dir .',
   http: 'http://127.0.0.1:8788/mcp',
   clone: [
-    `git clone ${GITHUB_URL} ~/throughline`,
-    'cd ~/throughline && npm ci && npm run build',
+    `git clone ${GITHUB_URL} ~/keelson`,
+    'cd ~/keelson && npm ci && npm run build',
     '',
     '# then, in your project folder:',
-    'claude mcp add throughline -- node ~/throughline/packages/mcp/dist/cli.js --project-dir .',
-    'node ~/throughline/packages/mcp/dist/cli.js ui --project-dir .',
+    'claude mcp add keelson -- node ~/keelson/packages/mcp/dist/cli.js --project-dir .',
+    'node ~/keelson/packages/mcp/dist/cli.js ui --project-dir .',
   ].join('\n'),
 };
 
@@ -52,7 +48,7 @@ export function Connect() {
     <>
       <PageHeader title="Connect an agent" />
       <p className="mb-2 max-w-2xl text-sm">
-        The local MCP server stores memory in <code>.throughline/memory.json</code> inside your repo. It needs no account and no network.
+        The local MCP server stores memory in <code>.keelson/memory.json</code> inside your repo. It needs no account and no network.
       </p>
       <p className="mb-5 max-w-2xl text-sm text-muted">
         The npm package is published with the v0.1.0 release. Until then, use the <a href="#from-a-clone">clone setup</a> at the end of this
@@ -66,7 +62,7 @@ export function Connect() {
       <Snippet title="Approve cards locally" where="Opens this dashboard on 127.0.0.1 over the same memory file" code={SNIPPETS.ui} />
       <Snippet
         title="Read-only demo endpoint"
-        where="Streamable HTTP over the Harbor API demo, no writes. Start it with `throughline-mcp site`."
+        where="Streamable HTTP over the Harbor API demo, no writes. Start it with `keelson-mcp site`."
         code={SNIPPETS.http}
       />
       <div id="from-a-clone">
@@ -77,7 +73,7 @@ export function Connect() {
         <h2 className="mb-2 font-semibold">Check it works</h2>
         <ol className="list-decimal space-y-1 pl-5 text-sm">
           <li>Start your client; the server starts with it.</li>
-          <li>Ask it to list Throughline tools: remember, recall, search_memory, list_decisions, get_architecture, supersede, forget.</li>
+          <li>Ask it to list Keelson tools: remember, recall, search_memory, list_decisions, get_architecture, supersede, forget.</li>
           <li>Ask it to remember a decision, then open the dashboard and accept the new card on the board.</li>
           <li>In a new chat, ask “What did we decide about …?” and check the answer cites the decision id.</li>
         </ol>
