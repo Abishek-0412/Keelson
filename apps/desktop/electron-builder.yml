@@ -9,10 +9,9 @@ directories:
   app: stage/app
   output: release
   buildResources: build
-# The staged app has no dependencies: main.mjs is bundled. Use the Electron
-# that npm installed instead of downloading it again.
+# The staged app has no dependencies: main.mjs is bundled. electron-builder
+# downloads this Electron version for the target system (npm no longer does).
 electronVersion: 45.5.0
-electronDist: ../../node_modules/electron/dist
 npmRebuild: false
 asar: true
 extraResources:
