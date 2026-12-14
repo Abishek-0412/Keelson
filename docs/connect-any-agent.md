@@ -14,7 +14,10 @@ the name and format of its settings file differ.
 
 Before you start, make sure `keelson-mcp --version` prints a version. If you
 did not install the command globally, use `node` with the full path to
-`packages/mcp/dist/cli.js` wherever this page says `keelson-mcp`.
+`packages/mcp/dist/cli.js` wherever this page says `keelson-mcp`. If you use
+the installed desktop app instead, use the app's command and CLI path from
+[desktop.md](desktop.md#use-it), with the environment variable
+`ELECTRON_RUN_AS_NODE=1`.
 
 ## 1. Check the agent supports MCP
 

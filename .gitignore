@@ -15,3 +15,6 @@ packages/mcp/demo/
 *.tgz
 # Per-person Claude Code settings.
 .claude/settings.local.json
+# Desktop installers and their staging folder.
+apps/desktop/stage/
+apps/desktop/release/

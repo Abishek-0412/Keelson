@@ -1,0 +1,48 @@
+# Installers for the Keelson desktop app. Build with `npm run desktop:linux`
+# or `npm run desktop:win` from the repo root (see docs/desktop.md).
+appId: app.keelson.desktop
+productName: Keelson
+# Fixed names (no version) so the website can link to
+# github.com/<owner>/<repo>/releases/latest/download/<name> for every release.
+artifactName: ${productName}-${os}-${arch}.${ext}
+directories:
+  app: stage/app
+  output: release
+  buildResources: build
+# The staged app has no dependencies: main.mjs is bundled. Use the Electron
+# that npm installed instead of downloading it again.
+electronVersion: 45.5.0
+electronDist: ../../node_modules/electron/dist
+npmRebuild: false
+asar: true
+extraResources:
+  - from: ../web/dist
+    to: web
+  - from: stage/keelson
+    to: keelson
+  - from: build/icon.png
+    to: icon.png
+publish: null
+
+linux:
+  target: [AppImage, deb]
+  artifactName: ${productName}-linux-${arch}.${ext}
+  category: Development
+  executableName: keelson
+  syncDesktopName: true
+  icon: build/icon.png
+  synopsis: Shared, human-reviewed decision memory for AI coding agents
+  description: Keelson gives Claude Code, Codex, Cursor and other MCP agents one shared memory of a project's decisions, and shares MCP servers and skills across them.
+  maintainer: Abishek <abishekn0412@gmail.com>
+
+win:
+  target: nsis
+  icon: build/icon.ico
+  executableName: Keelson
+
+nsis:
+  artifactName: ${productName}-Setup-${arch}.${ext}
+  # Installs for the current user only, so no administrator rights are needed.
+  oneClick: true
+  perMachine: false
+  shortcutName: Keelson

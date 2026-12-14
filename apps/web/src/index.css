@@ -36,8 +36,11 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-a {
-  color: var(--color-accent);
+/* In the base layer, so a colour class on a link (a button-style link, the header name) wins. */
+@layer base {
+  a {
+    color: var(--color-accent);
+  }
 }
 
 :focus-visible {

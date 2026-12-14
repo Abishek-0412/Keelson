@@ -28,6 +28,7 @@ flowchart LR
 | Doc                                                      | What's in it                                                                      |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [docs/overview.html](docs/overview.html)                 | One-page visual overview of the project (open in a browser)                       |
+| [docs/desktop.md](docs/desktop.md)                       | Install the desktop app on Ubuntu or Windows, and build its installers            |
 | [docs/how-to-run.md](docs/how-to-run.md)                 | Install, run, connect agents, share MCP servers and skills, how it works          |
 | [docs/connect-cli-agents.md](docs/connect-cli-agents.md) | Copy-paste setup for Claude Code, Codex and Cursor CLI, shared servers and skills |
 | [docs/connect-any-agent.md](docs/connect-any-agent.md)   | Common steps to connect any MCP agent, including shared servers and skills        |
@@ -58,7 +59,8 @@ npm run build
 npm run test:e2e      # real Chrome: demo, phone layout, ui under CSP, MCP App board
 npm run test:pack     # npm pack, install the tarball in a temp folder, drive the CLI
 npm run ui -- --project-dir .   # local dashboard over this repo's memory file
-npm run desktop -- ~/code/app   # desktop app (preview): the dashboard in its own window
+npm run desktop -- ~/code/app   # desktop app: the dashboard in its own window
+npm run desktop:linux           # desktop installers (AppImage, .deb); desktop:win on Windows
 npm run site          # public site + read-only /mcp at http://127.0.0.1:8788
 ```
 

@@ -83,7 +83,7 @@ function Shell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur">
-        <Link to="/" className="mr-2 flex items-center gap-2 font-semibold no-underline" style={{ color: 'var(--color-text)' }}>
+        <Link to="/" className="mr-2 flex items-center gap-2 font-semibold text-text no-underline">
           <Logo className="h-6 w-9" />
           Keelson
         </Link>

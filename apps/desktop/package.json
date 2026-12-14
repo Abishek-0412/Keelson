@@ -3,18 +3,27 @@
   "productName": "Keelson",
   "version": "0.1.0",
   "description": "Keelson desktop app: the dashboard and agent setup in one window.",
+  "author": {
+    "name": "Abishek",
+    "email": "abishekn0412@gmail.com"
+  },
+  "homepage": "https://github.com/Abishek-0412/Keelson",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "node scripts/stage.mjs && electron-builder --config electron-builder.yml --publish never"
   },
   "dependencies": {
     "keelson-mcp": "0.1.0"
   },
   "devDependencies": {
-    "electron": "45.5.0"
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.1",
+    "tar": "8.0.3"
   }
 }

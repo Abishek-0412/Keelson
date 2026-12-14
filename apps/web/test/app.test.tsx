@@ -7,6 +7,19 @@ const column = async (name: RegExp) => screen.findByRole('region', { name });
 const openDialog = () => screen.getByRole('dialog');
 
 describe('visitor demo path (no install)', () => {
+  it('landing offers the desktop installers from the latest GitHub release', async () => {
+    renderApp('/');
+    const section = await screen.findByRole('region', { name: 'Download the desktop app' });
+    const links = within(section)
+      .getAllByRole('link', { name: /^Download for/ })
+      .map((a) => a.getAttribute('href'));
+    expect(links).toEqual([
+      'https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-Setup-x64.exe',
+      'https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-linux-amd64.deb',
+      'https://github.com/Abishek-0412/Keelson/releases/latest/download/Keelson-linux-x86_64.AppImage',
+    ]);
+  });
+
   it('landing → Try the demo opens the Harbor board with proposals waiting', async () => {
     const { user } = renderApp('/');
     await user.click(await screen.findByRole('link', { name: 'Try the demo' }));

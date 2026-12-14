@@ -21,6 +21,8 @@
     "site": "node packages/mcp/dist/cli.js site",
     "ui": "node packages/mcp/dist/cli.js ui",
     "desktop": "npm run build && npm start -w @keelson/desktop --",
+    "desktop:linux": "npm run build && npm run dist -w @keelson/desktop -- --linux",
+    "desktop:win": "npm run build && npm run dist -w @keelson/desktop -- --win",
     "test:pack": "bash scripts/pack-check.sh"
   },
   "devDependencies": {
@@ -30,5 +32,8 @@
     "playwright-core": "1.65.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "tar": "8.0.3"
   }
 }

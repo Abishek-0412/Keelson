@@ -5,7 +5,7 @@
  * gets no Node access.
  */
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BrowserWindow, Menu, type MenuItemConstructorOptions, app, dialog, session, shell } from 'electron';
@@ -15,7 +15,8 @@ import type { Launcher } from 'keelson-mcp/dist/servers/sync.js';
 import { type UiServer, startUiServer } from 'keelson-mcp/dist/ui-server.js';
 import { addRecent, parseRecent, projectArg } from './projects.js';
 
-const CLI = fileURLToPath(import.meta.resolve('keelson-mcp/dist/cli.js'));
+/** Set when running as an AppImage: the path of the .AppImage file itself. */
+const APPIMAGE = process.env.APPIMAGE;
 /** The built dashboard: next to the app once packaged, or apps/web/dist in the repo. */
 const WEB_DIR = app.isPackaged ? join(process.resourcesPath, 'web') : fileURLToPath(new URL('../../web/dist/', import.meta.url));
 /** Window and taskbar icon (Linux and Windows); installers take theirs from build/ too. */
@@ -23,8 +24,22 @@ const ICON = app.isPackaged ? join(process.resourcesPath, 'icon.png') : fileURLT
 /** Unpackaged, argv includes the app folder itself; leave it out when looking for a project folder. */
 const APP_PATH = app.isPackaged ? undefined : app.getAppPath();
 
+/**
+ * The CLI that agents start: bundled in the installed app's resources, or packages/mcp/dist in the repo.
+ * An AppImage mounts at a new temporary path on every launch, so agents get a copy at a fixed path.
+ */
+async function cliPath(): Promise<string> {
+  if (!app.isPackaged) return fileURLToPath(import.meta.resolve('keelson-mcp/dist/cli.js'));
+  const bundled = join(process.resourcesPath, 'keelson');
+  if (!APPIMAGE) return join(bundled, 'cli.mjs');
+  const stable = join(app.getPath('userData'), 'cli');
+  await cp(bundled, stable, { recursive: true, force: true });
+  return join(stable, 'cli.mjs');
+}
+let cli = '';
+
 /** Agents start shared servers with this app's own binary running the CLI as Node, so Node need not be installed. */
-const launcher = (): Launcher => ({ command: process.execPath, args: [CLI], env: { ELECTRON_RUN_AS_NODE: '1' } });
+const launcher = (): Launcher => ({ command: APPIMAGE ?? process.execPath, args: [cli], env: { ELECTRON_RUN_AS_NODE: '1' } });
 
 const recentFile = () => join(app.getPath('userData'), 'recent-projects.json');
 let recent: string[] = [];
@@ -172,6 +187,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     // The dashboard needs no device access; only writing to the clipboard (copy buttons) is allowed.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(permission === 'clipboard-sanitized-write'));
+    cli = await cliPath();
     recent = parseRecent(await readFile(recentFile(), 'utf8').catch(() => null)).filter((d) => existsSync(d));
     win = createWindow();
     buildMenu();
