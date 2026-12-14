@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { InMemoryAdapter, Memory, type ProjectData, emptyProject } from '../src/index.js';
+import { InMemoryAdapter, Memory, ProjectData, emptyProject } from '../src/index.js';
 
 export const SEED_PATH = fileURLToPath(new URL('../../../fixtures/harbor-api.json', import.meta.url));
 
 export const NOW = new Date('2026-11-30T12:00:00.000Z');
 
 export function seedData(): ProjectData {
-  return JSON.parse(readFileSync(SEED_PATH, 'utf8')) as ProjectData;
+  // Parsed like a stored file, so defaults (such as lastUsedAt) are filled in.
+  return ProjectData.parse(JSON.parse(readFileSync(SEED_PATH, 'utf8')));
 }
 
 export function seededMemory(now: Date = NOW) {

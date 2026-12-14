@@ -32,6 +32,7 @@ export const EVENT_TYPES = [
   'pinned',
   'unpinned',
   'imported',
+  'expired',
 ] as const;
 
 export const Status = z.enum(STATUSES);
@@ -94,6 +95,8 @@ export const Decision = z.strictObject({
   rejectedReason: Reason.nullable().default(null),
   forgottenAt: IsoDate.nullable().default(null),
   forgottenReason: Reason.nullable().default(null),
+  /** Last time recall or search returned it; tracked only while a retention period is set. */
+  lastUsedAt: IsoDate.nullable().default(null),
   createdAt: IsoDate,
   updatedAt: IsoDate,
 });

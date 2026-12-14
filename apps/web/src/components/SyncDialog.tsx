@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { errorMessage } from '../lib/format';
 import { type AgentId, type AgentPlan, type Change, type SyncPlan, pendingCount } from '../lib/servers';
 import { Dialog } from './Dialog';
@@ -12,7 +12,27 @@ const ACTION: Record<Change['action'], { mark: string; label: string; tone: stri
   keep: { mark: '=', label: 'Unchanged', tone: 'text-muted border-border' },
 };
 
-function ChangeRow({ change }: { change: Change }) {
+/** Text that differs between syncing servers (config files) and skills (links in a folder). */
+export interface SyncWording {
+  conflict: (name: string) => ReactNode;
+  footer: ReactNode;
+}
+
+const SERVER_WORDING: SyncWording = {
+  conflict: (name) => (
+    <>
+      This file already has its own server named <code>{name}</code>, so sync leaves it alone. Rename ours or remove that one.
+    </>
+  ),
+  footer: (
+    <>
+      Only Throughline's own entries change; your other settings and servers stay as they are. The previous file is kept next to it as{' '}
+      <code>.throughline.bak</code>. Restart an agent to load its new servers.
+    </>
+  ),
+};
+
+function ChangeRow({ change, wording }: { change: Change; wording: SyncWording }) {
   const a = ACTION[change.action];
   const snippet = change.action === 'remove' ? change.before : change.after;
   return (
@@ -24,11 +44,7 @@ function ChangeRow({ change }: { change: Change }) {
         </span>
         <code className="font-semibold">{change.name}</code>
       </div>
-      {change.action === 'conflict' && (
-        <p className="mt-1 text-xs text-muted">
-          This file already has its own server named <code>{change.name}</code>, so sync leaves it alone. Rename ours or remove that one.
-        </p>
-      )}
+      {change.action === 'conflict' && <p className="mt-1 text-xs text-muted">{wording.conflict(change.name)}</p>}
       {snippet && (
         <details className="mt-1">
           <summary className="cursor-pointer text-xs text-muted">
@@ -46,7 +62,17 @@ function ChangeRow({ change }: { change: Change }) {
   );
 }
 
-function AgentSection({ plan, checked, onToggle }: { plan: AgentPlan; checked: boolean; onToggle: (on: boolean) => void }) {
+function AgentSection({
+  plan,
+  checked,
+  onToggle,
+  wording,
+}: {
+  plan: AgentPlan;
+  checked: boolean;
+  onToggle: (on: boolean) => void;
+  wording: SyncWording;
+}) {
   const pending = pendingCount(plan);
   const shown = plan.changes.filter((c) => c.action !== 'keep');
   return (
@@ -71,7 +97,7 @@ function AgentSection({ plan, checked, onToggle }: { plan: AgentPlan; checked: b
       {shown.length > 0 && (
         <ul className="mt-2 divide-y divide-border">
           {shown.map((c) => (
-            <ChangeRow key={c.name} change={c} />
+            <ChangeRow key={c.name} change={c} wording={wording} />
           ))}
         </ul>
       )}
@@ -81,21 +107,32 @@ function AgentSection({ plan, checked, onToggle }: { plan: AgentPlan; checked: b
 
 interface Props {
   open: boolean;
-  plan: SyncPlan | null;
+  plan: Pick<SyncPlan, 'agents'> | null;
   onClose: () => void;
   onApply: (versions: Partial<Record<AgentId, string>>) => Promise<void>;
+  wording?: SyncWording;
 }
 
 /** Shows exactly what sync would write to each agent's config, and writes only the agents left ticked. */
-export function SyncDialog({ open, plan, onClose, onApply }: Props) {
+export function SyncDialog({ open, plan, onClose, onApply, wording = SERVER_WORDING }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title="Review and sync" wide>
-      {plan && <SyncBody plan={plan} onClose={onClose} onApply={onApply} />}
+      {plan && <SyncBody plan={plan} onClose={onClose} onApply={onApply} wording={wording} />}
     </Dialog>
   );
 }
 
-function SyncBody({ plan, onClose, onApply }: { plan: SyncPlan; onClose: () => void; onApply: Props['onApply'] }) {
+function SyncBody({
+  plan,
+  onClose,
+  onApply,
+  wording,
+}: {
+  plan: Pick<SyncPlan, 'agents'>;
+  onClose: () => void;
+  onApply: Props['onApply'];
+  wording: SyncWording;
+}) {
   const writable = plan.agents.filter((a) => a.status === 'ready' && pendingCount(a) > 0);
   const [chosen, setChosen] = useState<Set<AgentId>>(() => new Set(writable.map((a) => a.id)));
   const [error, setError] = useState('');
@@ -123,6 +160,7 @@ function SyncBody({ plan, onClose, onApply }: { plan: SyncPlan; onClose: () => v
           <AgentSection
             key={a.id}
             plan={a}
+            wording={wording}
             checked={chosen.has(a.id)}
             onToggle={(on) =>
               setChosen((prev) => {
@@ -135,10 +173,7 @@ function SyncBody({ plan, onClose, onApply }: { plan: SyncPlan; onClose: () => v
           />
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted">
-        Only Throughline's own entries change; your other settings and servers stay as they are. The previous file is kept next to it as{' '}
-        <code>.throughline.bak</code>. Restart an agent to load its new servers.
-      </p>
+      <p className="mt-3 text-xs text-muted">{wording.footer}</p>
       <div className="mt-4 flex justify-end gap-2">
         <Button onClick={onClose} autoFocus>
           {total ? 'Cancel' : 'Close'}

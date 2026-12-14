@@ -130,11 +130,12 @@ erDiagram
     string[] tags "<= 10 x 32 chars"
     bool pinned
     string forgottenAt "set when forgotten"
+    string lastUsedAt "last recall, only with retention on"
     string rejectedReason
     string[] flags "secret_warning, injection_warning"
   }
   EVENT {
-    string type "created, edited, accepted, rejected, ..."
+    string type "created, edited, accepted, rejected, ..., expired"
     string actor "agent | human"
     string at
   }
@@ -179,6 +180,10 @@ stateDiagram-v2
   retires only when a person accepts the successor.
 - Every change appends an event, and every edit stores a revision, so the
   history shows who did what.
+- Retention (off unless `--retention-days` or `THROUGHLINE_RETENTION_DAYS`
+  is set) permanently deletes unpinned decisions that nobody changed or
+  recalled for that many days, whatever their status, and logs one `expired`
+  event. See workflow 12 in [workflows.md](workflows.md).
 
 ## Storage design
 

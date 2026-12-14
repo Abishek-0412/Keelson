@@ -14,6 +14,7 @@ const NAV = [
   { to: '/app/search', label: 'Search' },
   { to: '/app/connect', label: 'Connect' },
   { to: '/app/servers', label: 'MCP servers' },
+  { to: '/app/skills', label: 'Skills' },
   { to: '/app/settings', label: 'Settings' },
   { to: '/guide', label: 'Guide' },
 ];

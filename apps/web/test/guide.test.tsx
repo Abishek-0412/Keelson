@@ -25,13 +25,14 @@ describe('guide parser', () => {
 
   it('parses the real guide into the sections the page promises', () => {
     const ids = parseGuide(SOURCE).sections.map((s) => s.id);
-    // share-mcp-servers-across-agents is linked from the MCP servers page.
+    // share-mcp-servers-across-agents and share-skills-across-agents are linked from their pages.
     for (const id of [
       'requirements',
       'install',
       'run-it',
       'connect-your-agents',
       'share-mcp-servers-across-agents',
+      'share-skills-across-agents',
       'how-it-works',
       'troubleshooting',
     ])

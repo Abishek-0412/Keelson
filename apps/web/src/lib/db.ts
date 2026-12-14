@@ -13,7 +13,8 @@ export const DB_NAME = 'throughline';
 const ACTIVE_KEY = 'activeProjectId';
 
 export function harborSeed(): ProjectData {
-  return structuredClone(seed) as ProjectData;
+  // Parsing fills defaults for fields the fixture leaves out (such as lastUsedAt).
+  return ProjectDataSchema.parse(structuredClone(seed));
 }
 
 export function openThroughlineDB(name = DB_NAME): Promise<DB> {
