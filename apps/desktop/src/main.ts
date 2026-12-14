@@ -48,6 +48,7 @@ async function openFolder(dir: string): Promise<void> {
       webDir: WEB_DIR,
       port: 0,
       servers: { home: defaultHome(), launcher: launcher() },
+      desktop: true,
     });
     const previous = ui;
     ui = next;

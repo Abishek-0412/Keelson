@@ -53,6 +53,8 @@ export function useProject(): { data: ProjectData; run: StoreValue['run']; query
 export interface LocalAccess {
   token: string;
   fetch?: typeof fetch;
+  /** Running inside the desktop app, which hides pages meant for the browser and terminal. */
+  desktop?: boolean;
 }
 
 interface Props {

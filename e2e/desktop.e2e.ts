@@ -45,6 +45,17 @@ describe('desktop app', () => {
     );
     const memory = JSON.parse(await readFile(join(project, '.keelson', 'memory.json'), 'utf8'));
     expect(memory.schemaVersion).toBe(1);
+    const nav = page.getByRole('navigation', { name: 'App' });
+    expect(await nav.getByRole('link').allTextContents()).toEqual([
+      'Timeline',
+      'Board',
+      'Architecture',
+      'Search',
+      'Connect',
+      'MCP servers',
+      'Skills',
+      'Guide',
+    ]);
     expect(await readFile(join(home, '.config', 'Keelson', 'recent-projects.json'), 'utf8')).toContain(project);
   });
 

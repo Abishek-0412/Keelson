@@ -19,7 +19,7 @@ afterEach(async () => {
   ui = null;
 });
 
-async function setup() {
+async function setup(opts: { desktop?: boolean } = {}) {
   const projectDir = await tempDir();
   const webDir = await tempDir();
   await writeFile(join(webDir, 'index.html'), INDEX);
@@ -27,7 +27,7 @@ async function setup() {
   await writeFile(join(webDir, 'assets', 'app.js'), 'console.log(1)');
   const project = openProject(projectDir);
   await project.memory.remember('human', { title: 'Seed', body: 'b' });
-  ui = await startUiServer({ adapter: project.adapter, webDir, port: 0, token: 'test-token' });
+  ui = await startUiServer({ adapter: project.adapter, webDir, port: 0, token: 'test-token', ...opts });
   const base = new URL(ui.url).origin;
   const api = (path: string, init: RequestInit = {}) =>
     fetch(`${base}${path}`, {
@@ -57,12 +57,18 @@ describe('keelson ui: page', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<meta name="keelson-local" content="test-token">');
+    expect(html).not.toContain('keelson-shell');
     const csp = res.headers.get('content-security-policy') ?? '';
     const hash = createHash('sha256').update(THEME_SCRIPT).digest('base64');
     expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toContain("'unsafe-eval'");
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
+  it('tells the page when it runs in the desktop app', async () => {
+    const { base } = await setup({ desktop: true });
+    expect(await (await fetch(`${base}/app/board`)).text()).toContain('<meta name="keelson-shell" content="desktop">');
   });
 
   it('serves assets with their type and never serves files outside the web folder', async () => {

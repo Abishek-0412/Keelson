@@ -127,7 +127,6 @@ describe('keelson ui (local memory file)', () => {
     const { page, errors, close } = await newPage();
     const response = await page.goto(ui.url);
     expect(response?.headers()['content-security-policy']).toContain("script-src 'self' 'sha256-");
-    await page.getByText('Local file').waitFor();
     await page.getByRole('button', { name: 'Accept Use Fastify for HTTP' }).click();
     await expect.poll(async () => JSON.parse(await readFile(openProject(repo).file, 'utf8')).decisions[0].status).toBe('accepted');
     expect(errors).toEqual([]);

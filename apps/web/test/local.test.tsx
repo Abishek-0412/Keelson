@@ -111,13 +111,30 @@ describe('dashboard in local mode', () => {
     const { router } = renderLocal(fetchLocal, '/');
     expect(await screen.findByText('Use Fastify for HTTP')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/app/board');
-    expect(screen.getByText('Local file')).toBeInTheDocument();
+    expect(screen.queryByText('Local file')).toBeNull();
     expect(screen.queryByLabelText('Active project')).toBeNull();
 
     await act(() => router.navigate('/app/settings'));
     expect(await screen.findByText(/Local file/, { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText(`${repo}/.keelson/memory.json`)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reload demo data' })).toBeNull();
+  });
+
+  it('in the desktop app, leaves out the Settings page', async () => {
+    const { fetchLocal } = await startLocal();
+    const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+    render(
+      <StoreProvider local={{ token: 'tok', fetch: fetchLocal, desktop: true }}>
+        <RouterProvider router={router} />
+      </StoreProvider>,
+    );
+    expect(await screen.findByText('Use Fastify for HTTP')).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'App' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Timeline', 'Board', 'Architecture', 'Search', 'Connect', 'MCP servers', 'Skills', 'Guide']);
   });
 
   it('accepting a card on the board writes it to the memory file the agents read', async () => {

@@ -12,6 +12,11 @@ export function localToken(doc: Document = document): string | null {
   return doc.querySelector<HTMLMetaElement>('meta[name="keelson-local"]')?.content || null;
 }
 
+/** True when the page runs inside the Keelson desktop app (its server adds this tag). */
+export function inDesktopApp(doc: Document = document): boolean {
+  return doc.querySelector<HTMLMetaElement>('meta[name="keelson-shell"]')?.content === 'desktop';
+}
+
 const MAX_ATTEMPTS = 3;
 
 /**

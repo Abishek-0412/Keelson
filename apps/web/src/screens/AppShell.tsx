@@ -8,6 +8,7 @@ import { useStore } from '../lib/store';
 import { renderedScheme, toggleScheme, watchSchemeAcrossTabs } from '../lib/theme';
 import { Logo } from '../components/Logo';
 
+/** `desktop: false` pages are left out of the desktop app. */
 const NAV = [
   { to: '/app/timeline', label: 'Timeline' },
   { to: '/app/board', label: 'Board' },
@@ -16,7 +17,7 @@ const NAV = [
   { to: '/app/connect', label: 'Connect' },
   { to: '/app/servers', label: 'MCP servers' },
   { to: '/app/skills', label: 'Skills' },
-  { to: '/app/settings', label: 'Settings' },
+  { to: '/app/settings', label: 'Settings', desktop: false },
   { to: '/guide', label: 'Guide' },
 ];
 
@@ -57,7 +58,9 @@ export function AppShell() {
 
 function Shell() {
   const wide = useWide();
-  const { data, notice } = useStore();
+  const { notice, local } = useStore();
+  const desktop = local?.desktop === true;
+  const nav = desktop ? NAV.filter((n) => n.desktop !== false) : NAV;
   const [shownNotice, setShownNotice] = useState(notice);
 
   useEffect(() => {
@@ -104,7 +107,7 @@ function Shell() {
       <div className="mx-auto flex max-w-7xl">
         <nav aria-label="App" className={wide ? 'w-48 shrink-0 border-r border-border p-3' : ''}>
           <ul id="app-nav" {...(wide ? {} : { popover: 'auto' as const })} className={wide ? 'space-y-1' : 'app-nav-popover'}>
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <li key={n.to}>
                 <NavLink
                   to={n.to}
@@ -118,10 +121,6 @@ function Shell() {
           </ul>
         </nav>
         <main id="main" className="min-w-0 flex-1 p-4 md:p-6">
-          <p className="mb-1 text-xs uppercase tracking-wide text-muted">Project</p>
-          <p className="mb-4 text-sm font-medium" data-testid="active-project">
-            {data?.project.name}
-          </p>
           <Outlet />
         </main>
       </div>
@@ -142,13 +141,8 @@ function Shell() {
 function ProjectSwitcher() {
   const { mode, data, projects, switchProject } = useStore();
   const [creating, setCreating] = useState(false);
-  if (mode === 'local') {
-    return (
-      <span className="rounded-md border border-border px-2 py-1 text-sm" title="Memory file served by keelson ui">
-        Local file
-      </span>
-    );
-  }
+  // A local dashboard serves one memory file, so there is nothing to switch.
+  if (mode === 'local') return null;
   return (
     <>
       <label className="flex items-center gap-1 text-sm">

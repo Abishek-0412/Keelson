@@ -19,6 +19,8 @@ export interface UiServerOptions {
   token?: string;
   /** Enables the Servers page API (one MCP server list synced to every agent). */
   servers?: SyncContext;
+  /** Set by the desktop app: the page then shows only what the app needs. */
+  desktop?: boolean;
 }
 
 export interface UiServer {
@@ -79,7 +81,10 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
   const html = await readFile(join(opts.webDir, 'index.html'), 'utf8');
   const site: StaticSite = {
     root: opts.webDir,
-    page: html.replace('</head>', `<meta name="keelson-local" content="${token}"></head>`),
+    page: html.replace(
+      '</head>',
+      `<meta name="keelson-local" content="${token}">${opts.desktop ? '<meta name="keelson-shell" content="desktop">' : ''}</head>`,
+    ),
     pageHeaders: { 'content-security-policy': contentSecurityPolicy(html) },
     headers: { ...SECURITY_HEADERS },
     assetCache: 'no-cache',

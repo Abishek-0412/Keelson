@@ -12,7 +12,7 @@ describe('visitor demo path (no install)', () => {
     await user.click(await screen.findByRole('link', { name: 'Try the demo' }));
     const proposed = await column(/Proposed/);
     expect(within(proposed).getByText('Use Redis for rate-limit counters')).toBeInTheDocument();
-    expect(screen.getByTestId('active-project')).toHaveTextContent('Harbor API');
+    expect(screen.getByLabelText('Active project')).toHaveDisplayValue('Harbor API');
   });
 
   it('shows all four columns, keeping empty ones visible', async () => {
@@ -154,7 +154,7 @@ describe('projects, import and export', () => {
     await user.selectOptions(await screen.findByLabelText('Active project'), '__new__');
     await user.type(within(openDialog()).getByLabelText('Name'), 'My Repo');
     await user.click(within(openDialog()).getByRole('button', { name: 'Create' }));
-    await waitFor(() => expect(screen.getByTestId('active-project')).toHaveTextContent('My Repo'));
+    await waitFor(() => expect(screen.getByLabelText('Active project')).toHaveDisplayValue('My Repo'));
     expect(await screen.findByText('Nothing waiting for review.')).toBeInTheDocument();
   });
 
@@ -200,7 +200,7 @@ describe('projects, import and export', () => {
     const input = await screen.findByTestId('import-input');
     fireEvent.change(input, { target: { files: [new File([JSON.stringify(other)], 'copy.json', { type: 'application/json' })] } });
     await user.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Import' }));
-    await waitFor(() => expect(screen.getByTestId('active-project')).toHaveTextContent('Harbor Copy'));
+    await waitFor(() => expect(screen.getByLabelText('Active project')).toHaveDisplayValue('Harbor Copy'));
   });
 
   it('wipe needs the project name typed before it runs', async () => {
