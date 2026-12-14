@@ -1,25 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sep } from 'node:path';
 import { KeelsonError } from '@keelson/core';
-import { readBody, sendJson } from '../http-util.js';
+import { jsonBody, sendJson } from '../http-util.js';
 import { AGENT_IDS, ConflictError, PRESETS, configFile, loadConfig, loadSecrets, saveConfig, saveSecrets } from './config.js';
 import { applySkills, discoverSkills, loadSkillsConfig, planSkills, saveSkillsConfig, skillsFile } from './skills.js';
 import { type SyncContext, applySync, planSync } from './sync.js';
-
-const MAX_BODY = 512 * 1024;
-
-async function jsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
-    throw new KeelsonError('VALIDATION', 'Send application/json');
-  }
-  try {
-    const body = JSON.parse(await readBody(req, MAX_BODY)) as unknown;
-    if (typeof body === 'object' && body !== null && !Array.isArray(body)) return body as Record<string, unknown>;
-  } catch {
-    // fall through
-  }
-  throw new KeelsonError('VALIDATION', 'Body must be a JSON object');
-}
 
 /** `{ configVersion, versions: { agent: version } }` from a sync request body. */
 function syncRequest(body: Record<string, unknown>): { configVersion: string; versions: Record<string, string> } {

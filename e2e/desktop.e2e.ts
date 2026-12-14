@@ -56,6 +56,7 @@ describe('desktop app', () => {
       'Connect',
       'MCP servers',
       'Skills',
+      'Rulewarden',
       'Guide',
     ]);
     expect(await readFile(join(home, '.config', 'Keelson', 'recent-projects.json'), 'utf8')).toContain(project);

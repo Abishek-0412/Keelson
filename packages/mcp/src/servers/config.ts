@@ -319,6 +319,18 @@ export const PRESETS: Record<string, { label: string; spec: ServerSpec }> = {
       agents: [...AGENT_IDS],
     },
   },
+  rulewarden: {
+    label: 'Rulewarden',
+    spec: {
+      transport: 'stdio',
+      command: 'npx',
+      args: ['-y', '@abishek-0412/rulewarden-mcp'],
+      env: {},
+      description: "The repo's rulewarden.yaml rules: read them before editing, check changes before finishing",
+      enabled: true,
+      agents: [...AGENT_IDS],
+    },
+  },
   notion: {
     label: 'Notion',
     spec: {

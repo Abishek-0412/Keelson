@@ -134,7 +134,7 @@ describe('dashboard in local mode', () => {
       within(nav)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Timeline', 'Board', 'Architecture', 'Search', 'Connect', 'MCP servers', 'Skills', 'Guide']);
+    ).toEqual(['Timeline', 'Board', 'Architecture', 'Search', 'Connect', 'MCP servers', 'Skills', 'Rulewarden', 'Guide']);
   });
 
   it('accepting a card on the board writes it to the memory file the agents read', async () => {

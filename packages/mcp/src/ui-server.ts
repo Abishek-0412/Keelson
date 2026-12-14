@@ -6,6 +6,7 @@ import { LIMITS, type ProjectData, ProjectData as ProjectDataSchema, type Storag
 import { SECURITY_HEADERS, contentSecurityPolicy } from '@keelson/core/node';
 import { type StaticSite, closeServer, listenLocal, readBody, sendJson, serveStatic, statusFor } from './http-util.js';
 import { logError } from './log.js';
+import { rulewardenRoutes } from './rulewarden/http.js';
 import { serversRoutes } from './servers/http.js';
 import type { SyncContext } from './servers/sync.js';
 
@@ -93,6 +94,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
   };
   const allowedHosts = new Set<string>();
   const servers = opts.servers ? serversRoutes(opts.servers) : null;
+  const rulewarden = opts.projectDir ? rulewardenRoutes(opts.projectDir) : null;
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
     if (!sameToken(req.headers['x-keelson-token'], token))
@@ -124,6 +126,7 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
       });
     }
     if (servers && (await servers(route, req, res))) return;
+    if (rulewarden && (await rulewarden(route, req, res))) return;
     return sendJson(res, 404, { code: 'NOT_FOUND', message: 'No such endpoint' });
   }
 

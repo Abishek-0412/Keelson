@@ -68,7 +68,7 @@ describe('Servers API on keelson ui', () => {
     expect(first.status).toBe(200);
     expect(first.body.config).toEqual({ version: 1, servers: {} });
     expect(first.body.file).toBe('~/.keelson/servers.json');
-    expect(Object.keys(first.body.presets)).toEqual(['postgres', 'cloudwatch', 'newrelic', 'linear', 'notion']);
+    expect(Object.keys(first.body.presets)).toEqual(['postgres', 'cloudwatch', 'newrelic', 'linear', 'rulewarden', 'notion']);
 
     const put = (version: string, servers: object) =>
       json('/api/servers', { method: 'PUT', body: JSON.stringify({ version, config: { version: 1, servers } }) });

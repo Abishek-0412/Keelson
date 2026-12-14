@@ -39,6 +39,22 @@ export async function readBody(req: IncomingMessage, max: number): Promise<strin
 }
 
 /** Listens on 127.0.0.1 only and resolves with the port actually bound. */
+const MAX_JSON_BODY = 512 * 1024;
+
+/** A JSON object request body, refused with a VALIDATION error otherwise. */
+export async function jsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+    throw new KeelsonError('VALIDATION', 'Send application/json');
+  }
+  try {
+    const body = JSON.parse(await readBody(req, MAX_JSON_BODY)) as unknown;
+    if (typeof body === 'object' && body !== null && !Array.isArray(body)) return body as Record<string, unknown>;
+  } catch {
+    // fall through
+  }
+  throw new KeelsonError('VALIDATION', 'Body must be a JSON object');
+}
+
 export async function listenLocal(server: Server, port: number): Promise<number> {
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);

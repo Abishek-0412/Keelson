@@ -17,6 +17,7 @@ const ICONS: Record<string, string> = {
   search: 'M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4',
   connect: 'M9 7V3M15 7V3M6 7h12v4a6 6 0 01-12 0zM12 17v4',
   servers: 'M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01',
+  rules: 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6zM9 12l2 2 4-4',
   skills: 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z',
   settings:
     'M12 9a3 3 0 100 6 3 3 0 000-6zM19 12l2-1-1-3-2.2.2-1.5-1.5L16.5 4l-3-1-1 2h-1l-1-2-3 1 .2 2.2L6.2 7.7 4 7.5l-1 3 2 1v1l-2 1 1 3 2.2-.2 1.5 1.5L7.5 20l3 1 1-2h1l1 2 3-1-.2-2.2 1.5-1.5 2.2.2 1-3-2-1z',
@@ -49,6 +50,7 @@ const NAV = [
   { to: '/app/connect', label: 'Connect', icon: 'connect', group: 'Agents' },
   { to: '/app/servers', label: 'MCP servers', icon: 'servers', group: 'Agents' },
   { to: '/app/skills', label: 'Skills', icon: 'skills', group: 'Agents' },
+  { to: '/app/rulewarden', label: 'Rulewarden', icon: 'rules', group: 'Agents' },
   { to: '/app/settings', label: 'Settings', icon: 'settings', group: 'Help', desktop: false },
   { to: '/guide', label: 'Guide', icon: 'guide', group: 'Help' },
 ];

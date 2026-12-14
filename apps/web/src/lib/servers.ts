@@ -72,8 +72,9 @@ export class ServersApiError extends Error {
   }
 }
 
-export function serversApi(token: string, fetchImpl: typeof fetch = (...a) => fetch(...a)) {
-  async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** A JSON caller for the local dashboard API, with the page token. Errors carry the server's message. */
+export function localCaller(token: string, fetchImpl: typeof fetch = (...a) => fetch(...a)) {
+  return async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     let res: Response;
     try {
       res = await fetchImpl(path, { ...init, headers: { 'x-keelson-token': token, 'content-type': 'application/json' } });
@@ -83,7 +84,11 @@ export function serversApi(token: string, fetchImpl: typeof fetch = (...a) => fe
     const body = (await res.json().catch(() => ({}))) as { message?: string };
     if (!res.ok) throw new ServersApiError(body.message ?? `Request failed (${res.status})`, res.status === 409);
     return body as T;
-  }
+  };
+}
+
+export function serversApi(token: string, fetchImpl: typeof fetch = (...a) => fetch(...a)) {
+  const call = localCaller(token, fetchImpl);
   return {
     load: () => call<Loaded>('/api/servers'),
     save: async (version: string, config: ServersConfig) =>
