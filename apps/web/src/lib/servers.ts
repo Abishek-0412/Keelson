@@ -90,6 +90,8 @@ export function serversApi(token: string, fetchImpl: typeof fetch = (...a) => fe
       (await call<{ version: string }>('/api/servers', { method: 'PUT', body: JSON.stringify({ version, config }) })).version,
     plan: () => call<SyncPlan>('/api/sync'),
     connect: () => call<ConnectInfo>('/api/connect'),
+    saveSecrets: async (values: Record<string, string>) =>
+      (await call<{ names: string[] }>('/api/secrets', { method: 'PUT', body: JSON.stringify({ values }) })).names,
     apply: async (configVersion: string, versions: Partial<Record<AgentId, string>>) =>
       (await call<{ results: SyncResult[] }>('/api/sync', { method: 'POST', body: JSON.stringify({ configVersion, versions }) })).results,
   };

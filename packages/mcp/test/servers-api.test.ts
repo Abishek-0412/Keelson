@@ -1,8 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openProject } from '../src/project.js';
-import { secretsFile } from '../src/servers/config.js';
+import { loadSecrets, secretsFile } from '../src/servers/config.js';
 import { type UiServer, startUiServer } from '../src/ui-server.js';
 import { tempDir } from './helpers.js';
 
@@ -91,6 +91,30 @@ describe('Servers API on keelson ui', () => {
     const res = await json('/api/servers');
     expect(res.body.secrets).toEqual(['DB_URL']);
     expect(JSON.stringify(res.body)).not.toContain('topsecret');
+  });
+
+  it('stores secrets write-only: keeps other lines, replaces same names, file stays private', async () => {
+    const { json, home } = await setup();
+    await mkdir(home.dir, { recursive: true });
+    await writeFile(secretsFile(home), '# mine\nDB_URL=old\nOTHER=keep\n', { mode: 0o600 });
+    const res = await json('/api/secrets', {
+      method: 'PUT',
+      body: JSON.stringify({ values: { DB_URL: 'postgres://u:p@h/db', API_KEY: 'a "quoted" key' } }),
+    });
+    expect(res).toEqual({ status: 200, body: { names: ['DB_URL', 'API_KEY'] } });
+    expect(await readFile(secretsFile(home), 'utf8')).toBe('# mine\nDB_URL="postgres://u:p@h/db"\nOTHER=keep\nAPI_KEY="a "quoted" key"\n');
+    expect((await loadSecrets(home)).get('API_KEY')).toBe('a "quoted" key');
+    if (process.platform !== 'win32') expect((await stat(secretsFile(home))).mode & 0o777).toBe(0o600);
+    expect(JSON.stringify((await json('/api/servers')).body)).not.toContain('postgres://u:p');
+  });
+
+  it('refuses bad secret names and multi-line values', async () => {
+    const { json } = await setup();
+    const put = (values: unknown) => json('/api/secrets', { method: 'PUT', body: JSON.stringify({ values }) });
+    expect((await put({ 'BAD NAME': 'x' })).status).toBe(400);
+    expect((await put({ OK: 'two\nlines' })).status).toBe(400);
+    expect((await put({})).status).toBe(400);
+    expect((await put(['x'])).status).toBe(400);
   });
 
   it('previews and then applies a sync, refusing a stale preview', async () => {

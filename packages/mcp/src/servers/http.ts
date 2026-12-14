@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sep } from 'node:path';
 import { KeelsonError } from '@keelson/core';
 import { readBody, sendJson } from '../http-util.js';
-import { AGENT_IDS, ConflictError, PRESETS, configFile, loadConfig, loadSecrets, saveConfig } from './config.js';
+import { AGENT_IDS, ConflictError, PRESETS, configFile, loadConfig, loadSecrets, saveConfig, saveSecrets } from './config.js';
 import { applySkills, discoverSkills, loadSkillsConfig, planSkills, saveSkillsConfig, skillsFile } from './skills.js';
 import { type SyncContext, applySync, planSync } from './sync.js';
 
@@ -69,6 +69,15 @@ export function serversRoutes(ctx: SyncContext) {
         const body = await jsonBody(req);
         if (typeof body.version !== 'string') throw new KeelsonError('VALIDATION', 'Body must be { version, config }');
         sendJson(res, 200, { version: await saveConfig(ctx.home, body.config, body.version) });
+        return true;
+      }
+      if (route === 'PUT /api/secrets') {
+        // Write-only: values go into secrets.env and are never sent back.
+        const body = await jsonBody(req);
+        if (typeof body.values !== 'object' || body.values === null || Array.isArray(body.values)) {
+          throw new KeelsonError('VALIDATION', 'Body must be { values: { NAME: value } }');
+        }
+        sendJson(res, 200, { names: await saveSecrets(ctx.home, body.values as Record<string, string>) });
         return true;
       }
       if (route === 'GET /api/sync') {

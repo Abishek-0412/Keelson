@@ -224,6 +224,38 @@ export async function loadSecrets(h: ServersHome): Promise<Map<string, string>> 
   return out;
 }
 
+const SECRET_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * Adds or replaces `NAME=value` lines in secrets.env (mode 0600). Other lines
+ * are kept. Values are written quoted so loadSecrets reads them back exactly.
+ */
+export async function saveSecrets(h: ServersHome, values: Record<string, string>): Promise<string[]> {
+  const entries = Object.entries(values);
+  if (entries.length === 0 || entries.length > MAX_SERVERS * 4) throw new KeelsonError('VALIDATION', 'Send 1 to 200 secrets');
+  for (const [name, value] of entries) {
+    if (!SECRET_KEY.test(name) || name.length > 64) throw new KeelsonError('VALIDATION', `${name}: use letters, digits and _`);
+    if (typeof value !== 'string' || value.length > 4000 || /[\r\n]/.test(value) || [...value].some(badChar)) {
+      throw new KeelsonError('VALIDATION', `${name}: the value must be one line of text`);
+    }
+  }
+  const file = secretsFile(h);
+  const raw = (await readText(file, 64 * 1024)) ?? '';
+  const pending = new Map(entries);
+  const lines = raw.split(/\r?\n/).map((line) => {
+    const name = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)?.[1];
+    if (!name || !pending.has(name)) return line;
+    const value = pending.get(name) as string;
+    pending.delete(name);
+    return `${name}="${value}"`;
+  });
+  while (lines.length > 0 && lines.at(-1) === '') lines.pop();
+  for (const [name, value] of pending) lines.push(`${name}="${value}"`);
+  await writeAtomic(file, `${lines.join('\n')}\n`, 0o600);
+  if (process.platform !== 'win32') await chmod(file, 0o600);
+  return entries.map(([name]) => name);
+}
+
 /** Fills `${NAME}` from the process environment first, then secrets.env. Lists anything missing. */
 export function resolve(value: string, env: NodeJS.ProcessEnv, secrets: Map<string, string>, missing: Set<string>): string {
   return value.replace(PLACEHOLDER, (_, name: string) => {

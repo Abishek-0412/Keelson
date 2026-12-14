@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { AgentCard, StatusIcon } from '../components/AgentCard';
 import { ConfirmDialog } from '../components/dialogs';
+import { ImportServersDialog } from '../components/ImportServersDialog';
 import { type EditTarget, ServerEditor } from '../components/ServerEditor';
 import { SyncDialog } from '../components/SyncDialog';
 import { Button, ErrorText, PageHeader } from '../components/bits';
-import { errorMessage } from '../lib/format';
+import { downloadText, errorMessage } from '../lib/format';
+import { toMcpJson } from '../lib/mcpjson';
 import {
   AGENTS,
   type AgentId,
@@ -129,6 +131,7 @@ function ServersPage({ api }: { api: ServersClient }) {
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -189,6 +192,14 @@ function ServersPage({ api }: { api: ServersClient }) {
     <>
       <PageHeader title="MCP servers">
         <Button onClick={() => setEditing({ name: null, spec: null })}>Add server</Button>
+        <Button onClick={() => setImporting(true)}>Import</Button>
+        <Button
+          onClick={() => downloadText('mcp-servers.json', toMcpJson(loaded.config))}
+          disabled={names.length === 0}
+          title="Download the list as .mcp.json. Secrets stay as ${NAME} placeholders."
+        >
+          Export
+        </Button>
         <Button variant="primary" onClick={() => setSyncOpen(true)}>
           {pending ? `Review and sync (${pending})` : 'Review sync'}
         </Button>
@@ -216,9 +227,12 @@ function ServersPage({ api }: { api: ServersClient }) {
           <p className="mx-auto mt-1 max-w-md text-sm text-muted">
             Add PostgreSQL, CloudWatch, New Relic, Linear, Notion or any other MCP server once, and every agent gets it.
           </p>
-          <Button variant="primary" className="mt-3" onClick={() => setEditing({ name: null, spec: null })}>
-            Add your first server
-          </Button>
+          <div className="mt-3 flex justify-center gap-2">
+            <Button variant="primary" onClick={() => setEditing({ name: null, spec: null })}>
+              Add your first server
+            </Button>
+            <Button onClick={() => setImporting(true)}>Import .mcp.json</Button>
+          </div>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -262,6 +276,20 @@ function ServersPage({ api }: { api: ServersClient }) {
             c.servers[name] = spec;
           });
           notify(previous ? `Saved ${name}` : `Added ${name}. Review and sync to send it to your agents.`);
+        }}
+      />
+      <ImportServersDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        existing={names}
+        secretNames={loaded.secrets}
+        onImport={async (servers) => {
+          const secrets = Object.assign({}, ...servers.map((s) => s.secrets));
+          if (Object.keys(secrets).length > 0) await api.saveSecrets(secrets);
+          await change((c) => {
+            for (const s of servers) c.servers[s.name] = s.spec;
+          });
+          notify(`Imported ${servers.length} server${servers.length === 1 ? '' : 's'}. Review and sync to send them to your agents.`);
         }}
       />
       <ConfirmDialog

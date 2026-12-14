@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openProject } from '../../../packages/mcp/src/project';
 import { type UiServer, startUiServer } from '../../../packages/mcp/src/ui-server';
 import { linesToList, linesToRecord, placeholders, recordToLines, signsInItself } from '../src/lib/servers';
@@ -154,6 +154,42 @@ describe('MCP servers page', () => {
 });
 
 describe('servers helpers', () => {
+  it('imports a pasted .mcp.json: secrets go to secrets.env, the list keeps placeholders, export gives them back', async () => {
+    const { user, home } = await renderServers();
+    await user.click(screen.getByRole('button', { name: 'Import .mcp.json' }));
+    const dialog = screen.getByRole('dialog', { name: 'Import MCP servers' });
+    const file = {
+      mcpServers: {
+        db: { command: 'npx', args: ['-y', 'pg-mcp', 'postgresql://app:s3cret@db/app'] },
+        docs: { url: 'https://docs.example.com/mcp' },
+      },
+    };
+    await user.click(within(dialog).getByLabelText('Or paste JSON'));
+    await user.paste(JSON.stringify(file));
+    await user.click(within(dialog).getByRole('button', { name: 'Preview' }));
+    expect(within(dialog).getByText('Secrets moved to secrets.env: DB_URL')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('checkbox', { name: /docs/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Import 1 server' }));
+
+    await screen.findByText(/Imported 1 server/);
+    const saved = await readFile(join(home.dir, 'servers.json'), 'utf8');
+    expect(JSON.parse(saved).servers.db.args).toEqual(['-y', 'pg-mcp', '${DB_URL}']);
+    expect(saved).not.toContain('s3cret');
+    expect(await readFile(join(home.dir, 'secrets.env'), 'utf8')).toBe('DB_URL="postgresql://app:s3cret@db/app"\n');
+    expect(JSON.parse(saved).servers.docs).toBeUndefined();
+
+    let exported: Blob | undefined;
+    const spy = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      exported = b as Blob;
+      return 'blob:x';
+    });
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    spy.mockRestore();
+    expect(JSON.parse(await (exported as Blob).text())).toEqual({
+      mcpServers: { db: { command: 'npx', args: ['-y', 'pg-mcp', '${DB_URL}'] } },
+    });
+  });
+
   it('converts line lists both ways and names the bad line', () => {
     expect(linesToRecord('A=1\n\n B = two \n', '=')).toEqual({ record: { A: '1', B: 'two' } });
     expect(linesToRecord('Api-Key: ${K}', ':')).toEqual({ record: { 'Api-Key': '${K}' } });

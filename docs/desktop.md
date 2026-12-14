@@ -50,6 +50,12 @@ re-sync from the MCP servers page.
    You can use the same command and argument, plus `--project-dir <project>`,
    to connect an agent to the memory by hand.
 
+   To bring in servers you already use, click **Import** and choose an
+   `.mcp.json` (Claude Code, Cursor, Claude Desktop) or VS Code `mcp.json`.
+   Secret values move into `secrets.env`; the list keeps `${NAME}`
+   placeholders. **Export** downloads the list as `.mcp.json`, without
+   secrets. **Add server** adds one by hand.
+
 **Where your data lives:** project memory in each project's `.keelson`
 folder; the shared server list, secrets and skills list in `~/.keelson`
 (Windows: `%USERPROFILE%\.keelson`); the recent-projects list in
