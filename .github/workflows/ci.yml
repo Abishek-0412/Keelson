@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm run test:coverage
-      - run: npm run test:e2e # Chrome is preinstalled on ubuntu-latest
+      # Chrome is preinstalled on ubuntu-latest; the desktop app needs a display, so xvfb provides one.
+      - run: xvfb-run -a npm run test:e2e
       - run: npm run test:pack
       - run: npm audit --audit-level=high
