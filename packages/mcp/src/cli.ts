@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { ProjectData } from '@throughline/core';
+import { ProjectData } from '@keelson/core';
 import { logError, logInfo } from './log.js';
 import { openProject } from './project.js';
 import { VERSION, createServer } from './server.js';
@@ -16,24 +16,24 @@ import { applySkills, loadSkillsConfig, planSkills, saveSkillsConfig } from './s
 import { type Launcher, type SyncContext, applySync, pendingChanges, planSync } from './servers/sync.js';
 import { startUiServer } from './ui-server.js';
 
-const USAGE = `throughline-mcp ${VERSION}
+const USAGE = `keelson-mcp ${VERSION}
 
 Usage:
-  throughline-mcp [--project-dir <dir>] [--retention-days <n>]
+  keelson-mcp [--project-dir <dir>] [--retention-days <n>]
                                                          Run the MCP server on stdio; with a retention period,
                                                          decisions not changed or recalled for <n> days are
                                                          deleted (pinned ones are kept)
-  throughline-mcp ui [--project-dir <dir>] [--port <n>]  Open the dashboard on 127.0.0.1 (default port 4317)
-  throughline-mcp site [--port <n>]                      Run the public demo site and read-only /mcp locally (default port 8788)
-  throughline-mcp sync [--yes] [--home <dir>]            Preview (or with --yes, write) the shared server list into
+  keelson-mcp ui [--project-dir <dir>] [--port <n>]  Open the dashboard on 127.0.0.1 (default port 4317)
+  keelson-mcp site [--port <n>]                      Run the public demo site and read-only /mcp locally (default port 8788)
+  keelson-mcp sync [--yes] [--home <dir>]            Preview (or with --yes, write) the shared server list into
                                                          Claude Code, Codex and Cursor configs
-  throughline-mcp skills [--yes] [--home <dir>]          Preview (or with --yes, link) shared skills into the
+  keelson-mcp skills [--yes] [--home <dir>]          Preview (or with --yes, link) shared skills into the
                                                          Claude Code, Codex and Cursor skills folders
-  throughline-mcp skills add|remove <dir>                Add or remove a folder of skills (<dir>/<name>/SKILL.md)
-  throughline-mcp run <name> [--home <dir>]              Start one server from the list (agents call this; fills in secrets)
+  keelson-mcp skills add|remove <dir>                Add or remove a folder of skills (<dir>/<name>/SKILL.md)
+  keelson-mcp run <name> [--home <dir>]              Start one server from the list (agents call this; fills in secrets)
 
-Memory lives in <dir>/.throughline/memory.json (default dir: the current folder).
-The shared server list lives in ~/.throughline/servers.json (or --home / THROUGHLINE_HOME); secrets in secrets.env next to it.
+Memory lives in <dir>/.keelson/memory.json (default dir: the current folder).
+The shared server list lives in ~/.keelson/servers.json (or --home / KEELSON_HOME); secrets in secrets.env next to it.
 Skill folders are listed in skills.json in the same place.`;
 
 /** Finds a bundled file: next to dist/ when packed, or in the repo when run from a clone. */
@@ -81,7 +81,7 @@ async function sync(ctx: SyncContext, write: boolean): Promise<void> {
 async function skills(ctx: SyncContext, args: string[], write: boolean): Promise<void> {
   const [action, dir] = args;
   if (action === 'add' || action === 'remove') {
-    if (!dir) throw new Error(`Usage: throughline-mcp skills ${action} <dir>`);
+    if (!dir) throw new Error(`Usage: keelson-mcp skills ${action} <dir>`);
     const path = resolve(dir);
     const { config, version } = await loadSkillsConfig(ctx.home);
     const has = config.sources.includes(path);
@@ -89,16 +89,14 @@ async function skills(ctx: SyncContext, args: string[], write: boolean): Promise
     if (action === 'remove' && !has) return void process.stdout.write(`Not listed: ${path}\n`);
     const sources = action === 'add' ? [...config.sources, path] : config.sources.filter((s) => s !== path);
     await saveSkillsConfig(ctx.home, { ...config, sources }, version);
-    process.stdout.write(
-      `${action === 'add' ? 'Added' : 'Removed'} ${path}. Run \`throughline-mcp skills --yes\` to update your agents.\n`,
-    );
+    process.stdout.write(`${action === 'add' ? 'Added' : 'Removed'} ${path}. Run \`keelson-mcp skills --yes\` to update your agents.\n`);
     return;
   }
-  if (action !== undefined) throw new Error('Usage: throughline-mcp skills [add|remove <dir>] [--yes]');
+  if (action !== undefined) throw new Error('Usage: keelson-mcp skills [add|remove <dir>] [--yes]');
 
   const plan = await planSkills(ctx);
   const out = [
-    `${plan.skills.length} skill(s) found${plan.skills.length || plan.skipped.length ? '' : '. Add a folder with `throughline-mcp skills add <dir>`.'}`,
+    `${plan.skills.length} skill(s) found${plan.skills.length || plan.skipped.length ? '' : '. Add a folder with `keelson-mcp skills add <dir>`.'}`,
   ];
   for (const s of plan.skipped) out.push(`  skipped  ${s.name ? `${s.source}/${s.name}` : s.source}: ${s.reason}`);
   const versions: Record<string, string> = {};
@@ -152,9 +150,9 @@ async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      'project-dir': { type: 'string', default: process.env.THROUGHLINE_PROJECT_DIR ?? process.cwd() },
+      'project-dir': { type: 'string', default: process.env.KEELSON_PROJECT_DIR ?? process.cwd() },
       port: { type: 'string' },
-      'retention-days': { type: 'string', default: process.env.THROUGHLINE_RETENTION_DAYS },
+      'retention-days': { type: 'string', default: process.env.KEELSON_RETENTION_DAYS },
       home: { type: 'string' },
       yes: { type: 'boolean', short: 'y' },
       help: { type: 'boolean', short: 'h' },
@@ -173,7 +171,7 @@ async function main(): Promise<void> {
 
   if (command === 'run') {
     const name = positionals[1];
-    if (!name) throw new Error('Usage: throughline-mcp run <name>');
+    if (!name) throw new Error('Usage: keelson-mcp run <name>');
     const resolved = await resolveServer(home, name);
     if (resolved.spec.transport === 'stdio') process.exitCode = await runStdio(resolved);
     else await runBridge(resolved, { stdin: process.stdin, stdout: process.stdout });
@@ -201,10 +199,10 @@ async function main(): Promise<void> {
 
   if (command === 'ui') {
     const dir = webDir();
-    if (!dir) throw new Error('Dashboard build not found. Run `npm run build` in the Throughline repo first.');
+    if (!dir) throw new Error('Dashboard build not found. Run `npm run build` in the Keelson repo first.');
     const port = parsePort(values.port ?? '4317');
     const ui = await startUiServer({ adapter: project.adapter, webDir: dir, port, servers }).catch(portHint(port));
-    process.stdout.write(`Throughline dashboard: ${ui.url}\nMemory file: ${project.file}\nPress Ctrl+C to stop.\n`);
+    process.stdout.write(`Keelson dashboard: ${ui.url}\nMemory file: ${project.file}\nPress Ctrl+C to stop.\n`);
     process.once('SIGINT', () => void ui.close().then(() => process.exit(0)));
     return;
   }
@@ -212,11 +210,11 @@ async function main(): Promise<void> {
   if (command === 'site') {
     const dir = webDir();
     const seedFile = findFile('../demo/harbor-api.json', '../../../fixtures/harbor-api.json');
-    if (!dir || !seedFile) throw new Error('Site build or demo data not found. Run `npm run build` in the Throughline repo first.');
+    if (!dir || !seedFile) throw new Error('Site build or demo data not found. Run `npm run build` in the Keelson repo first.');
     const port = parsePort(values.port ?? '8788');
     const seed = ProjectData.parse(JSON.parse(await readFile(seedFile, 'utf8')));
     const site = await startSiteServer({ webDir: dir, seed, port }).catch(portHint(port));
-    process.stdout.write(`Throughline site: ${site.url}\nRead-only MCP endpoint: ${site.url}mcp\nPress Ctrl+C to stop.\n`);
+    process.stdout.write(`Keelson site: ${site.url}\nRead-only MCP endpoint: ${site.url}mcp\nPress Ctrl+C to stop.\n`);
     process.once('SIGINT', () => void site.close().then(() => process.exit(0)));
     return;
   }

@@ -39,7 +39,7 @@ export function AppShell() {
       <main className="mx-auto max-w-lg p-8">
         <h1 className="mb-2 text-xl font-semibold">Browser storage is unavailable</h1>
         <p className="text-muted">
-          Throughline keeps demo data in IndexedDB. It could not open ({loadError}). Private windows or blocked site data can cause this.
+          Keelson keeps demo data in IndexedDB. It could not open ({loadError}). Private windows or blocked site data can cause this.
         </p>
       </main>
     );
@@ -80,7 +80,7 @@ function Shell() {
       </a>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur">
         <Link to="/" className="mr-2 font-semibold">
-          Throughline
+          Keelson
         </Link>
         {!wide && (
           <button
@@ -142,7 +142,7 @@ function ProjectSwitcher() {
   const [creating, setCreating] = useState(false);
   if (mode === 'local') {
     return (
-      <span className="rounded-md border border-border px-2 py-1 text-sm" title="Memory file served by throughline ui">
+      <span className="rounded-md border border-border px-2 py-1 text-sm" title="Memory file served by keelson ui">
         Local file
       </span>
     );

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { StorageAdapter } from './adapter.js';
-import { ThroughlineError } from './errors.js';
+import { KeelsonError } from './errors.js';
 import { newId } from './ids.js';
 import {
   type Actor,
@@ -77,13 +77,13 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
       .slice(0, 3)
       .map((i) => `${i.path.join('.') || 'input'}: ${i.message}`)
       .join('; ');
-    throw new ThroughlineError('VALIDATION', `Invalid input (${where})`);
+    throw new KeelsonError('VALIDATION', `Invalid input (${where})`);
   }
   return r.data;
 }
 
 function requireHuman(actor: Actor, action: string): void {
-  if (actor !== 'human') throw new ThroughlineError('STATUS_FORBIDDEN', `Only a human can ${action}`);
+  if (actor !== 'human') throw new KeelsonError('STATUS_FORBIDDEN', `Only a human can ${action}`);
 }
 
 /**
@@ -110,7 +110,7 @@ export class Memory {
 
   private find(data: ProjectData, id: string): Decision {
     const d = data.decisions.find((x) => x.id === id);
-    if (!d) throw new ThroughlineError('NOT_FOUND', 'No decision with that id in this project');
+    if (!d) throw new KeelsonError('NOT_FOUND', 'No decision with that id in this project');
     return d;
   }
 
@@ -137,10 +137,7 @@ export class Memory {
     if (scan.blocked.length > 0) {
       const override = opts.secretOverrideReason?.trim();
       if (actor !== 'human' || !override) {
-        throw new ThroughlineError(
-          'SECRET_BLOCKED',
-          `Looks like a secret (${scan.blocked.join(', ')}). Do not store secrets in Throughline.`,
-        );
+        throw new KeelsonError('SECRET_BLOCKED', `Looks like a secret (${scan.blocked.join(', ')}). Do not store secrets in Keelson.`);
       }
     }
     const flags: Flag[] = [];
@@ -151,13 +148,13 @@ export class Memory {
 
   private screenReason(reason: string): void {
     if (scanText(reason).blocked.length > 0) {
-      throw new ThroughlineError('SECRET_BLOCKED', 'The reason looks like it contains a secret');
+      throw new KeelsonError('SECRET_BLOCKED', 'The reason looks like it contains a secret');
     }
   }
 
   private checkCapacity(data: ProjectData): void {
     if (data.decisions.length >= LIMITS.decisionsPerProject) {
-      throw new ThroughlineError('LIMIT', `A project holds at most ${LIMITS.decisionsPerProject} decisions`);
+      throw new KeelsonError('LIMIT', `A project holds at most ${LIMITS.decisionsPerProject} decisions`);
     }
   }
 
@@ -170,7 +167,7 @@ export class Memory {
   async remember(actor: Actor, input: RememberInput, opts: WriteOptions = {}): Promise<Decision> {
     const v = parse(RememberInput, input);
     if (actor === 'agent' && v.status && v.status !== 'proposed') {
-      throw new ThroughlineError('STATUS_FORBIDDEN', 'Agents can only create proposed decisions');
+      throw new KeelsonError('STATUS_FORBIDDEN', 'Agents can only create proposed decisions');
     }
     const status: Status = actor === 'agent' ? 'proposed' : (v.status ?? 'accepted');
     const flags = this.screen(actor, [v.title, v.body, ...v.tags], opts);
@@ -210,8 +207,8 @@ export class Memory {
     requireHuman(actor, 'accept a decision');
     return this.store.transact((data) => {
       const d = this.find(data, id);
-      if (d.forgottenAt) throw new ThroughlineError('STATUS_FORBIDDEN', 'Restore this decision before accepting it');
-      if (d.status !== 'proposed') throw new ThroughlineError('STATUS_FORBIDDEN', 'Only proposed decisions can be accepted');
+      if (d.forgottenAt) throw new KeelsonError('STATUS_FORBIDDEN', 'Restore this decision before accepting it');
+      if (d.status !== 'proposed') throw new KeelsonError('STATUS_FORBIDDEN', 'Only proposed decisions can be accepted');
       this.revision(data, d, actor, 'accepted');
       d.status = 'accepted';
       d.updatedAt = this.ts();
@@ -237,7 +234,7 @@ export class Memory {
     this.screenReason(v.reason);
     return this.store.transact((data) => {
       const d = this.find(data, v.id);
-      if (d.status !== 'proposed') throw new ThroughlineError('STATUS_FORBIDDEN', 'Only proposed decisions can be rejected');
+      if (d.status !== 'proposed') throw new KeelsonError('STATUS_FORBIDDEN', 'Only proposed decisions can be rejected');
       this.revision(data, d, actor, 'rejected');
       d.status = 'rejected';
       d.rejectedReason = v.reason;
@@ -257,10 +254,10 @@ export class Memory {
     return this.store.transact((data) => {
       const old = this.find(data, v.oldId);
       if (old.status !== 'accepted' || old.forgottenAt) {
-        throw new ThroughlineError('STATUS_FORBIDDEN', 'Only an accepted decision can be superseded');
+        throw new KeelsonError('STATUS_FORBIDDEN', 'Only an accepted decision can be superseded');
       }
       if (data.decisions.some((x) => x.predecessorId === old.id && x.status === 'proposed')) {
-        throw new ThroughlineError('STATUS_FORBIDDEN', 'A proposed successor for this decision is already waiting');
+        throw new KeelsonError('STATUS_FORBIDDEN', 'A proposed successor for this decision is already waiting');
       }
       this.checkCapacity(data);
       const at = this.ts();
@@ -303,7 +300,7 @@ export class Memory {
     this.screenReason(v.reason);
     return this.store.transact((data): ForgetResult => {
       const d = this.find(data, v.id);
-      if (d.forgottenAt) throw new ThroughlineError('STATUS_FORBIDDEN', 'This decision is already forgotten');
+      if (d.forgottenAt) throw new KeelsonError('STATUS_FORBIDDEN', 'This decision is already forgotten');
       if (actor === 'agent') {
         this.event(data, 'forget_requested', d.id, actor, v.reason);
         return { outcome: 'requested' };
@@ -322,7 +319,7 @@ export class Memory {
     requireHuman(actor, 'restore a decision');
     return this.store.transact((data) => {
       const d = this.find(data, id);
-      if (!d.forgottenAt) throw new ThroughlineError('STATUS_FORBIDDEN', 'This decision is not forgotten');
+      if (!d.forgottenAt) throw new KeelsonError('STATUS_FORBIDDEN', 'This decision is not forgotten');
       d.forgottenAt = null;
       d.forgottenReason = null;
       d.updatedAt = this.ts();
@@ -335,7 +332,7 @@ export class Memory {
     requireHuman(actor, 'pin a decision');
     return this.store.transact((data) => {
       const d = this.find(data, id);
-      if (d.forgottenAt && pinned) throw new ThroughlineError('STATUS_FORBIDDEN', 'Forgotten decisions cannot be pinned');
+      if (d.forgottenAt && pinned) throw new KeelsonError('STATUS_FORBIDDEN', 'Forgotten decisions cannot be pinned');
       if (d.pinned === pinned) return d;
       d.pinned = pinned;
       d.updatedAt = this.ts();
@@ -351,7 +348,7 @@ export class Memory {
     return this.store.transact((data) => {
       const d = this.find(data, v.id);
       for (const rid of v.relatedDecisionIds ?? []) {
-        if (rid === d.id) throw new ThroughlineError('VALIDATION', 'A decision cannot relate to itself');
+        if (rid === d.id) throw new KeelsonError('VALIDATION', 'A decision cannot relate to itself');
         this.find(data, rid);
       }
       const changed = (['title', 'body', 'tags', 'relatedDecisionIds'] as const).filter((k) => v[k] !== undefined);
@@ -377,7 +374,7 @@ export class Memory {
       const at = this.ts();
       if (v.id) {
         const n = data.architecture_notes.find((x) => x.id === v.id);
-        if (!n) throw new ThroughlineError('NOT_FOUND', 'No note with that id in this project');
+        if (!n) throw new KeelsonError('NOT_FOUND', 'No note with that id in this project');
         Object.assign(n, { section: v.section, title: v.title, body: v.body, linkedDecisionIds: v.linkedDecisionIds, updatedAt: at });
         return n;
       }
@@ -576,13 +573,13 @@ export class Memory {
   async importProject(actor: Actor, raw: string, opts: { allowReplace?: boolean } = {}): Promise<ProjectData> {
     requireHuman(actor, 'import a project');
     if (new TextEncoder().encode(raw).length > LIMITS.importMaxBytes) {
-      throw new ThroughlineError('LIMIT', `Import files are limited to ${LIMITS.importMaxBytes} bytes`);
+      throw new KeelsonError('LIMIT', `Import files are limited to ${LIMITS.importMaxBytes} bytes`);
     }
     let json: unknown;
     try {
       json = JSON.parse(raw);
     } catch {
-      throw new ThroughlineError('VALIDATION', 'Import file is not valid JSON');
+      throw new KeelsonError('VALIDATION', 'Import file is not valid JSON');
     }
     const incoming = parse(ProjectDataSchema, json);
     const pid = incoming.project.id;
@@ -590,22 +587,22 @@ export class Memory {
       incoming.decisions.some((d) => d.projectId !== pid) ||
       incoming.architecture_notes.some((n) => n.projectId !== pid) ||
       incoming.events.some((e) => e.projectId !== pid);
-    if (foreign) throw new ThroughlineError('VALIDATION', 'Import file mixes records from another project');
+    if (foreign) throw new KeelsonError('VALIDATION', 'Import file mixes records from another project');
     const ids = new Set(incoming.decisions.map((d) => d.id));
-    if (ids.size !== incoming.decisions.length) throw new ThroughlineError('VALIDATION', 'Import file repeats a decision id');
+    if (ids.size !== incoming.decisions.length) throw new KeelsonError('VALIDATION', 'Import file repeats a decision id');
     for (const d of incoming.decisions) {
       if (scanText(d.title, d.body, ...d.tags).blocked.length > 0) {
-        throw new ThroughlineError('SECRET_BLOCKED', `Decision ${d.id} looks like it contains a secret`);
+        throw new KeelsonError('SECRET_BLOCKED', `Decision ${d.id} looks like it contains a secret`);
       }
     }
     for (const n of incoming.architecture_notes) {
       if (scanText(n.title, n.body).blocked.length > 0) {
-        throw new ThroughlineError('SECRET_BLOCKED', `Note ${n.id} looks like it contains a secret`);
+        throw new KeelsonError('SECRET_BLOCKED', `Note ${n.id} looks like it contains a secret`);
       }
     }
     const current = await this.store.read();
     if (current.project.id !== pid && !opts.allowReplace) {
-      throw new ThroughlineError('VALIDATION', 'Import file belongs to a different project');
+      throw new KeelsonError('VALIDATION', 'Import file belongs to a different project');
     }
     await this.store.backup?.();
     return this.store.transact((data) => {

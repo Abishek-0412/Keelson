@@ -26,7 +26,7 @@ import { type SyncContext, applySync, pendingChanges, planSync } from '../src/se
 import { startSiteServer } from '../src/site-server.js';
 import { seedData, tempDir } from './helpers.js';
 
-const LAUNCHER = { command: '/usr/bin/node', args: ['/opt/throughline/cli.js'] };
+const LAUNCHER = { command: '/usr/bin/node', args: ['/opt/keelson/cli.js'] };
 const ALL = ['claude', 'codex', 'cursor'] as const;
 
 const stdio = (over: Partial<Extract<ServerSpec, { transport: 'stdio' }>> = {}): ServerSpec => ({
@@ -49,7 +49,7 @@ const http = (url: string, headers: Record<string, string> = {}): ServerSpec => 
 
 async function makeHome(): Promise<{ home: ServersHome; ctx: SyncContext; user: string }> {
   const user = await tempDir();
-  const home = { dir: join(user, '.throughline'), userHome: user };
+  const home = { dir: join(user, '.keelson'), userHome: user };
   return { home, user, ctx: { home, launcher: LAUNCHER, env: {} } };
 }
 
@@ -203,18 +203,18 @@ describe('sync plan and apply', () => {
     expect(claude.mcpServers.db).toEqual({
       type: 'stdio',
       command: '/usr/bin/node',
-      args: ['/opt/throughline/cli.js', 'run', 'db'],
+      args: ['/opt/keelson/cli.js', 'run', 'db'],
       env: {},
     });
     expect(claude.mcpServers.linear).toEqual({ type: 'http', url: 'https://mcp.linear.app/mcp' });
-    expect(await readFile(`${claudeFile}.throughline.bak`, 'utf8')).toBe(before);
-    expect((await stat(`${claudeFile}.throughline.bak`)).mode & 0o777).toBe(0o600);
+    expect(await readFile(`${claudeFile}.keelson.bak`, 'utf8')).toBe(before);
+    expect((await stat(`${claudeFile}.keelson.bak`)).mode & 0o777).toBe(0o600);
 
     const toml = await readFile(codexFile, 'utf8');
     expect(toml.startsWith('model = "o4"\n# my comment\n\n[mcp_servers.mine]\ncommand = "my-tool"\n')).toBe(true);
-    expect(toml).toContain('[mcp_servers.db]\ncommand = "/usr/bin/node"\nargs = ["/opt/throughline/cli.js", "run", "db"]');
+    expect(toml).toContain('[mcp_servers.db]\ncommand = "/usr/bin/node"\nargs = ["/opt/keelson/cli.js", "run", "db"]');
     expect(toml).toContain('[mcp_servers.linear]\nurl = "https://mcp.linear.app/mcp"');
-    expect(toml.trimEnd().endsWith('# <<< throughline sync <<<')).toBe(true);
+    expect(toml.trimEnd().endsWith('# <<< keelson sync <<<')).toBe(true);
     expect(toml).not.toContain('${DB_URL}');
 
     // A second sync has nothing to do and writes nothing.
@@ -243,7 +243,7 @@ describe('sync plan and apply', () => {
     const claude = JSON.parse(await readFile(claudeFile, 'utf8'));
     expect(Object.keys(claude.mcpServers).sort()).toEqual(['mine', 'notes']);
     const toml = await readFile(codexFile, 'utf8');
-    expect(toml).not.toContain('throughline sync');
+    expect(toml).not.toContain('keelson sync');
     expect(toml).toContain('[mcp_servers.mine]');
   });
 
@@ -287,12 +287,27 @@ describe('sync plan and apply', () => {
       versions: { codex: plan.agents[1]?.version as string, cursor: plan.agents[2]?.version as string },
     });
     expect(JSON.parse(await readFile(join(user, '.cursor', 'mcp.json'), 'utf8')).mcpServers.db.args).toEqual([
-      '/opt/throughline/cli.js',
+      '/opt/keelson/cli.js',
       'run',
       'db',
     ]);
     expect((await stat(join(user, '.cursor', 'mcp.json'))).mode & 0o777).toBe(0o600);
-    expect(await readFile(join(codexHome, 'config.toml'), 'utf8')).toMatch(/^# >>> throughline sync/);
+    expect(await readFile(join(codexHome, 'config.toml'), 'utf8')).toMatch(/^# >>> keelson sync/);
+  });
+
+  it('passes the launcher environment to every agent (the desktop app runs its own binary as Node)', async () => {
+    const { home, user } = await makeHome();
+    await installAgents(user);
+    await mkdir(join(user, '.cursor'));
+    const launcher = { command: '/opt/Keelson/keelson', args: ['/opt/cli.js'], env: { ELECTRON_RUN_AS_NODE: '1' } };
+    const ctx: SyncContext = { home, launcher, env: {} };
+    await writeConfig(home, { db: stdio() });
+    const plan = await planSync(ctx);
+    await applySync(ctx, { configVersion: plan.configVersion, versions: Object.fromEntries(plan.agents.map((a) => [a.id, a.version])) });
+    expect(JSON.parse(await readFile(join(user, '.claude.json'), 'utf8')).mcpServers.db.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' });
+    expect(JSON.parse(await readFile(join(user, '.cursor', 'mcp.json'), 'utf8')).mcpServers.db.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' });
+    expect(await readFile(join(user, '.codex', 'config.toml'), 'utf8')).toContain('env = { "ELECTRON_RUN_AS_NODE" = "1" }');
+    expect((await planSync(ctx)).agents.every((a) => pendingChanges(a) === 0)).toBe(true);
   });
 
   it('moves the Codex block back to the end if the user added settings after it', () => {
@@ -302,12 +317,12 @@ describe('sync plan and apply', () => {
     const edited = `${first}b = 2\n`;
     const second = codex?.write(edited, desired, new Set()) as string;
     expect(second.indexOf('b = 2')).toBeLessThan(second.indexOf('[mcp_servers.db]'));
-    expect(second.match(/throughline sync \(managed/g)).toHaveLength(1);
+    expect(second.match(/keelson sync \(managed/g)).toHaveLength(1);
     expect(codex?.entries(second).get('db')).toBe('url = "https://x.test"');
   });
 });
 
-describe('throughline-mcp run', () => {
+describe('keelson-mcp run', () => {
   it('fills placeholders from secrets.env and names what is missing without showing values', async () => {
     const { home } = await makeHome();
     await writeConfig(home, { db: stdio({ env: { API_KEY: '${API_KEY}' } }), off: { ...stdio(), enabled: false } });
@@ -367,7 +382,7 @@ describe('throughline-mcp run', () => {
       const io = bridgeIo();
       const done = runBridge({ spec: http(`${site.url}mcp`), url: `${site.url}mcp`, headers: {} }, io);
       io.send(INIT);
-      expect(((await io.reply(1)).result as { serverInfo: { name: string } }).serverInfo.name).toBe('throughline');
+      expect(((await io.reply(1)).result as { serverInfo: { name: string } }).serverInfo.name).toBe('keelson');
       io.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
       io.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
       const tools = ((await io.reply(2)).result as { tools: Array<{ name: string }> }).tools.map((t) => t.name);

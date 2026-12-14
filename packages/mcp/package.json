@@ -1,12 +1,12 @@
 {
-  "name": "throughline-mcp",
+  "name": "keelson-mcp",
   "version": "0.1.0",
   "description": "Shared decision memory for coding agents: an MCP server with a human approval gate.",
   "license": "MIT",
   "private": true,
   "type": "module",
   "bin": {
-    "throughline-mcp": "dist/cli.js"
+    "keelson-mcp": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -26,7 +26,7 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@throughline/core": "0.1.0",
+    "@keelson/core": "0.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -34,7 +34,7 @@
     "vite-plugin-singlefile": "2.3.4"
   },
   "bundleDependencies": [
-    "@throughline/core"
+    "@keelson/core"
   ],
   "keywords": [
     "mcp",

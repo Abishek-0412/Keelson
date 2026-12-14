@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import type { Memory } from '@throughline/core';
+import type { Memory } from '@keelson/core';
 import { createServer } from './server.js';
 
 /**

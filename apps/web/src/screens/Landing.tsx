@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router';
 import { useStore } from '../lib/store';
 
-export const GITHUB_URL = 'https://github.com/throughline-mcp/throughline';
+export const GITHUB_URL = 'https://github.com/keelson-mcp/keelson';
 
 const STEPS = [
   { title: 'Agents propose', body: 'Claude, Cursor or Copilot call remember. The decision lands as Proposed, never as canon.' },
@@ -10,12 +10,12 @@ const STEPS = [
 ];
 
 export function Landing() {
-  // `throughline ui` is a working tool, not a pitch: go straight to the board.
+  // `keelson ui` is a working tool, not a pitch: go straight to the board.
   if (useStore().mode === 'local') return <Navigate to="/app/board" replace />;
   return (
     <div className="min-h-dvh bg-bg text-text">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <span className="font-semibold">Throughline</span>
+        <span className="font-semibold">Keelson</span>
         <nav aria-label="Site" className="flex gap-4 text-sm">
           <Link to="/guide">How to run</Link>
           <Link to="/app/connect">Connect</Link>

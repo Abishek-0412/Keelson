@@ -21,7 +21,7 @@ async function setup({ servers = true } = {}) {
   const user = await tempDir();
   const webDir = await tempDir();
   await writeFile(join(webDir, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
-  const home = { dir: join(user, '.throughline'), userHome: user };
+  const home = { dir: join(user, '.keelson'), userHome: user };
   await writeFile(join(user, '.claude.json'), '{"mcpServers":{}}');
   const project = openProject(await tempDir());
   ui = await startUiServer({
@@ -33,7 +33,7 @@ async function setup({ servers = true } = {}) {
   });
   const base = new URL(ui.url).origin;
   const api = (path: string, init: RequestInit = {}) =>
-    fetch(`${base}${path}`, { ...init, headers: { 'x-throughline-token': 't', 'content-type': 'application/json', ...init.headers } });
+    fetch(`${base}${path}`, { ...init, headers: { 'x-keelson-token': 't', 'content-type': 'application/json', ...init.headers } });
   const json = async (path: string, init: RequestInit = {}) => {
     const res = await api(path, init);
     // Response shapes are checked by the assertions themselves.
@@ -42,7 +42,7 @@ async function setup({ servers = true } = {}) {
   return { api, json, home, user, base };
 }
 
-describe('Servers API on throughline ui', () => {
+describe('Servers API on keelson ui', () => {
   it('needs the page token', async () => {
     const { base } = await setup();
     expect((await fetch(`${base}/api/servers`)).status).toBe(403);
@@ -59,7 +59,7 @@ describe('Servers API on throughline ui', () => {
     const first = await json('/api/servers');
     expect(first.status).toBe(200);
     expect(first.body.config).toEqual({ version: 1, servers: {} });
-    expect(first.body.file).toBe('~/.throughline/servers.json');
+    expect(first.body.file).toBe('~/.keelson/servers.json');
     expect(Object.keys(first.body.presets)).toEqual(['postgres', 'cloudwatch', 'newrelic', 'linear', 'notion']);
 
     const put = (version: string, servers: object) =>
@@ -116,7 +116,7 @@ describe('Servers API on throughline ui', () => {
 
     const first = await json('/api/skills');
     expect(first.body.config.sources).toEqual([]);
-    expect(first.body.file).toBe('~/.throughline/skills.json');
+    expect(first.body.file).toBe('~/.keelson/skills.json');
     const put = (version: string, sources: string[]) =>
       json('/api/skills', { method: 'PUT', body: JSON.stringify({ version, config: { version: 1, sources } }) });
     expect((await put(first.body.version, ['relative'])).status).toBe(400);

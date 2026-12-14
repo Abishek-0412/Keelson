@@ -1,4 +1,4 @@
-import type { Decision, MemoryEvent, ProjectData } from '@throughline/core';
+import type { Decision, MemoryEvent, ProjectData } from '@keelson/core';
 
 const dateFmt = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const dateTimeFmt = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -27,7 +27,7 @@ export function decisionAsMarkdown(d: Decision): string {
 }
 
 export function exportFileName(data: ProjectData): string {
-  return `throughline-${data.project.slug}.json`;
+  return `keelson-${data.project.slug}.json`;
 }
 
 export function downloadText(fileName: string, text: string): void {

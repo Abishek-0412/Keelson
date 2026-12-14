@@ -13,8 +13,8 @@
     "noEmit": true,
     "types": ["vite/client", "node"],
     "paths": {
-      "@throughline/core": ["../../packages/core/src/index.ts"],
-      "@throughline/core/node": ["../../packages/core/src/node/index.ts"],
+      "@keelson/core": ["../../packages/core/src/index.ts"],
+      "@keelson/core/node": ["../../packages/core/src/node/index.ts"],
       "@fixtures/*": ["../../fixtures/*"]
     }
   },

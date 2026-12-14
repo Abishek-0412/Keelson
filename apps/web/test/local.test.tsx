@@ -21,12 +21,12 @@ afterEach(async () => {
 });
 
 async function temp() {
-  const d = await mkdtemp(join(tmpdir(), 'throughline-web-'));
+  const d = await mkdtemp(join(tmpdir(), 'keelson-web-'));
   dirs.push(d);
   return d;
 }
 
-/** A real `throughline ui` over a temp repo with one proposed card from an agent. */
+/** A real `keelson ui` over a temp repo with one proposed card from an agent. */
 async function startLocal() {
   const repo = await temp();
   const web = await temp();
@@ -54,7 +54,7 @@ describe('localToken', () => {
   it('reads the token the ui server injects, and is null on the hosted site', () => {
     expect(localToken()).toBeNull();
     const meta = document.createElement('meta');
-    meta.name = 'throughline-local';
+    meta.name = 'keelson-local';
     meta.content = 'abc';
     document.head.append(meta);
     expect(localToken()).toBe('abc');
@@ -97,7 +97,7 @@ describe('HttpAdapter', () => {
     ).rejects.toThrow(/kept changing/);
   });
 
-  it('maps server errors to Throughline codes and explains a stopped server', async () => {
+  it('maps server errors to Keelson codes and explains a stopped server', async () => {
     const { fetchLocal } = await startLocal();
     await expect(new HttpAdapter('wrong', fetchLocal).read()).rejects.toMatchObject({ code: 'STORAGE' });
     const down: typeof fetch = () => Promise.reject(new TypeError('fetch failed'));
@@ -116,7 +116,7 @@ describe('dashboard in local mode', () => {
 
     await act(() => router.navigate('/app/settings'));
     expect(await screen.findByText(/Local file/, { selector: 'strong' })).toBeInTheDocument();
-    expect(screen.getByText(`${repo}/.throughline/memory.json`)).toBeInTheDocument();
+    expect(screen.getByText(`${repo}/.keelson/memory.json`)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reload demo data' })).toBeNull();
   });
 

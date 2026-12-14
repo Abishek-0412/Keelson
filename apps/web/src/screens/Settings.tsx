@@ -1,4 +1,4 @@
-import { LIMITS } from '@throughline/core';
+import { LIMITS } from '@keelson/core';
 import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/dialogs';
 import { Button, ErrorText, Field, PageHeader, inputClass } from '../components/bits';
@@ -63,14 +63,14 @@ export function Settings() {
         <h2 className="mb-2 font-semibold">Storage</h2>
         {mode === 'local' ? (
           <p className="mb-2 text-sm">
-            Mode: <strong>Local file</strong>. This page edits <code>{data.project.repoPath ?? 'your repo'}/.throughline/memory.json</code>,
-            the same file your agents use through the MCP server. Nothing leaves this computer.
+            Mode: <strong>Local file</strong>. This page edits <code>{data.project.repoPath ?? 'your repo'}/.keelson/memory.json</code>, the
+            same file your agents use through the MCP server. Nothing leaves this computer.
           </p>
         ) : (
           <>
             <p className="mb-2 text-sm">
               Mode: <strong>Browser (IndexedDB)</strong>. Data stays in this browser and is not shared with anyone. The local MCP server
-              uses <code>.throughline/memory.json</code> instead.
+              uses <code>.keelson/memory.json</code> instead.
             </p>
             <p className="rounded-md border border-warn/50 bg-warn/10 p-3 text-sm">
               IndexedDB is plain text on this device. Anyone using this browser profile, or opening DevTools, can read it. Do not use a

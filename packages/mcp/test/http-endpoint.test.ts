@@ -1,4 +1,4 @@
-import { InMemoryAdapter, Memory } from '@throughline/core';
+import { InMemoryAdapter, Memory } from '@keelson/core';
 import { describe, expect, it } from 'vitest';
 import { RateLimiter, createMcpEndpoint } from '../src/http-endpoint.js';
 import { READ_TOOLS } from '../src/server.js';
@@ -50,7 +50,7 @@ describe('read-only /mcp endpoint', () => {
     const res = await endpoint()(post(INIT), 'ip');
     expect(res.status).toBe(200);
     expect(res.headers.get('mcp-session-id')).toBeNull();
-    expect((await res.json()).result.serverInfo.name).toBe('throughline');
+    expect((await res.json()).result.serverInfo.name).toBe('keelson');
   });
 
   it('refuses other browser origins and other methods', async () => {

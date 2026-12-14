@@ -214,7 +214,7 @@ function ServerForm({
             hint={
               Object.keys(headerLines).length === 0
                 ? 'None: each agent connects directly and signs in itself (OAuth) the first time.'
-                : 'One Header-Name: value per line. Throughline adds them when an agent starts the server.'
+                : 'One Header-Name: value per line. Keelson adds them when an agent starts the server.'
             }
           >
             <textarea
@@ -230,7 +230,7 @@ function ServerForm({
 
       <p className="mb-3 rounded-md border border-border bg-bg p-3 text-xs text-muted">
         <strong className="text-text">Secrets:</strong> write <code>${'{NAME}'}</code> here and put <code>NAME=value</code> in{' '}
-        <code>~/.throughline/secrets.env</code> (<code>chmod 600</code>). Values are filled in only when an agent starts the server, so they
+        <code>~/.keelson/secrets.env</code> (<code>chmod 600</code>). Values are filled in only when an agent starts the server, so they
         never reach servers.json or any agent's config. Literal keys are refused.
       </p>
 

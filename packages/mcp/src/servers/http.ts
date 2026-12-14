@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sep } from 'node:path';
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 import { readBody, sendJson } from '../http-util.js';
 import { AGENT_IDS, ConflictError, PRESETS, configFile, loadConfig, loadSecrets, saveConfig } from './config.js';
 import { applySkills, discoverSkills, loadSkillsConfig, planSkills, saveSkillsConfig, skillsFile } from './skills.js';
@@ -10,7 +10,7 @@ const MAX_BODY = 512 * 1024;
 
 async function jsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
-    throw new ThroughlineError('VALIDATION', 'Send application/json');
+    throw new KeelsonError('VALIDATION', 'Send application/json');
   }
   try {
     const body = JSON.parse(await readBody(req, MAX_BODY)) as unknown;
@@ -18,7 +18,7 @@ async function jsonBody(req: IncomingMessage): Promise<Record<string, unknown>> 
   } catch {
     // fall through
   }
-  throw new ThroughlineError('VALIDATION', 'Body must be a JSON object');
+  throw new KeelsonError('VALIDATION', 'Body must be a JSON object');
 }
 
 /** `{ configVersion, versions: { agent: version } }` from a sync request body. */
@@ -29,7 +29,7 @@ function syncRequest(body: Record<string, unknown>): { configVersion: string; ve
     typeof versions === 'object' &&
     versions !== null &&
     Object.entries(versions).every(([k, v]) => (AGENT_IDS as readonly string[]).includes(k) && typeof v === 'string');
-  if (!valid) throw new ThroughlineError('VALIDATION', 'Body must be { configVersion, versions: { agent: version } }');
+  if (!valid) throw new KeelsonError('VALIDATION', 'Body must be { configVersion, versions: { agent: version } }');
   return { configVersion: body.configVersion as string, versions: versions as Record<string, string> };
 }
 
@@ -46,7 +46,7 @@ async function secretNames(ctx: SyncContext): Promise<{ names: string[]; error?:
 const tidy = (home: string) => (file: string) => (file.startsWith(home + sep) ? `~${file.slice(home.length)}` : file);
 
 /**
- * The Servers page API on `throughline ui` (behind the same token and Host
+ * The Servers page API on `keelson ui` (behind the same token and Host
  * checks as the rest of /api). Returns false for paths it does not own.
  */
 export function serversRoutes(ctx: SyncContext) {
@@ -67,7 +67,7 @@ export function serversRoutes(ctx: SyncContext) {
       }
       if (route === 'PUT /api/servers') {
         const body = await jsonBody(req);
-        if (typeof body.version !== 'string') throw new ThroughlineError('VALIDATION', 'Body must be { version, config }');
+        if (typeof body.version !== 'string') throw new KeelsonError('VALIDATION', 'Body must be { version, config }');
         sendJson(res, 200, { version: await saveConfig(ctx.home, body.config, body.version) });
         return true;
       }
@@ -88,7 +88,7 @@ export function serversRoutes(ctx: SyncContext) {
       }
       if (route === 'PUT /api/skills') {
         const body = await jsonBody(req);
-        if (typeof body.version !== 'string') throw new ThroughlineError('VALIDATION', 'Body must be { version, config }');
+        if (typeof body.version !== 'string') throw new KeelsonError('VALIDATION', 'Body must be { version, config }');
         sendJson(res, 200, { version: await saveSkillsConfig(ctx.home, body.config, body.version) });
         return true;
       }

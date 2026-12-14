@@ -1,7 +1,7 @@
-import { LIMITS, Memory, type ProjectData, ThroughlineError, emptyProject, slugify } from '@throughline/core';
+import { LIMITS, Memory, type ProjectData, KeelsonError, emptyProject, slugify } from '@keelson/core';
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { type Backend, LOCAL_POLL_MS, browserBackend, localBackend } from './backends';
-import { type DB, type ProjectSummary, harborSeed, openThroughlineDB } from './db';
+import { type DB, type ProjectSummary, harborSeed, openKeelsonDB } from './db';
 import { HttpAdapter } from './local';
 
 export { LOCAL_POLL_MS } from './backends';
@@ -14,7 +14,7 @@ export interface Notice {
 
 export interface StoreValue {
   mode: Backend['mode'];
-  /** How to reach `throughline ui` (local mode only), for pages with their own API such as MCP servers. */
+  /** How to reach `keelson ui` (local mode only), for pages with their own API such as MCP servers. */
   local: LocalAccess | null;
   ready: boolean;
   loadError: string | null;
@@ -58,12 +58,12 @@ export interface LocalAccess {
 interface Props {
   children: ReactNode;
   openDb?: () => Promise<DB>;
-  /** Run against `throughline ui` instead of IndexedDB. */
+  /** Run against `keelson ui` instead of IndexedDB. */
   local?: LocalAccess;
   now?: () => Date;
 }
 
-export function StoreProvider({ children, openDb = openThroughlineDB, local, now }: Props) {
+export function StoreProvider({ children, openDb = openKeelsonDB, local, now }: Props) {
   const mode: Backend['mode'] = local ? 'local' : 'browser';
   const backendRef = useRef<Backend | null>(null);
   const localRef = useRef(local);
@@ -130,7 +130,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
   }, []);
 
   const requireActive = useCallback(() => {
-    if (!activeId || !backendRef.current) throw new ThroughlineError('STORAGE', 'Storage is not ready yet');
+    if (!activeId || !backendRef.current) throw new KeelsonError('STORAGE', 'Storage is not ready yet');
     return activeId;
   }, [activeId]);
 
@@ -172,7 +172,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
   const createProject = useCallback(
     async (input: { name: string; description?: string; repoPath?: string }) => {
       const name = input.name.trim();
-      if (!name) throw new ThroughlineError('VALIDATION', 'A project needs a name');
+      if (!name) throw new KeelsonError('VALIDATION', 'A project needs a name');
       const taken = new Set((await backend().list()).map((p) => p.slug));
       const data = emptyProject(name, {
         ...(input.description ? { description: input.description.trim().slice(0, 500) } : {}),
@@ -191,7 +191,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
     async (name: string) => {
       const id = requireActive();
       const trimmed = name.trim();
-      if (!trimmed || trimmed.length > 100) throw new ThroughlineError('VALIDATION', 'Names are 1 to 100 characters');
+      if (!trimmed || trimmed.length > 100) throw new KeelsonError('VALIDATION', 'Names are 1 to 100 characters');
       await backend()
         .adapter(id)
         .transact((d) => {
@@ -226,15 +226,15 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
     async (text: string): Promise<ProjectData> => {
       const b = backend();
       if (new TextEncoder().encode(text).length > LIMITS.importMaxBytes) {
-        throw new ThroughlineError('LIMIT', 'Import files are limited to 2 MB');
+        throw new KeelsonError('LIMIT', 'Import files are limited to 2 MB');
       }
       let incomingId: unknown;
       try {
         incomingId = (JSON.parse(text) as { project?: { id?: unknown } })?.project?.id;
       } catch {
-        throw new ThroughlineError('VALIDATION', 'Import file is not valid JSON');
+        throw new KeelsonError('VALIDATION', 'Import file is not valid JSON');
       }
-      if (typeof incomingId !== 'string') throw new ThroughlineError('VALIDATION', 'Import file has no project id');
+      if (typeof incomingId !== 'string') throw new KeelsonError('VALIDATION', 'Import file has no project id');
       if (b.mode === 'local') {
         // One file, one project: the core refuses a file from another project.
         const result = await memoryFor(requireActive()).importProject('human', text);
@@ -249,7 +249,7 @@ export function StoreProvider({ children, openDb = openThroughlineDB, local, now
         try {
           await b.put(placeholder);
         } catch {
-          throw new ThroughlineError('VALIDATION', 'Import file has an invalid project id');
+          throw new KeelsonError('VALIDATION', 'Import file has an invalid project id');
         }
       }
       try {

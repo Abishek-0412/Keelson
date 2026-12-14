@@ -1,4 +1,4 @@
-import { type ArchitectureNote, type Section, SECTIONS, LIMITS } from '@throughline/core';
+import { type ArchitectureNote, type Section, SECTIONS, LIMITS } from '@keelson/core';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { errorMessage } from '../lib/format';
 import { useProject } from '../lib/store';

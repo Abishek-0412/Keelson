@@ -9,7 +9,7 @@ import { type BoardItem, parseBoard } from './board-data';
  * cannot see or call.
  */
 
-const app = new App({ name: 'Throughline board', version: '0.1.0' });
+const app = new App({ name: 'Keelson board', version: '0.1.0' });
 const list = document.getElementById('list') as HTMLUListElement;
 const status = document.getElementById('status') as HTMLParagraphElement;
 

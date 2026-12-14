@@ -1,10 +1,10 @@
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 import type { AgentId, ServersHome } from './config.js';
 
 /** What sync writes for one server in an agent's config. */
-export type Entry = { kind: 'stdio'; command: string; args: string[] } | { kind: 'http'; url: string };
+export type Entry = { kind: 'stdio'; command: string; args: string[]; env?: Record<string, string> } | { kind: 'http'; url: string };
 
 /**
  * One agent's MCP config file. `entries` lists every server already in the
@@ -43,13 +43,13 @@ function jsonAgent(
     try {
       doc = JSON.parse(text);
     } catch {
-      throw new ThroughlineError('VALIDATION', `${label} config is not valid JSON; fix it before syncing`);
+      throw new KeelsonError('VALIDATION', `${label} config is not valid JSON; fix it before syncing`);
     }
     if (typeof doc !== 'object' || doc === null || Array.isArray(doc))
-      throw new ThroughlineError('VALIDATION', `${label} config is not a JSON object`);
+      throw new KeelsonError('VALIDATION', `${label} config is not a JSON object`);
     const servers = (doc as Json).mcpServers;
     if (servers !== undefined && (typeof servers !== 'object' || servers === null || Array.isArray(servers))) {
-      throw new ThroughlineError('VALIDATION', `${label} config has an mcpServers value that is not an object`);
+      throw new KeelsonError('VALIDATION', `${label} config has an mcpServers value that is not an object`);
     }
     return doc as Json;
   };
@@ -80,7 +80,7 @@ const claude = jsonAgent(
   'Claude Code',
   (h) => join(h.userHome, '.claude.json'),
   (h) => exists(join(h.userHome, '.claude.json')),
-  (e) => (e.kind === 'stdio' ? { type: 'stdio', command: e.command, args: e.args, env: {} } : { type: 'http', url: e.url }),
+  (e) => (e.kind === 'stdio' ? { type: 'stdio', command: e.command, args: e.args, env: { ...e.env } } : { type: 'http', url: e.url }),
 );
 
 const cursor = jsonAgent(
@@ -88,7 +88,7 @@ const cursor = jsonAgent(
   'Cursor',
   (h) => join(h.userHome, '.cursor', 'mcp.json'),
   (h) => exists(join(h.userHome, '.cursor')),
-  (e) => (e.kind === 'stdio' ? { command: e.command, args: e.args } : { url: e.url }),
+  (e) => (e.kind === 'stdio' ? { command: e.command, args: e.args, ...(e.env && { env: e.env }) } : { url: e.url }),
 );
 
 /*
@@ -96,8 +96,8 @@ const cursor = jsonAgent(
  * lose comments), sync owns one marked block at the end of the file. JSON
  * string escapes are valid TOML basic-string escapes.
  */
-const BEGIN = '# >>> throughline sync (managed; edit ~/.throughline/servers.json instead) >>>';
-const END = '# <<< throughline sync <<<';
+const BEGIN = '# >>> keelson sync (managed; edit ~/.keelson/servers.json instead) >>>';
+const END = '# <<< keelson sync <<<';
 const TABLE = /^\s*\[\s*mcp_servers\s*\.\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*\]\s*(?:#.*)?$/;
 
 const q = (s: string) => JSON.stringify(s);
@@ -130,8 +130,15 @@ function tomlTables(text: string): Map<string, string> {
   return out;
 }
 
+const tomlEnv = (env: Record<string, string> | undefined) =>
+  env && Object.keys(env).length
+    ? `\nenv = { ${Object.entries(env)
+        .map(([k, v]) => `${q(k)} = ${q(v)}`)
+        .join(', ')} }`
+    : '';
+
 const codexRender = (e: Entry) =>
-  e.kind === 'stdio' ? `command = ${q(e.command)}\nargs = [${e.args.map(q).join(', ')}]` : `url = ${q(e.url)}`;
+  e.kind === 'stdio' ? `command = ${q(e.command)}\nargs = [${e.args.map(q).join(', ')}]${tomlEnv(e.env)}` : `url = ${q(e.url)}`;
 
 const codex: AgentDef = {
   id: 'codex',

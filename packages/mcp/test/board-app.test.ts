@@ -1,5 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { InMemoryAdapter } from '@throughline/core';
+import { InMemoryAdapter } from '@keelson/core';
 import { describe, expect, it } from 'vitest';
 import { parseBoard } from '../app/board-data.js';
 import { BOARD_URI } from '../src/board-app.js';

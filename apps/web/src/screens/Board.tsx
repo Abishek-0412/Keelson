@@ -1,4 +1,4 @@
-import { type Decision, STATUSES, type Status } from '@throughline/core';
+import { type Decision, STATUSES, type Status } from '@keelson/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { DecisionEditor, type EditorMode } from '../components/DecisionEditor';

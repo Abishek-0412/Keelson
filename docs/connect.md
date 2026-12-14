@@ -1,7 +1,7 @@
 # Connect your agent
 
-Throughline runs as a local MCP server on stdio. Each repository gets its own
-memory file at `<repo>/.throughline/memory.json`.
+Keelson runs as a local MCP server on stdio. Each repository gets its own
+memory file at `<repo>/.keelson/memory.json`.
 
 ## Install
 
@@ -9,11 +9,11 @@ Pick one (Node.js 22 or newer):
 
 ```bash
 # from a release tarball (what `npm pack` produces; nothing is downloaded)
-npm i -g ./throughline-mcp-0.1.0.tgz
+npm i -g ./keelson-mcp-0.1.0.tgz
 
 # or from a clone
-git clone <this repo> ~/throughline && cd ~/throughline && npm ci && npm run build
-alias throughline-mcp="node ~/throughline/packages/mcp/dist/cli.js"
+git clone <this repo> ~/keelson && cd ~/keelson && npm ci && npm run build
+alias keelson-mcp="node ~/keelson/packages/mcp/dist/cli.js"
 ```
 
 ## Register the server
@@ -23,7 +23,7 @@ Run these from your project folder.
 **Claude Code**
 
 ```bash
-claude mcp add throughline -- throughline-mcp --project-dir .
+claude mcp add keelson -- keelson-mcp --project-dir .
 ```
 
 **Cursor** (`.cursor/mcp.json` in the project)
@@ -31,7 +31,7 @@ claude mcp add throughline -- throughline-mcp --project-dir .
 ```json
 {
   "mcpServers": {
-    "throughline": { "command": "throughline-mcp", "args": ["--project-dir", "${workspaceFolder}"] }
+    "keelson": { "command": "keelson-mcp", "args": ["--project-dir", "${workspaceFolder}"] }
   }
 }
 ```
@@ -41,19 +41,19 @@ claude mcp add throughline -- throughline-mcp --project-dir .
 ```json
 {
   "servers": {
-    "throughline": { "type": "stdio", "command": "throughline-mcp", "args": ["--project-dir", "${workspaceFolder}"] }
+    "keelson": { "type": "stdio", "command": "keelson-mcp", "args": ["--project-dir", "${workspaceFolder}"] }
   }
 }
 ```
 
-**Any other stdio client:** command `throughline-mcp`, arguments
+**Any other stdio client:** command `keelson-mcp`, arguments
 `--project-dir <absolute path to the repo>`. You can also set
-`THROUGHLINE_PROJECT_DIR` instead of passing the argument.
+`KEELSON_PROJECT_DIR` instead of passing the argument.
 
 ## Review proposals
 
 ```bash
-throughline-mcp ui --project-dir .      # http://127.0.0.1:4317/app/board
+keelson-mcp ui --project-dir .      # http://127.0.0.1:4317/app/board
 ```
 
 The page reads and writes the same file the agent uses and refreshes every
@@ -63,7 +63,7 @@ shows the review board in the chat.
 ## Try the read-only demo endpoint
 
 ```bash
-throughline-mcp site                    # http://127.0.0.1:8788/ and /mcp
+keelson-mcp site                    # http://127.0.0.1:8788/ and /mcp
 ```
 
 Point a Streamable HTTP client at `http://127.0.0.1:8788/mcp`. It serves the
@@ -87,8 +87,8 @@ fictional Harbor API project with the four read tools only.
 
 | Symptom                               | Fix                                                                            |
 | ------------------------------------- | ------------------------------------------------------------------------------ |
-| `Port 4317 is in use`                 | `throughline-mcp ui --port 4318`                                               |
+| `Port 4317 is in use`                 | `keelson-mcp ui --port 4318`                                                   |
 | `Dashboard build not found`           | From a clone, run `npm run build` first                                        |
 | Agent says the decision is "proposed" | Expected. Accept it in the dashboard                                           |
 | `SECRET_BLOCKED`                      | Remove the credential from the text; store a pointer to where it lives instead |
-| Nothing recalled                      | Check `--project-dir` points at the repo that has `.throughline/memory.json`   |
+| Nothing recalled                      | Check `--project-dir` points at the repo that has `.keelson/memory.json`       |

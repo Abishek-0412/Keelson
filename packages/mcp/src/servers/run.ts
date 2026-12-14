@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { ThroughlineError } from '@throughline/core';
+import { KeelsonError } from '@keelson/core';
 import { type ServerSpec, type ServersHome, loadConfig, loadSecrets, resolve, secretsFile } from './config.js';
 
 export interface Resolved {
@@ -19,8 +19,8 @@ export interface Resolved {
 export async function resolveServer(home: ServersHome, name: string, env: NodeJS.ProcessEnv = process.env): Promise<Resolved> {
   const { config } = await loadConfig(home);
   const spec = config.servers[name];
-  if (!spec) throw new ThroughlineError('NOT_FOUND', `No server named "${name}" in servers.json`);
-  if (!spec.enabled) throw new ThroughlineError('VALIDATION', `Server "${name}" is turned off in servers.json`);
+  if (!spec) throw new KeelsonError('NOT_FOUND', `No server named "${name}" in servers.json`);
+  if (!spec.enabled) throw new KeelsonError('VALIDATION', `Server "${name}" is turned off in servers.json`);
   const secrets = await loadSecrets(home);
   const missing = new Set<string>();
   const fill = (v: string) => resolve(v, env, secrets, missing);
@@ -34,7 +34,7 @@ export async function resolveServer(home: ServersHome, name: string, env: NodeJS
         }
       : { spec, url: fill(spec.url), headers: Object.fromEntries(Object.entries(spec.headers).map(([k, v]) => [k, fill(v)])) };
   if (missing.size > 0) {
-    throw new ThroughlineError(
+    throw new KeelsonError(
       'VALIDATION',
       `Server "${name}" needs ${[...missing].join(', ')}. Add ${missing.size > 1 ? 'them' : 'it'} to ${secretsFile(home)} or the agent's environment.`,
     );
@@ -63,7 +63,7 @@ export function runStdio(r: Resolved, env: NodeJS.ProcessEnv = process.env): Pro
     };
     child.once('error', (e) => {
       cleanup();
-      fail(new ThroughlineError('VALIDATION', `Could not start "${r.command}": ${(e as NodeJS.ErrnoException).code ?? e.message}`));
+      fail(new KeelsonError('VALIDATION', `Could not start "${r.command}": ${(e as NodeJS.ErrnoException).code ?? e.message}`));
     });
     child.once('exit', (code, signal) => {
       cleanup();
@@ -92,7 +92,7 @@ export async function runBridge(r: Resolved, io: RunIo): Promise<void> {
     // The agent closing the pipe is the normal way a stdio server is stopped.
     io.stdin.once('end', close);
     // Closing aborts the remote's open stream; only errors while running are worth reporting.
-    const report = (side: string) => (e: Error) => !closed && process.stderr.write(`[throughline] ${side}: ${e.message}\n`);
+    const report = (side: string) => (e: Error) => !closed && process.stderr.write(`[keelson] ${side}: ${e.message}\n`);
     remote.onerror = report('remote');
     local.onerror = report('local');
     local.onmessage = (m) => {

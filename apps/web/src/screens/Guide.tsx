@@ -11,7 +11,7 @@ const GUIDE = parseGuide(guideSource);
 const FLOW = [
   { step: 'Agent proposes', detail: '`remember` saves it as proposed' },
   { step: 'You review', detail: 'accept or reject on the board' },
-  { step: 'Saved in your repo', detail: '.throughline/memory.json' },
+  { step: 'Saved in your repo', detail: '.keelson/memory.json' },
   { step: 'Every agent recalls', detail: '`recall` in any client, any session' },
 ];
 
@@ -76,7 +76,7 @@ export function Guide() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'How to run · Throughline';
+    document.title = 'How to run · Keelson';
     return () => {
       document.title = previous;
     };
@@ -87,7 +87,7 @@ export function Guide() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link to={local ? '/app/board' : '/'} className="font-semibold text-text no-underline">
-            Throughline
+            Keelson
           </Link>
           <nav aria-label="Site" className="flex gap-4 text-sm">
             <Link to="/app/board">Dashboard</Link>

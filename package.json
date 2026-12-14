@@ -1,5 +1,5 @@
 {
-  "name": "throughline-workspace",
+  "name": "keelson-workspace",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -14,12 +14,13 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "dev": "npm run dev -w @throughline/web",
+    "dev": "npm run dev -w @keelson/web",
     "lint": "biome ci .",
     "format": "biome format --write .",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "site": "node packages/mcp/dist/cli.js site",
     "ui": "node packages/mcp/dist/cli.js ui",
+    "desktop": "npm run build && npm start -w @keelson/desktop --",
     "test:pack": "bash scripts/pack-check.sh"
   },
   "devDependencies": {

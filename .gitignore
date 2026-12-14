@@ -9,7 +9,9 @@ connect.env
 *.log
 .DS_Store
 # Local memory files are private by default; commit only if your team agrees.
-.throughline/
+.keelson/
 packages/mcp/web/
 packages/mcp/demo/
 *.tgz
+# Per-person Claude Code settings.
+.claude/settings.local.json

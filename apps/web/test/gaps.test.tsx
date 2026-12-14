@@ -1,13 +1,13 @@
-import { Memory } from '@throughline/core';
+import { Memory } from '@keelson/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { IndexedDbAdapter, ensureSeeded, harborSeed, openThroughlineDB } from '../src/lib/db';
+import { IndexedDbAdapter, ensureSeeded, harborSeed, openKeelsonDB } from '../src/lib/db';
 import { pendingForgetRequests } from '../src/lib/format';
 import { freshDbName, renderApp } from './render';
 
 async function seededWithAgentForgetRequest() {
   const name = freshDbName();
-  const db = await openThroughlineDB(name);
+  const db = await openKeelsonDB(name);
   await ensureSeeded(db);
   await new Memory(new IndexedDbAdapter(db, 'prj_harbor')).forget('agent', { id: 'dec_codes', reason: 'codes are 8 chars now' });
   db.close();

@@ -7,5 +7,5 @@ console.log('tools:', (await c.listTools()).tools.map((x) => x.name).join(','));
 console.log(
   (await c.callTool({ name: 'remember', arguments: { title: 'Tarball works', body: 'Installed from npm pack.' } })).content[0].text,
 );
-console.log('view bytes:', (await c.readResource({ uri: 'ui://throughline/board' })).contents[0].text.length);
+console.log('view bytes:', (await c.readResource({ uri: 'ui://keelson/board' })).contents[0].text.length);
 await c.close();

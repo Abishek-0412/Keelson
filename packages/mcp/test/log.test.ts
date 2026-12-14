@@ -15,7 +15,7 @@ describe('logging', () => {
     logInfo('ready');
     logError('ctx', new Error('boom'));
     expect(out).not.toHaveBeenCalled();
-    expect(err()).toBe('[throughline] ready\n[throughline] ctx: boom\n');
+    expect(err()).toBe('[keelson] ready\n[keelson] ctx: boom\n');
   });
 
   it('redacts secrets in messages and errors', () => {

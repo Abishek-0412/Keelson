@@ -44,7 +44,7 @@ describe('guide parser', () => {
 describe('guide page', () => {
   it('renders every section with a table of contents, copyable commands and named tables', async () => {
     renderApp('/guide');
-    expect(await screen.findByRole('heading', { level: 1, name: 'How to run Throughline' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'How to run Keelson' })).toBeInTheDocument();
     const toc = screen.getByRole('navigation', { name: 'On this page' });
     const sections = parseGuide(SOURCE).sections;
     for (const s of sections) {
@@ -52,16 +52,16 @@ describe('guide page', () => {
       expect(screen.getByRole('heading', { level: 2, name: s.title }).closest('section')).toHaveAttribute('id', s.id);
     }
     expect(screen.getByRole('heading', { level: 3, name: 'Claude Code' })).toHaveAttribute('id', 'claude-code');
-    expect(screen.getByText(/claude mcp add throughline -- throughline-mcp --project-dir \./)).toBeInTheDocument();
+    expect(screen.getByText(/claude mcp add keelson -- keelson-mcp --project-dir \./)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Copy' }).length).toBeGreaterThan(10);
     expect(screen.getByRole('region', { name: 'Table: Tool, Used by, What it does' })).toHaveAttribute('tabindex', '0');
-    expect(document.title).toBe('How to run · Throughline');
+    expect(document.title).toBe('How to run · Keelson');
   });
 
   it('is linked from the landing page and the dashboard navigation', async () => {
     const { user } = renderApp('/');
     await user.click(await screen.findByRole('link', { name: 'How to run' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'How to run Throughline' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'How to run Keelson' })).toBeInTheDocument();
     renderApp('/app/board');
     expect((await screen.findAllByRole('link', { name: 'Guide' }))[0]).toHaveAttribute('href', '/guide');
   });

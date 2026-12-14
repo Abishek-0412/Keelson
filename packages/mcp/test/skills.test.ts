@@ -14,7 +14,7 @@ async function skill(source: string, name: string, description = `Does ${name}`)
 /** A home with Claude Code and Codex installed, Cursor not; one skills source with two skills and two broken entries. */
 async function setup() {
   const user = await tempDir();
-  const home = { dir: join(user, '.throughline'), userHome: user };
+  const home = { dir: join(user, '.keelson'), userHome: user };
   await mkdir(join(user, '.claude', 'skills'), { recursive: true });
   await mkdir(join(user, '.codex'));
   const source = join(user, 'team', 'skills');
