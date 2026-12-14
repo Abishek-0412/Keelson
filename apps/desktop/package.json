@@ -19,6 +19,7 @@
     "dist": "node scripts/stage.mjs && electron-builder --config electron-builder.yml --publish never"
   },
   "dependencies": {
+    "electron-updater": "6.8.12",
     "keelson-mcp": "0.1.0"
   },
   "devDependencies": {

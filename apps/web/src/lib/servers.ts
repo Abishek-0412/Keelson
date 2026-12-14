@@ -89,11 +89,20 @@ export function serversApi(token: string, fetchImpl: typeof fetch = (...a) => fe
     save: async (version: string, config: ServersConfig) =>
       (await call<{ version: string }>('/api/servers', { method: 'PUT', body: JSON.stringify({ version, config }) })).version,
     plan: () => call<SyncPlan>('/api/sync'),
+    connect: () => call<ConnectInfo>('/api/connect'),
     apply: async (configVersion: string, versions: Partial<Record<AgentId, string>>) =>
       (await call<{ results: SyncResult[] }>('/api/sync', { method: 'POST', body: JSON.stringify({ configVersion, versions }) })).results,
   };
 }
 export type ServersClient = ReturnType<typeof serversApi>;
+
+/** How an agent starts this project's memory server (GET /api/connect). */
+export interface ConnectInfo {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+  projectDir: string;
+}
 
 const PLACEHOLDER = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 

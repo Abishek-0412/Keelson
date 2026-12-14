@@ -14,6 +14,13 @@ directories:
 electronVersion: 45.5.0
 npmRebuild: false
 asar: true
+# Everything is bundled into main.mjs; leave out the dependencies
+# electron-builder would otherwise copy from the workspace.
+files:
+  - main.mjs
+  - preload.cjs
+  - package.json
+  - "!node_modules/**"
 extraResources:
   - from: ../web/dist
     to: web
@@ -21,7 +28,12 @@ extraResources:
     to: keelson
   - from: build/icon.png
     to: icon.png
-publish: null
+# Where the installed app looks for updates: latest.yml (Windows) and
+# latest-linux.yml on the newest GitHub release. Building never uploads.
+publish:
+  provider: github
+  owner: Abishek-0412
+  repo: Keelson
 
 linux:
   target: [AppImage, deb]

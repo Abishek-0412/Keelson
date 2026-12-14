@@ -168,4 +168,35 @@ describe('dashboard in local mode', () => {
     await user.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Import' }));
     expect(await screen.findByText(/belongs to a different project/)).toBeInTheDocument();
   });
+
+  it('connect page shows ready-to-copy settings for this project and copies them', async () => {
+    const repo = await temp();
+    const web = await temp();
+    await writeFile(join(web, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
+    const project = openProject(repo);
+    await project.adapter.read();
+    ui = await startUiServer({
+      adapter: project.adapter,
+      webDir: web,
+      port: 0,
+      token: 'tok',
+      servers: {
+        home: { dir: join(repo, 'home'), userHome: repo },
+        launcher: { command: '/opt/Keelson/keelson', args: ['/opt/k/cli.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } },
+      },
+      projectDir: project.dir,
+    });
+    const origin = new URL(ui.url).origin;
+    const { user } = renderLocal((input, init) => fetch(`${origin}${String(input)}`, init), '/app/connect');
+    const claude = `claude mcp add keelson --env ELECTRON_RUN_AS_NODE=1 -- "/opt/Keelson/keelson" "/opt/k/cli.mjs" "--project-dir" "${project.dir}"`;
+    expect(await screen.findByText(claude)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Claude Code' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Cursor' }));
+    expect(screen.getByText('Save this as .cursor/mcp.json in your project folder.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    await waitFor(async () =>
+      expect(JSON.parse(await navigator.clipboard.readText()).mcpServers.keelson.command).toBe('/opt/Keelson/keelson'),
+    );
+  });
 });

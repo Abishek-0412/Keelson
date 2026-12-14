@@ -171,8 +171,8 @@ describe('projects, import and export', () => {
     expect(await screen.findByText('Nothing waiting for review.')).toBeInTheDocument();
   });
 
-  it('export asks first, then downloads the project JSON', async () => {
-    const { user } = renderApp();
+  it('export (on Settings) asks first, then downloads the project JSON', async () => {
+    const { user } = renderApp('/app/settings');
     await user.click(await screen.findByRole('button', { name: 'Export' }));
     expect(URL.createObjectURL).not.toHaveBeenCalled();
     await user.click(within(openDialog()).getByRole('button', { name: 'Download JSON' }));
@@ -265,12 +265,10 @@ describe('other screens', () => {
     for (const r of rows) expect(r.textContent).toMatch(/Agent$/);
   });
 
-  it('connect page shows copy-ready install commands and the data scope', async () => {
-    const { user } = renderApp('/app/connect');
-    expect((await screen.findAllByText(/claude mcp add keelson/)).length).toBe(2);
-    expect(screen.getByRole('heading', { name: 'Data scope' })).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Copy' })[0] as HTMLElement);
-    await waitFor(async () => expect(await navigator.clipboard.readText()).toContain('claude mcp add'));
+  it('connect page in the browser demo points to the app download', async () => {
+    renderApp('/app/connect');
+    expect(await screen.findByRole('heading', { name: 'Connecting needs Keelson on your computer' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Download Keelson' })).toHaveAttribute('href', expect.stringContaining('/releases/latest'));
   });
 
   it('an unknown decision id shows a not-found message', async () => {

@@ -7,18 +7,50 @@ import { downloadText, errorMessage, exportFileName } from '../lib/format';
 import { useStore } from '../lib/store';
 import { renderedScheme, toggleScheme, watchSchemeAcrossTabs } from '../lib/theme';
 import { Logo } from '../components/Logo';
+import { UpdateBanner } from '../components/UpdateBanner';
+
+/** Outline icons (24px grid) for the navigation. */
+const ICONS: Record<string, string> = {
+  timeline: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
+  board: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z',
+  architecture: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5',
+  search: 'M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4',
+  connect: 'M9 7V3M15 7V3M6 7h12v4a6 6 0 01-12 0zM12 17v4',
+  servers: 'M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01',
+  skills: 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z',
+  settings:
+    'M12 9a3 3 0 100 6 3 3 0 000-6zM19 12l2-1-1-3-2.2.2-1.5-1.5L16.5 4l-3-1-1 2h-1l-1-2-3 1 .2 2.2L6.2 7.7 4 7.5l-1 3 2 1v1l-2 1 1 3 2.2-.2 1.5 1.5L7.5 20l3 1 1-2h1l1 2 3-1-.2-2.2 1.5-1.5 2.2.2 1-3-2-1z',
+  guide: 'M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM5 16a4 4 0 014-4h10M9 8h6',
+};
+
+function Icon({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
 
 /** `desktop: false` pages are left out of the desktop app. */
 const NAV = [
-  { to: '/app/timeline', label: 'Timeline' },
-  { to: '/app/board', label: 'Board' },
-  { to: '/app/architecture', label: 'Architecture' },
-  { to: '/app/search', label: 'Search' },
-  { to: '/app/connect', label: 'Connect' },
-  { to: '/app/servers', label: 'MCP servers' },
-  { to: '/app/skills', label: 'Skills' },
-  { to: '/app/settings', label: 'Settings', desktop: false },
-  { to: '/guide', label: 'Guide' },
+  { to: '/app/timeline', label: 'Timeline', icon: 'timeline', group: 'Decisions' },
+  { to: '/app/board', label: 'Board', icon: 'board', group: 'Decisions' },
+  { to: '/app/architecture', label: 'Architecture', icon: 'architecture', group: 'Decisions' },
+  { to: '/app/search', label: 'Search', icon: 'search', group: 'Decisions' },
+  { to: '/app/connect', label: 'Connect', icon: 'connect', group: 'Agents' },
+  { to: '/app/servers', label: 'MCP servers', icon: 'servers', group: 'Agents' },
+  { to: '/app/skills', label: 'Skills', icon: 'skills', group: 'Agents' },
+  { to: '/app/settings', label: 'Settings', icon: 'settings', group: 'Help', desktop: false },
+  { to: '/guide', label: 'Guide', icon: 'guide', group: 'Help' },
 ];
 
 const WIDE = '(min-width: 768px)';
@@ -56,11 +88,21 @@ export function AppShell() {
   return <Shell />;
 }
 
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-text no-underline">
+      <Logo className="h-6 w-9 shrink-0" />
+      <span className={compact ? '' : 'sr-only lg:not-sr-only'}>Keelson</span>
+    </Link>
+  );
+}
+
 function Shell() {
   const wide = useWide();
   const { notice, local } = useStore();
   const desktop = local?.desktop === true;
   const nav = desktop ? NAV.filter((n) => n.desktop !== false) : NAV;
+  const groups = [...new Set(nav.map((n) => n.group))];
   const [shownNotice, setShownNotice] = useState(notice);
 
   useEffect(() => {
@@ -74,53 +116,81 @@ function Shell() {
     if (!wide) document.getElementById('app-nav')?.hidePopover?.();
   };
 
+  // Wide: a sidebar with labels (lg and up) or an icon rail (md). Narrow: the list is a popover under Menu.
+  const links = (
+    <ul id="app-nav" {...(wide ? {} : { popover: 'auto' as const })} className={wide ? 'space-y-5' : 'app-nav-popover space-y-4'}>
+      {groups.map((g) => (
+        <li key={g}>
+          <p className={`mb-1.5 px-3 text-[0.7rem] font-semibold uppercase tracking-wider text-muted ${wide ? 'hidden lg:block' : ''}`}>
+            {g}
+          </p>
+          <ul className="space-y-0.5">
+            {nav
+              .filter((n) => n.group === g)
+              .map((n) => (
+                <li key={n.to}>
+                  <NavLink
+                    to={n.to}
+                    onClick={closeMenu}
+                    title={n.label}
+                    className="relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted no-underline transition-colors hover:bg-surface-2 hover:text-text max-lg:md:justify-center aria-[current=page]:bg-accent/12 aria-[current=page]:font-semibold aria-[current=page]:text-accent aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:-left-3 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-accent"
+                  >
+                    <Icon name={n.icon} />
+                    <span className={wide ? 'sr-only lg:not-sr-only' : ''}>{n.label}</span>
+                  </NavLink>
+                </li>
+              ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="min-h-dvh bg-bg text-text">
+    <div className="flex min-h-dvh bg-bg text-text">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:p-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-surface focus:p-2"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur">
-        <Link to="/" className="mr-2 flex items-center gap-2 font-semibold text-text no-underline">
-          <Logo className="h-6 w-9" />
-          Keelson
-        </Link>
-        {!wide && (
-          <button
-            type="button"
-            popoverTarget="app-nav"
-            aria-controls="app-nav"
-            className="menu-button rounded-md border border-border px-2.5 py-1 text-sm"
-          >
-            Menu
-          </button>
-        )}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <ProjectSwitcher />
-          <ExportButton />
-          <ThemeToggle />
-        </div>
-      </header>
 
-      <div className="mx-auto flex max-w-7xl">
-        <nav aria-label="App" className={wide ? 'w-48 shrink-0 border-r border-border p-3' : ''}>
-          <ul id="app-nav" {...(wide ? {} : { popover: 'auto' as const })} className={wide ? 'space-y-1' : 'app-nav-popover'}>
-            {nav.map((n) => (
-              <li key={n.to}>
-                <NavLink
-                  to={n.to}
-                  onClick={closeMenu}
-                  className="block rounded-md px-3 py-1.5 text-sm hover:bg-surface-2 aria-[current=page]:bg-accent/15 aria-[current=page]:font-semibold aria-[current=page]:text-accent"
-                >
-                  {n.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main id="main" className="min-w-0 flex-1 p-4 md:p-6">
+      {wide && (
+        <aside className="sticky top-0 flex h-dvh w-18 shrink-0 flex-col border-r border-border bg-surface px-3 py-4 lg:w-60">
+          <div className="mb-6 flex justify-center px-1 lg:justify-start lg:px-3">
+            <Brand />
+          </div>
+          <nav aria-label="App" className="-mx-3 flex-1 overflow-y-auto px-3">
+            {links}
+          </nav>
+        </aside>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/85 px-4 py-2.5 backdrop-blur-md md:px-6 lg:px-8">
+          {!wide && (
+            <>
+              <div className="mr-1">
+                <Brand compact />
+              </div>
+              <button
+                type="button"
+                popoverTarget="app-nav"
+                aria-controls="app-nav"
+                className="menu-button rounded-lg border border-border px-3 py-1 text-sm shadow-xs"
+              >
+                Menu
+              </button>
+              <nav aria-label="App">{links}</nav>
+            </>
+          )}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <ProjectSwitcher />
+            <ThemeToggle />
+          </div>
+        </header>
+        {desktop && <UpdateBanner />}
+        <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>
@@ -128,7 +198,7 @@ function Shell() {
       <div role="status" aria-live="polite" className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2">
         {shownNotice && (
           <p
-            className={`rounded-md border px-4 py-2 text-sm shadow-lg ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}
+            className={`rounded-xl border px-4 py-2.5 text-sm shadow-xl ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}
           >
             {shownNotice.text}
           </p>

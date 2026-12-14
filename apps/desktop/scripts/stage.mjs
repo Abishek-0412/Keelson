@@ -24,6 +24,8 @@ await mkdir(here('../stage/app'), { recursive: true });
 await mkdir(here('../stage/keelson/app'), { recursive: true });
 
 await bundle(here('../dist/main.js'), here('../stage/app/main.mjs'), ['electron']);
+// The preload only needs electron, so it is copied as is.
+await copyFile(here('../dist/preload.cjs'), here('../stage/app/preload.cjs'));
 await bundle(here('../../../packages/mcp/dist/cli.js'), here('../stage/keelson/cli.mjs'));
 await copyFile(here('../../../packages/mcp/dist/app/index.html'), here('../stage/keelson/app/index.html'));
 

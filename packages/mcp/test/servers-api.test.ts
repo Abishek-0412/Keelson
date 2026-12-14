@@ -29,7 +29,7 @@ async function setup({ servers = true } = {}) {
     webDir,
     port: 0,
     token: 't',
-    ...(servers ? { servers: { home, launcher: { command: 'node', args: ['cli.js'] }, env: {} } } : {}),
+    ...(servers ? { servers: { home, launcher: { command: 'node', args: ['cli.js'] }, env: {} }, projectDir: project.dir } : {}),
   });
   const base = new URL(ui.url).origin;
   const api = (path: string, init: RequestInit = {}) =>
@@ -39,7 +39,7 @@ async function setup({ servers = true } = {}) {
     // Response shapes are checked by the assertions themselves.
     return { status: res.status, body: (await res.json()) as Body };
   };
-  return { api, json, home, user, base };
+  return { api, json, home, user, base, project };
 }
 
 describe('Servers API on keelson ui', () => {
@@ -52,6 +52,14 @@ describe('Servers API on keelson ui', () => {
   it('is absent unless enabled', async () => {
     const { api } = await setup({ servers: false });
     expect((await api('/api/servers')).status).toBe(404);
+    expect((await api('/api/connect')).status).toBe(404);
+  });
+
+  it('tells the Connect page how an agent starts this project’s memory', async () => {
+    const { json, project } = await setup();
+    const { status, body } = await json('/api/connect');
+    expect(status).toBe(200);
+    expect(body).toEqual({ command: 'node', args: ['cli.js', '--project-dir', project.dir], env: {}, projectDir: project.dir });
   });
 
   it('loads, saves with a version, and refuses stale or secret-bearing writes', async () => {

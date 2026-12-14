@@ -2,14 +2,15 @@
 
 /* Colours follow `color-scheme` through light-dark(), so the theme override needs no `dark:` classes. */
 @theme {
-  --color-bg: light-dark(#f6f7f9, #0d1117);
-  --color-surface: light-dark(#ffffff, #161b22);
-  --color-surface-2: light-dark(#eef0f3, #21262d);
-  --color-border: light-dark(#d5d9e0, #30363d);
-  --color-text: light-dark(#1b1f24, #e6edf3);
-  --color-muted: light-dark(#59636e, #9198a1);
-  --color-accent: light-dark(#0b5cd5, #4c9bff);
-  --color-accent-fg: light-dark(#ffffff, #0d1117);
+  --color-bg: light-dark(#f5f7f7, #0c1112);
+  --color-surface: light-dark(#ffffff, #141b1c);
+  --color-surface-2: light-dark(#edf1f1, #1d2627);
+  --color-border: light-dark(#dbe2e2, #2a3536);
+  --color-text: light-dark(#152120, #e6eeed);
+  --color-muted: light-dark(#56635f, #9aa8a6);
+  /* The brand teal is the accent: buttons, links, the selected page. */
+  --color-accent: light-dark(#1f6f78, #5fbcc4);
+  --color-accent-fg: light-dark(#ffffff, #0a1b1d);
   --color-proposed: light-dark(#9a6700, #d29922);
   --color-accepted: light-dark(#1a7f37, #3fb950);
   --color-superseded: light-dark(#6e40c9, #a371f7);

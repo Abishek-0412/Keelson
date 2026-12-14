@@ -35,8 +35,8 @@ re-sync from the MCP servers page.
    in `<project>/.keelson/memory.json`, the same file your agents use.
 2. **File → Open Project…** (Ctrl+O) switches project; **File → Open Recent**
    lists the last ten. The window title shows the open project.
-3. Connect your agents to the memory as described in
-   [connect-any-agent.md](connect-any-agent.md).
+3. Open **Connect**, choose your agent, and copy the settings it shows. They
+   are filled in for the open project and the installed app.
 4. On **MCP servers** and **Skills**, click **Review and sync** to set up
    Claude Code, Codex and Cursor. The installed app writes itself into their
    configs, so agents start shared servers through the app:
@@ -55,6 +55,16 @@ folder; the shared server list, secrets and skills list in `~/.keelson`
 (Windows: `%USERPROFILE%\.keelson`); the recent-projects list in
 `~/.config/Keelson` (Windows: `%APPDATA%\Keelson`). Uninstalling the app
 removes none of these.
+
+## Updates
+
+Keelson checks for a new version when it starts and every few hours. When one
+is out, a banner says so; click **Install update** and the app downloads it,
+then restarts into the new version. On Ubuntu (.deb) it asks for your password
+to install. **Help → Check for Updates…** checks right away.
+
+Your decisions and settings are kept. Version 0.1.0 has no update check, so
+install the next version by hand once.
 
 ## Uninstall
 

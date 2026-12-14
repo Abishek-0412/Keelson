@@ -78,16 +78,16 @@ export function Button({
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'danger' | 'ghost' }) {
   const styles = {
-    default: 'border border-border bg-surface hover:bg-surface-2',
-    primary: 'border border-accent bg-accent text-accent-fg hover:opacity-90',
-    danger: 'border border-rejected bg-rejected text-white hover:opacity-90',
+    default: 'border border-border bg-surface shadow-xs hover:border-accent/40 hover:bg-surface-2',
+    primary: 'border border-accent bg-accent text-accent-fg shadow-sm hover:brightness-110',
+    danger: 'border border-rejected bg-rejected text-white shadow-sm hover:brightness-110',
     ghost: 'border border-transparent hover:bg-surface-2',
   }[variant];
   return (
     <button
       type="button"
       {...rest}
-      className={`inline-flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${styles} ${rest.className ?? ''}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-[background-color,border-color,filter] disabled:opacity-50 ${styles} ${rest.className ?? ''}`}
     >
       {children}
     </button>
@@ -140,7 +140,8 @@ export function Field({
   );
 }
 
-export const inputClass = 'w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-text placeholder:text-muted';
+export const inputClass =
+  'w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-text shadow-xs transition-colors placeholder:text-muted focus:border-accent';
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
@@ -153,8 +154,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-semibold">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </div>
   );

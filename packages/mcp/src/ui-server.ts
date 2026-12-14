@@ -21,6 +21,8 @@ export interface UiServerOptions {
   servers?: SyncContext;
   /** Set by the desktop app: the page then shows only what the app needs. */
   desktop?: boolean;
+  /** The project this memory file belongs to; the Connect page fills it into agent settings. */
+  projectDir?: string;
 }
 
 export interface UiServer {
@@ -110,6 +112,16 @@ export async function startUiServer(opts: UiServerOptions): Promise<UiServer> {
     if (route === 'POST /api/backup') {
       await opts.adapter.backup?.();
       return sendJson(res, 204, null);
+    }
+    if (route === 'GET /api/connect' && opts.servers && opts.projectDir) {
+      // How an agent starts this project's memory server: the same program sync writes for shared servers.
+      const { command, args, env } = opts.servers.launcher;
+      return sendJson(res, 200, {
+        command,
+        args: [args[0], '--project-dir', opts.projectDir],
+        env: env ?? {},
+        projectDir: opts.projectDir,
+      });
     }
     if (servers && (await servers(route, req, res))) return;
     return sendJson(res, 404, { code: 'NOT_FOUND', message: 'No such endpoint' });

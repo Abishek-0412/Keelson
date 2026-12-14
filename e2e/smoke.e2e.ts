@@ -85,6 +85,7 @@ describe('hosted demo (browser storage, served like static hosting)', () => {
     const first = page.getByRole('list', { name: 'Results' }).getByRole('listitem').first();
     await expect.poll(() => first.textContent()).toContain('Use JWT access tokens');
 
+    await page.getByRole('link', { name: 'Settings' }).first().click();
     await page.getByRole('button', { name: 'Export' }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download JSON' }).click()]);
     const exported = JSON.parse(await readFile((await download.path()) as string, 'utf8'));

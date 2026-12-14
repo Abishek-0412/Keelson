@@ -201,7 +201,7 @@ async function main(): Promise<void> {
     const dir = webDir();
     if (!dir) throw new Error('Dashboard build not found. Run `npm run build` in the Keelson repo first.');
     const port = parsePort(values.port ?? '4317');
-    const ui = await startUiServer({ adapter: project.adapter, webDir: dir, port, servers }).catch(portHint(port));
+    const ui = await startUiServer({ adapter: project.adapter, webDir: dir, port, servers, projectDir: project.dir }).catch(portHint(port));
     process.stdout.write(`Keelson dashboard: ${ui.url}\nMemory file: ${project.file}\nPress Ctrl+C to stop.\n`);
     process.once('SIGINT', () => void ui.close().then(() => process.exit(0)));
     return;

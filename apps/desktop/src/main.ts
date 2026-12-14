@@ -14,6 +14,7 @@ import { defaultHome } from 'keelson-mcp/dist/servers/config.js';
 import type { Launcher } from 'keelson-mcp/dist/servers/sync.js';
 import { type UiServer, startUiServer } from 'keelson-mcp/dist/ui-server.js';
 import { addRecent, parseRecent, projectArg } from './projects.js';
+import { checkForUpdatesByHand, startUpdates } from './updates.js';
 
 /** Set when running as an AppImage: the path of the .AppImage file itself. */
 const APPIMAGE = process.env.APPIMAGE;
@@ -21,6 +22,8 @@ const APPIMAGE = process.env.APPIMAGE;
 const WEB_DIR = app.isPackaged ? join(process.resourcesPath, 'web') : fileURLToPath(new URL('../../web/dist/', import.meta.url));
 /** Window and taskbar icon (Linux and Windows); installers take theirs from build/ too. */
 const ICON = app.isPackaged ? join(process.resourcesPath, 'icon.png') : fileURLToPath(new URL('../build/icon.png', import.meta.url));
+/** The page's only bridge to the app (update banner). Next to main.mjs once packaged, in dist/ from the repo. */
+const PRELOAD = fileURLToPath(new URL('./preload.cjs', import.meta.url));
 /** Unpackaged, argv includes the app folder itself; leave it out when looking for a project folder. */
 const APP_PATH = app.isPackaged ? undefined : app.getAppPath();
 
@@ -64,6 +67,7 @@ async function openFolder(dir: string): Promise<void> {
       port: 0,
       servers: { home: defaultHome(), launcher: launcher() },
       desktop: true,
+      projectDir: project.dir,
     });
     const previous = ui;
     ui = next;
@@ -132,6 +136,13 @@ function buildMenu(): void {
         { role: 'togglefullscreen' },
       ],
     },
+    {
+      label: 'Help',
+      submenu: [
+        { label: 'Check for Updates…', click: checkForUpdatesByHand },
+        { label: `Version ${app.getVersion()}`, enabled: false },
+      ],
+    },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -145,9 +156,13 @@ function createWindow(): BrowserWindow {
     show: false,
     title: 'Keelson',
     icon: ICON,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, preload: PRELOAD },
   });
-  w.once('ready-to-show', () => w.show());
+  // Open filling the screen; the user can restore it to the default size.
+  w.once('ready-to-show', () => {
+    w.maximize();
+    w.show();
+  });
   // Keep the project name in the title bar instead of the page's title.
   w.on('page-title-updated', (e) => e.preventDefault());
   // Only the dashboard loads in the window; other links open in the browser.
@@ -190,6 +205,10 @@ if (!app.requestSingleInstanceLock()) {
     cli = await cliPath();
     recent = parseRecent(await readFile(recentFile(), 'utf8').catch(() => null)).filter((d) => existsSync(d));
     win = createWindow();
+    startUpdates(
+      () => win,
+      (url) => ui !== null && url.startsWith(`${new URL(ui.url).origin}/`),
+    );
     buildMenu();
     // Until a project opens there is nothing to show, so keep asking for a folder or quit.
     let dir = projectArg(process.argv, process.cwd(), APP_PATH) ?? recent[0] ?? (await chooseFolder());
