@@ -15,6 +15,9 @@
   --color-superseded: light-dark(#6e40c9, #a371f7);
   --color-rejected: light-dark(#cf222e, #f85149);
   --color-warn: light-dark(#9a6700, #d29922);
+  /* Logo colours (assets/brand). The lighter teal keeps the mark readable on dark backgrounds. */
+  --color-brand: light-dark(#1f6f78, #5fbcc4);
+  --color-brand-node: #f0b44c;
 }
 
 :root {

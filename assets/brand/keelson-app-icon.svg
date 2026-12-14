@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Keelson</title>
+  <rect width="512" height="512" rx="112" fill="#1F6F78"/>
+  <g transform="translate(256 266) scale(0.92) translate(-256 -255.5)">
+    <path d="M91 187 Q255.5 271 420 187" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+    <path d="M91 187 L173 335 M197 220 L233 335 M315 220 L278 335 M420 187 L338 335" fill="none" stroke="#FFFFFF" stroke-width="25" stroke-linecap="round"/>
+    <path d="M120 335 H391" fill="none" stroke="#FFFFFF" stroke-width="31" stroke-linecap="round"/>
+    <circle cx="91" cy="187" r="26" fill="#FFFFFF"/>
+    <circle cx="197" cy="220" r="24" fill="#FFFFFF"/>
+    <circle cx="315" cy="220" r="24" fill="#FFFFFF"/>
+    <circle cx="420" cy="187" r="26" fill="#F0B44C"/>
+  </g>
+</svg>

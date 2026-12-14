@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/keelson-monochrome.png">
+    <img src="assets/brand/keelson-lockup.png" alt="Keelson" width="420">
+  </picture>
+</p>
+
 # Keelson
 
 A shared, inspectable decision memory for AI coding agents, so Claude, Cursor,

@@ -6,6 +6,7 @@ import { Button, ErrorText, Field, inputClass } from '../components/bits';
 import { downloadText, errorMessage, exportFileName } from '../lib/format';
 import { useStore } from '../lib/store';
 import { renderedScheme, toggleScheme, watchSchemeAcrossTabs } from '../lib/theme';
+import { Logo } from '../components/Logo';
 
 const NAV = [
   { to: '/app/timeline', label: 'Timeline' },
@@ -79,7 +80,8 @@ function Shell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur">
-        <Link to="/" className="mr-2 font-semibold">
+        <Link to="/" className="mr-2 flex items-center gap-2 font-semibold no-underline" style={{ color: 'var(--color-text)' }}>
+          <Logo className="h-6 w-9" />
           Keelson
         </Link>
         {!wide && (

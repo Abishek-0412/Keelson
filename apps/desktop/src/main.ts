@@ -18,6 +18,8 @@ import { addRecent, parseRecent, projectArg } from './projects.js';
 const CLI = fileURLToPath(import.meta.resolve('keelson-mcp/dist/cli.js'));
 /** The built dashboard: next to the app once packaged, or apps/web/dist in the repo. */
 const WEB_DIR = app.isPackaged ? join(process.resourcesPath, 'web') : fileURLToPath(new URL('../../web/dist/', import.meta.url));
+/** Window and taskbar icon (Linux and Windows); installers take theirs from build/ too. */
+const ICON = app.isPackaged ? join(process.resourcesPath, 'icon.png') : fileURLToPath(new URL('../build/icon.png', import.meta.url));
 /** Unpackaged, argv includes the app folder itself; leave it out when looking for a project folder. */
 const APP_PATH = app.isPackaged ? undefined : app.getAppPath();
 
@@ -126,6 +128,7 @@ function createWindow(): BrowserWindow {
     minHeight: 500,
     show: false,
     title: 'Keelson',
+    icon: ICON,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   w.once('ready-to-show', () => w.show());

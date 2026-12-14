@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router';
 import { useStore } from '../lib/store';
+import { Logo } from '../components/Logo';
 
 export const GITHUB_URL = 'https://github.com/keelson-mcp/keelson';
 
@@ -15,7 +16,10 @@ export function Landing() {
   return (
     <div className="min-h-dvh bg-bg text-text">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <span className="font-semibold">Keelson</span>
+        <span className="flex items-center gap-2 font-semibold">
+          <Logo className="h-7 w-10" />
+          Keelson
+        </span>
         <nav aria-label="Site" className="flex gap-4 text-sm">
           <Link to="/guide">How to run</Link>
           <Link to="/app/connect">Connect</Link>
