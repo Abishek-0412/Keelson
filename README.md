@@ -10,10 +10,12 @@
 A shared, inspectable decision memory for AI coding agents, so Claude, Cursor,
 Copilot and ChatGPT never start a session blank.
 
-> Status: v0.1.0, all seven build phases complete and tested locally:
-> core, dashboard, stdio MCP server, `ui` approvals, local site with a
-> read-only `/mcp`, and the review board MCP App. Not yet published to npm
-> or deployed.
+> Status: desktop app for Ubuntu and Windows on the
+> [releases page](https://github.com/Abishek-0412/Keelson/releases/latest),
+> with automatic updates. It also shares MCP servers and skills across
+> agents, sets up [Rulewarden](https://www.npmjs.com/package/rulewarden)
+> rules checked on every commit, and shows each page's setup steps, with
+> screenshots behind the **i** button.
 
 ```mermaid
 flowchart LR

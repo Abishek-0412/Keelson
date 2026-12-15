@@ -64,6 +64,7 @@ function RulewardenPage({ api, servers }: { api: RulewardenClient; servers: Serv
           rules={state.rules}
           busy={rw.busy}
           onToggle={(v, on) => report(rw.change({ kind: 'toggle', id: v.id, enabled: on }))}
+          onAllOn={() => report(save({ kind: 'all-on' }, 'Every rule is on'))}
           onAdd={() => setEditing({ open: true, view: null })}
           onEdit={(view) => setEditing({ open: true, view })}
           onRemove={setRemoving}

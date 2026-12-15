@@ -107,6 +107,20 @@ describe('Rulewarden page', () => {
     expect(await readFile(file, 'utf8')).not.toMatch(/^ {2}- id: no-axios/m);
   });
 
+  it('groups built-in rules by category and switches every rule on in one click', async () => {
+    const { user, file } = await renderRulewarden();
+    await user.click(await screen.findByRole('button', { name: 'Set up Rulewarden' }, { timeout: 3000 }));
+    const size = await screen.findByRole('region', { name: 'Size limits' }, { timeout: 3000 });
+    expect(within(size).getByRole('heading', { name: /Size limits \(0 of 3 on\)/ })).toBeInTheDocument();
+    expect(within(size).getByRole('switch', { name: /max-file-lines/ })).toHaveAttribute('aria-checked', 'false');
+    expect(within(screen.getByRole('region', { name: 'Security' })).getByRole('switch', { name: /no-secrets/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Turn all rules on' }));
+    expect(await screen.findByRole('button', { name: 'All rules are on' }, { timeout: 3000 })).toBeDisabled();
+    expect(screen.getAllByRole('switch').every((s) => s.getAttribute('aria-checked') === 'true')).toBe(true);
+    expect(await readFile(file, 'utf8')).toMatch(/enabled: \[ ?tests-beside-source,/);
+  });
+
   it('adds the Rulewarden MCP server to the shared list once, for every agent', async () => {
     const { user, home } = await renderRulewarden();
     await user.click(await screen.findByRole('button', { name: 'Set up Rulewarden' }, { timeout: 3000 }));

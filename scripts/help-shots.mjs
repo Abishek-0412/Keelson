@@ -157,7 +157,7 @@ const SHOTS = [
     'rulewarden-4',
     '/app/rulewarden',
     'setup',
-    `() => [${byText('main button', 'Add a rule')}, [...document.querySelectorAll('[role="switch"]')].at(-1)?.closest('li')]`,
+    `() => [${byText('main button', 'Turn all rules on')}, document.querySelector('section[aria-label="Security"]')]`,
   ],
   ['rulewarden-5', '/app/rulewarden', null, `() => [${byText('main h3, main h2, main p', 'Git hook')}?.parentElement]`],
   ['rulewarden-6', '/app/rulewarden', null, `() => [${byText('main button', 'Add to my agents')}]`],

@@ -56,6 +56,13 @@ re-sync from the MCP servers page.
    placeholders. **Export** downloads the list as `.mcp.json`, without
    secrets. **Add server** adds one by hand.
 
+5. On **Rulewarden**, set up rules that are checked on every commit in the
+   git repos of the open folder: pick a repo, click **Set up Rulewarden**,
+   switch rules on by category or **Turn all rules on**, and add your own.
+   See [Check every commit with Rulewarden](how-to-run.md#check-every-commit-with-rulewarden).
+6. Not sure what a page needs? Its setup steps are under its title, and the
+   **i** button at the top opens them with screenshots.
+
 **Where your data lives:** project memory in each project's `.keelson`
 folder; the shared server list, secrets and skills list in `~/.keelson`
 (Windows: `%USERPROFILE%\.keelson`); the recent-projects list in

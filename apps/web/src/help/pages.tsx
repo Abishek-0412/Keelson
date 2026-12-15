@@ -266,7 +266,8 @@ const rulewarden: PageHelp = {
       title: 'Set up Rulewarden',
       body: (
         <>
-          Click <b>Set up Rulewarden</b>. It creates <code>rulewarden.yaml</code> in the repo with the six built-in rules on.
+          Click <b>Set up Rulewarden</b>. It creates <code>rulewarden.yaml</code> in the repo with the built-in rules that suit every repo
+          switched on.
         </>
       ),
       shot: shot('rulewarden-3', 'The Set up Rulewarden button outlined'),
@@ -275,11 +276,12 @@ const rulewarden: PageHelp = {
       title: 'Choose the rules',
       body: (
         <>
-          Switch built-in rules on or off. Click <b>Add a rule</b> for your own, such as banning a package or protecting a folder. Each
-          change is saved to <code>rulewarden.yaml</code> at once.
+          Built-in rules are grouped by category: Security, Agent guardrails, Tests, Code quality, Size limits, and Git and docs. Switch
+          each on or off, or click <b>Turn all rules on</b>. Rules that depend on the project, such as size limits, start off. Click{' '}
+          <b>Add a rule</b> for your own, such as banning a package. Each change is saved to <code>rulewarden.yaml</code> at once.
         </>
       ),
-      shot: shot('rulewarden-4', 'The rule switches and the Add a rule button outlined'),
+      shot: shot('rulewarden-4', 'The Turn all rules on button and the Security rules outlined'),
     },
     {
       title: 'Check every commit',

@@ -24,6 +24,8 @@ export interface RuleView {
   builtin: boolean;
   enabled: boolean;
   title: string;
+  /** Built-in rules only, e.g. Security or Tests. */
+  category?: string;
   description?: string;
   rule: Rule;
 }
@@ -48,7 +50,8 @@ export type Change =
   | { kind: 'toggle'; id: string; enabled: boolean }
   | { kind: 'add'; rule: RuleInput }
   | { kind: 'update'; id: string; rule: RuleInput }
-  | { kind: 'remove'; id: string };
+  | { kind: 'remove'; id: string }
+  | { kind: 'all-on' };
 
 export function rulewardenApi(token: string, fetchImpl?: typeof fetch) {
   const call = localCaller(token, fetchImpl);

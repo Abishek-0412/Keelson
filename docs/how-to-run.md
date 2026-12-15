@@ -21,6 +21,7 @@ explains how each part works. Diagrams are in `docs/architecture.md` and
 | Demo site (`keelson-mcp site`) | The landing page, the demo dashboard and a read-only MCP endpoint | `http://127.0.0.1:8788`       |
 | Shared MCP servers (`sync`)    | One server list, written into Claude Code, Codex and Cursor       | `~/.keelson/servers.json`     |
 | Shared skills (`skills`)       | Skill folders linked into Claude Code, Codex and Cursor           | `~/.keelson/skills.json`      |
+| Rulewarden page (desktop app)  | Rules checked on every commit, for people and AI agents           | `<repo>/rulewarden.yaml`      |
 
 ## Requirements
 
@@ -431,6 +432,52 @@ and sync**.
 }
 ```
 
+## Check every commit with Rulewarden
+
+The **Rulewarden** page (desktop app only) sets up
+[Rulewarden](https://www.npmjs.com/package/rulewarden) rules for the git repos
+in the open project folder. A commit that breaks a rule is stopped, whether a
+person or an AI agent made it.
+
+1. **Open a folder with git repos.** Open your repo, or a folder that holds
+   your repos, with **File → Open Project…** (Ctrl+O) or the **Open a project
+   folder** button on the page. The folder itself and the git repos directly
+   inside it are listed.
+2. **Pick the repository** under **Repository**. Repos without rules yet are
+   marked _(not set up)_.
+3. Click **Set up Rulewarden**. It creates `rulewarden.yaml` in the repo.
+4. **Choose the rules.** Built-in rules are grouped by category, each with a
+   switch. Rules that depend on the project start off. **Turn all rules on**
+   switches every rule on at once, your own included.
+5. **Add your own** with **Add a rule**: protect files, forbid text, imports
+   or calls, file names, files that change together, size limits,
+   dependencies or commit messages. Each rule can be edited or removed later.
+6. **Check every commit.** Copy the git hook command and run it in the repo
+   folder. Commit `rulewarden.yaml` yourself: agents are not allowed to
+   change it.
+7. **Let agents check their own work.** Click **Add to my agents**, then
+   **Review and sync** on **MCP servers**. Agents then read the rules before
+   they edit and check their changes before they finish.
+
+| Category         | Built-in rules                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Security         | No secrets, no `.env` files, no unsanitised HTML (warning)                                                |
+| Agent guardrails | Agents keep rule files and CI unchanged, and add migrations but never edit them                           |
+| Tests            | No `.only` tests; agents don't skip or delete tests; changed source has a changed test (off)              |
+| Code quality     | No `debugger`; `console.log`, `@ts-ignore` and TODOs without a ticket (warnings)                          |
+| Size limits      | Files under 300 lines, components under 200, simple functions (all off)                                   |
+| Git and docs     | No merge conflict markers; commit messages name a ticket (off); source changes update the changelog (off) |
+
+Every change on the page is saved straight to the repo's `rulewarden.yaml`.
+If the file changes outside the page, the page reloads it and asks you to
+make your change again.
+
+## Help on every page
+
+Each page shows its setup steps under its title. Close them once you know the
+page; Keelson remembers that. The **i** button at the top of the window opens
+the same steps with a screenshot for each, showing what to click.
+
 ## How it works
 
 ### The loop
@@ -510,6 +557,9 @@ instruction to the next agent.
 | Architecture | Keep notes on stack, conventions and constraints                                |
 | Search       | Find decisions by words, status and tags                                        |
 | Connect      | Copy the setup snippets for each client                                         |
+| MCP servers  | Keep one server list and sync it into Claude Code, Codex and Cursor             |
+| Skills       | Share skill folders with every agent                                            |
+| Rulewarden   | Set up rules checked on every commit (desktop app only)                         |
 | Settings     | Export the project to JSON or import a file (the theme switch is in the header) |
 | Guide        | This page                                                                       |
 

@@ -10,7 +10,7 @@ type Handler = (projectDir: string, req: IncomingMessage) => Promise<unknown>;
 
 const query = (req: IncomingMessage, key: string) => new URL(req.url ?? '/', 'http://localhost').searchParams.get(key);
 
-const CHANGE_KINDS = new Set(['toggle', 'add', 'update', 'remove']);
+const CHANGE_KINDS = new Set(['toggle', 'add', 'update', 'remove', 'all-on']);
 
 function changeFrom(body: Record<string, unknown>): Change {
   const change = body.change as { kind?: unknown } | undefined;
