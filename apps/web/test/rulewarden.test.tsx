@@ -30,12 +30,12 @@ async function temp() {
 }
 
 /** A real `keelson ui` over a workspace holding one git repo, `api`. */
-async function renderRulewarden() {
+async function renderRulewarden({ withRepo = true } = {}) {
   const workspace = await temp();
   const web = await temp();
   await writeFile(join(web, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
   await mkdir(join(workspace, 'api'));
-  await exec('git', ['init', '-q'], { cwd: join(workspace, 'api') });
+  if (withRepo) await exec('git', ['init', '-q'], { cwd: join(workspace, 'api') });
   const home = { dir: join(await temp(), '.keelson'), userHome: await temp() };
   ui = await startUiServer({
     adapter: openProject(workspace).adapter,
@@ -61,7 +61,18 @@ async function renderRulewarden() {
 describe('Rulewarden page', () => {
   it('explains that it needs the desktop app when opened in the browser demo', async () => {
     renderApp('/app/rulewarden');
-    expect(await screen.findByText(/only works in the desktop app/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Rulewarden needs Keelson on your computer' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Download the desktop app' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/releases/latest'),
+    );
+  });
+
+  it('says what folder to open when the project folder has no git repos', async () => {
+    await renderRulewarden({ withRepo: false });
+    expect(await screen.findByRole('heading', { name: 'Open a folder that has git repos' }, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByText(/keelson-mcp ui --project-dir/)).toBeInTheDocument();
+    expect(screen.getByText('How to set up Rulewarden')).toBeInTheDocument();
   });
 
   it('sets up a repo, switches a built-in rule off, and adds, edits and removes an own rule', async () => {

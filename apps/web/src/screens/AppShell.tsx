@@ -8,6 +8,8 @@ import { useStore } from '../lib/store';
 import { renderedScheme, toggleScheme, watchSchemeAcrossTabs } from '../lib/theme';
 import { Logo } from '../components/Logo';
 import { UpdateBanner } from '../components/UpdateBanner';
+import { HelpProvider } from '../components/help/HelpProvider';
+import { InfoButton } from '../components/help/InfoButton';
 
 /** Outline icons (24px grid) for the navigation. */
 const ICONS: Record<string, string> = {
@@ -149,64 +151,67 @@ function Shell() {
   );
 
   return (
-    <div className="flex min-h-dvh bg-bg text-text">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-surface focus:p-2"
-      >
-        Skip to content
-      </a>
+    <HelpProvider>
+      <div className="flex min-h-dvh bg-bg text-text">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-surface focus:p-2"
+        >
+          Skip to content
+        </a>
 
-      {wide && (
-        <aside className="sticky top-0 flex h-dvh w-18 shrink-0 flex-col border-r border-border bg-surface px-3 py-4 lg:w-60">
-          <div className="mb-6 flex justify-center px-1 lg:justify-start lg:px-3">
-            <Brand />
-          </div>
-          <nav aria-label="App" className="-mx-3 flex-1 overflow-y-auto px-3">
-            {links}
-          </nav>
-        </aside>
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/85 px-4 py-2.5 backdrop-blur-md md:px-6 lg:px-8">
-          {!wide && (
-            <>
-              <div className="mr-1">
-                <Brand compact />
-              </div>
-              <button
-                type="button"
-                popoverTarget="app-nav"
-                aria-controls="app-nav"
-                className="menu-button rounded-lg border border-border px-3 py-1 text-sm shadow-xs"
-              >
-                Menu
-              </button>
-              <nav aria-label="App">{links}</nav>
-            </>
-          )}
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <ProjectSwitcher />
-            <ThemeToggle />
-          </div>
-        </header>
-        {desktop && <UpdateBanner />}
-        <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
-          <Outlet />
-        </main>
-      </div>
-
-      <div role="status" aria-live="polite" className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2">
-        {shownNotice && (
-          <p
-            className={`rounded-xl border px-4 py-2.5 text-sm shadow-xl ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}
-          >
-            {shownNotice.text}
-          </p>
+        {wide && (
+          <aside className="sticky top-0 flex h-dvh w-18 shrink-0 flex-col border-r border-border bg-surface px-3 py-4 lg:w-60">
+            <div className="mb-6 flex justify-center px-1 lg:justify-start lg:px-3">
+              <Brand />
+            </div>
+            <nav aria-label="App" className="-mx-3 flex-1 overflow-y-auto px-3">
+              {links}
+            </nav>
+          </aside>
         )}
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface/85 px-4 py-2.5 backdrop-blur-md md:px-6 lg:px-8">
+            {!wide && (
+              <>
+                <div className="mr-1">
+                  <Brand compact />
+                </div>
+                <button
+                  type="button"
+                  popoverTarget="app-nav"
+                  aria-controls="app-nav"
+                  className="menu-button rounded-lg border border-border px-3 py-1 text-sm shadow-xs"
+                >
+                  Menu
+                </button>
+                <nav aria-label="App">{links}</nav>
+              </>
+            )}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <ProjectSwitcher />
+              <InfoButton />
+              <ThemeToggle />
+            </div>
+          </header>
+          {desktop && <UpdateBanner />}
+          <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
+            <Outlet />
+          </main>
+        </div>
+
+        <div role="status" aria-live="polite" className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2">
+          {shownNotice && (
+            <p
+              className={`rounded-xl border px-4 py-2.5 text-sm shadow-xl ${shownNotice.kind === 'error' ? 'border-rejected bg-surface text-rejected' : 'border-border bg-surface'}`}
+            >
+              {shownNotice.text}
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+    </HelpProvider>
   );
 }
 

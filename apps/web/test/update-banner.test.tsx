@@ -10,6 +10,7 @@ function fakeBridge(initial: UpdateState) {
   const bridge: DesktopBridge = {
     getUpdate: vi.fn(async () => initial),
     installUpdate: vi.fn(async () => {}),
+    openProject: vi.fn(async () => {}),
     onUpdate: (cb) => {
       listener = cb;
       return () => {

@@ -1,5 +1,6 @@
 import type { Actor, Flag, Status } from '@keelson/core';
 import { type ReactElement, type ReactNode, cloneElement, useId, useState } from 'react';
+import { PageSteps } from './help/PageSteps';
 
 const STATUS_STYLE: Record<Status, string> = {
   proposed: 'bg-proposed/15 text-proposed border-proposed/40',
@@ -152,11 +153,15 @@ export function ErrorText({ children }: { children: ReactNode }) {
   );
 }
 
+/** The page title and its actions, then the page's setup steps when it has a guide. */
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
-    </div>
+    <>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      </div>
+      <PageSteps />
+    </>
   );
 }

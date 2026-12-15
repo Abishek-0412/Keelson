@@ -6,6 +6,7 @@ import { RepoPicker } from '../components/rulewarden/RepoPicker';
 import { RuleEditor } from '../components/rulewarden/RuleEditor';
 import { RuleSections } from '../components/rulewarden/RuleSections';
 import { SetupCard } from '../components/rulewarden/SetupCard';
+import { NeedsAppCard, OpenFolderCard } from '../components/rulewarden/StartCards';
 import { errorMessage } from '../lib/format';
 import { type Change, type RuleView, type RulewardenClient, rulewardenApi } from '../lib/rulewarden';
 import { type ServersClient, serversApi } from '../lib/servers';
@@ -16,7 +17,7 @@ function Notice({ children }: { children: React.ReactNode }) {
   return (
     <>
       <PageHeader title="Rulewarden" />
-      <p className="max-w-2xl rounded-xl border border-border bg-surface p-4 text-sm">{children}</p>
+      {children}
     </>
   );
 }
@@ -37,7 +38,11 @@ function RulewardenPage({ api, servers }: { api: RulewardenClient; servers: Serv
   const report = (p: Promise<unknown>) => p.catch((e) => notify(errorMessage(e), 'error'));
 
   if (rw.repos?.length === 0)
-    return <Notice>No git repos in this project folder. Open a folder that is a git repo, or that holds git repos.</Notice>;
+    return (
+      <Notice>
+        <OpenFolderCard />
+      </Notice>
+    );
   const { state } = rw;
 
   return (
@@ -96,8 +101,7 @@ export function Rulewarden() {
     <RulewardenPage {...apis} />
   ) : (
     <Notice>
-      This page edits <code>rulewarden.yaml</code> in the git repos on your computer, so it only works in the desktop app or the local
-      dashboard.
+      <NeedsAppCard />
     </Notice>
   );
 }

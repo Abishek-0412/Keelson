@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BrowserWindow, Menu, type MenuItemConstructorOptions, app, dialog, session, shell } from 'electron';
+import { BrowserWindow, Menu, type MenuItemConstructorOptions, app, dialog, ipcMain, session, shell } from 'electron';
 import { openProject } from 'keelson-mcp/dist/project.js';
 import { defaultHome } from 'keelson-mcp/dist/servers/config.js';
 import type { Launcher } from 'keelson-mcp/dist/servers/sync.js';
@@ -83,6 +83,15 @@ async function openFolder(dir: string): Promise<void> {
   buildMenu();
 }
 
+/** File > Open Project…, also reachable from the dashboard's "Open a project folder" buttons. */
+async function chooseAndOpen(): Promise<void> {
+  const dir = await chooseFolder();
+  if (dir) await openFolder(dir);
+}
+
+/** Only the dashboard this app is serving may ask to open a folder. */
+const fromDashboard = (url: string) => ui !== null && url.startsWith(`${new URL(ui.url).origin}/`);
+
 async function chooseFolder(): Promise<string | undefined> {
   const options = { title: 'Open a project folder', properties: ['openDirectory' as const, 'createDirectory' as const] };
   const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
@@ -110,10 +119,7 @@ function buildMenu(): void {
         {
           label: 'Open Project…',
           accelerator: 'CmdOrCtrl+O',
-          click: async () => {
-            const dir = await chooseFolder();
-            if (dir) await openFolder(dir);
-          },
+          click: chooseAndOpen,
         },
         { label: 'Open Recent', submenu: recentItems },
         { type: 'separator' },
@@ -205,11 +211,9 @@ if (!app.requestSingleInstanceLock()) {
     cli = await cliPath();
     recent = parseRecent(await readFile(recentFile(), 'utf8').catch(() => null)).filter((d) => existsSync(d));
     win = createWindow();
-    startUpdates(
-      () => win,
-      (url) => ui !== null && url.startsWith(`${new URL(ui.url).origin}/`),
-    );
+    startUpdates(() => win, fromDashboard);
     buildMenu();
+    ipcMain.handle('keelson:open-project', (e) => (fromDashboard(e.senderFrame?.url ?? '') ? chooseAndOpen() : undefined));
     // Until a project opens there is nothing to show, so keep asking for a folder or quit.
     let dir = projectArg(process.argv, process.cwd(), APP_PATH) ?? recent[0] ?? (await chooseFolder());
     while (dir) {

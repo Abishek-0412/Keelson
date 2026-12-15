@@ -12,6 +12,8 @@ export interface DesktopBridge {
   getUpdate(): Promise<UpdateState>;
   installUpdate(): Promise<void>;
   onUpdate(callback: (state: UpdateState) => void): () => void;
+  /** Shows the folder picker and opens the chosen folder as the project. */
+  openProject(): Promise<void>;
 }
 
 export function desktopBridge(): DesktopBridge | undefined {
