@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { type RuleView, listRules, parseConfig } from '@abishek-0412/rulewarden-config';
 import { readConfig } from '@abishek-0412/rulewarden-config/node';
+import { ENABLED_SINCE, installedVersion, olderThan } from './installed.js';
 
 /** The line `rulewarden hook install` writes into the hook it creates. */
 const HOOK_MARK = '# rulewarden pre-commit hook';
@@ -15,6 +16,10 @@ export interface RulesState {
   /** Set when rulewarden.yaml exists but cannot be read. */
   error?: string;
   hookInstalled: boolean;
+  /** The rulewarden version installed in the repo, when it is installed there. */
+  installedVersion?: string;
+  /** True when that version is too old to read rules that are off by default. */
+  updateNeeded?: boolean;
 }
 
 /** Whether the repo's pre-commit hook (honouring core.hooksPath) is Rulewarden's. */
@@ -29,11 +34,16 @@ async function hookInstalled(dir: string): Promise<boolean> {
 
 /** Everything the Rulewarden page shows for one repo. */
 export async function rulesState(dir: string): Promise<RulesState> {
-  const [{ text, version }, hook] = await Promise.all([readConfig(dir), hookInstalled(dir)]);
-  if (text === null) return { exists: false, version, rules: [], hookInstalled: hook };
+  const [{ text, version }, hook, installed] = await Promise.all([readConfig(dir), hookInstalled(dir), installedVersion(dir)]);
+  const base = {
+    version,
+    hookInstalled: hook,
+    ...(installed && { installedVersion: installed, updateNeeded: olderThan(installed, ENABLED_SINCE) }),
+  };
+  if (text === null) return { ...base, exists: false, rules: [] };
   try {
-    return { exists: true, version, rules: listRules(parseConfig(text)), hookInstalled: hook };
+    return { ...base, exists: true, rules: listRules(parseConfig(text)) };
   } catch (e) {
-    return { exists: true, version, rules: [], error: e instanceof Error ? e.message : String(e), hookInstalled: hook };
+    return { ...base, exists: true, rules: [], error: e instanceof Error ? e.message : String(e) };
   }
 }

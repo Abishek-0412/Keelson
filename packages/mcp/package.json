@@ -24,7 +24,7 @@
     "postpack": "node scripts/pack-assets.mjs clean"
   },
   "dependencies": {
-    "@abishek-0412/rulewarden-config": "0.1.0",
+    "@abishek-0412/rulewarden-config": "0.2.0",
     "@keelson/core": "0.1.0",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",

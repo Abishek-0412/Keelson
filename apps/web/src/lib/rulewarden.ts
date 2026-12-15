@@ -42,6 +42,10 @@ export interface RulesState {
   rules: RuleView[];
   error?: string;
   hookInstalled: boolean;
+  /** The rulewarden version installed in the repo, when it is installed there. */
+  installedVersion?: string;
+  /** True when that version is too old to read rules that are off by default. */
+  updateNeeded?: boolean;
 }
 
 export type RuleInput = Partial<Rule> & { id: string; type: RuleType };

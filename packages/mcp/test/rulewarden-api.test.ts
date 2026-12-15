@@ -129,3 +129,14 @@ describe('Rulewarden API on keelson ui', () => {
     expect((await json('/api/rulewarden/repos')).status).toBe(404);
   });
 });
+
+describe('olderThan', () => {
+  it('compares major, minor and patch numerically', async () => {
+    const { olderThan } = await import('../src/rulewarden/installed.js');
+    expect(olderThan('0.1.0', '0.2.0')).toBe(true);
+    expect(olderThan('0.1.10', '0.2.0')).toBe(true);
+    expect(olderThan('0.2.0', '0.2.0')).toBe(false);
+    expect(olderThan('0.10.0', '0.2.0')).toBe(false);
+    expect(olderThan('1.0.0-beta.1', '0.2.0')).toBe(false);
+  });
+});

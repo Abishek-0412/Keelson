@@ -121,6 +121,20 @@ describe('Rulewarden page', () => {
     expect(await readFile(file, 'utf8')).toMatch(/enabled: \[ ?tests-beside-source,/);
   });
 
+  it('asks to update an old rulewarden before switching on rules it cannot read', async () => {
+    const { user, file } = await renderRulewarden();
+    const pkg = join(file, '..', 'node_modules', 'rulewarden');
+    await mkdir(pkg, { recursive: true });
+    await writeFile(join(pkg, 'package.json'), '{"name":"rulewarden","version":"0.1.0"}');
+    await user.click(await screen.findByRole('button', { name: 'Set up Rulewarden' }, { timeout: 3000 }));
+    expect(await screen.findByText('Update rulewarden: this repo has 0.1.0', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByText('npm install --save-dev rulewarden@latest')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Turn all rules on' }));
+    expect(await screen.findByText(/This repo uses rulewarden 0\.1\.0/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await readFile(file, 'utf8')).not.toMatch(/^enabled:/m);
+  });
+
   it('adds the Rulewarden MCP server to the shared list once, for every agent', async () => {
     const { user, home } = await renderRulewarden();
     await user.click(await screen.findByRole('button', { name: 'Set up Rulewarden' }, { timeout: 3000 }));

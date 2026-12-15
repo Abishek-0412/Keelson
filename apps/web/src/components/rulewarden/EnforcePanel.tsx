@@ -3,9 +3,18 @@ import { AgentTools } from './AgentTools';
 import { CommandBox } from './CommandBox';
 
 const HOOK = 'npm install --save-dev rulewarden && npx rulewarden hook install';
+const UPDATE = 'npm install --save-dev rulewarden@latest';
+
+interface Props {
+  repo: string;
+  hookInstalled: boolean;
+  /** Set only when the repo's rulewarden is too old for rules that are off by default. */
+  installedVersion?: string;
+  servers: ServersClient;
+}
 
 /** How the rules are enforced: this page only edits rulewarden.yaml; the hook and the agent tools check it. */
-export function EnforcePanel({ repo, hookInstalled, servers }: { repo: string; hookInstalled: boolean; servers: ServersClient }) {
+export function EnforcePanel({ repo, hookInstalled, installedVersion, servers }: Props) {
   return (
     <section aria-labelledby="enforce-title" className="rounded-2xl border border-border bg-surface p-5 text-sm text-muted">
       <h2 id="enforce-title" className="mb-1 font-semibold text-text">
@@ -21,6 +30,14 @@ export function EnforcePanel({ repo, hookInstalled, servers }: { repo: string; h
         </CommandBox>
         <AgentTools api={servers} repo={repo} />
       </div>
+      {installedVersion && (
+        <div className="mt-5">
+          <CommandBox title={`Update rulewarden: this repo has ${installedVersion}`} text={UPDATE}>
+            Version {installedVersion} cannot read rules that are off by default, so they cannot be switched on here until you run this in
+            the repo folder.
+          </CommandBox>
+        </div>
+      )}
     </section>
   );
 }

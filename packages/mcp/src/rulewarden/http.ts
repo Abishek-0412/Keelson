@@ -1,9 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { type Change, ConfigError, editConfig, starterConfig } from '@abishek-0412/rulewarden-config';
+import { type Change, ConfigError, editConfig, parseConfig, starterConfig } from '@abishek-0412/rulewarden-config';
 import { ConflictError, readConfig, writeConfig } from '@abishek-0412/rulewarden-config/node';
 import { KeelsonError } from '@keelson/core';
 import { jsonBody, sendJson } from '../http-util.js';
 import { findRepos, repoDir } from './repos.js';
+import { ENABLED_SINCE, installedVersion, olderThan } from './installed.js';
 import { rulesState } from './state.js';
 
 type Handler = (projectDir: string, req: IncomingMessage) => Promise<unknown>;
@@ -18,6 +19,16 @@ function changeFrom(body: Record<string, unknown>): Change {
     throw new KeelsonError('VALIDATION', 'Body must be { repo, version, change }');
   }
   return change as Change;
+}
+
+/** Refuses a file the repo's own, older rulewarden could not read, since its hook would then block every commit. */
+async function assertReadable(dir: string, next: string): Promise<void> {
+  const installed = await installedVersion(dir);
+  if (!installed || !olderThan(installed, ENABLED_SINCE) || parseConfig(next).enabled.length === 0) return;
+  throw new ConfigError(
+    `This repo uses rulewarden ${installed}, which cannot read rules that are off by default. ` +
+      'Update it first: run npm install --save-dev rulewarden@latest in the repo folder, then try again.',
+  );
 }
 
 /** One handler per route. Each repo path is checked against the repos found in the project. */
@@ -36,7 +47,9 @@ const HANDLERS: Record<string, Handler> = {
     const change = changeFrom(body);
     const { text } = await readConfig(dir);
     if (text === null) throw new KeelsonError('VALIDATION', 'Set up Rulewarden in this repo first');
-    await writeConfig(dir, editConfig(text, change), body.version as string);
+    const next = editConfig(text, change);
+    await assertReadable(dir, next);
+    await writeConfig(dir, next, body.version as string);
     return rulesState(dir);
   },
 };

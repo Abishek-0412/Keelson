@@ -70,7 +70,14 @@ function RulewardenPage({ api, servers }: { api: RulewardenClient; servers: Serv
           onRemove={setRemoving}
         />
       )}
-      {state?.exists && <EnforcePanel repo={rw.repo} hookInstalled={state.hookInstalled} servers={servers} />}
+      {state?.exists && (
+        <EnforcePanel
+          repo={rw.repo}
+          hookInstalled={state.hookInstalled}
+          installedVersion={state.updateNeeded ? state.installedVersion : undefined}
+          servers={servers}
+        />
+      )}
       {editing.open && (
         <RuleEditor
           open
